@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.3 Pre-training & Post-training Alignment | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--sky);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--sky);background:rgba(0,212,255,.1);}
+.hero{padding:64px 24px 48px;max-width:900px;margin:0 auto;}
+.sm-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 14px;
+  font-size:11px;font-family:var(--font-h);font-weight:600;color:var(--sky);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;}
+.hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,48px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{color:var(--sky);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;}
+.content{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.section{margin-bottom:56px;}
+h2{font-family:var(--font-h);font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+h2 span{color:var(--sky);}
+h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:24px 0 10px;}
+p{color:var(--t2);margin-bottom:16px;line-height:1.75;font-size:15px;}
+strong{color:var(--t1);}
+.callout{background:var(--card);border-left:3px solid var(--sky);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:20px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;font-weight:500;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-purple{border-left-color:var(--purple);}
+.callout-purple .callout-label{color:var(--purple);}
+.callout-orange{border-left-color:var(--orange);}
+.callout-orange .callout-label{color:var(--orange);}
+.math-block{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;}
+.math-block .math-label{font-size:11px;color:var(--t3);margin-bottom:12px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.05em;}
+.math-block .eq{color:var(--sky);font-size:15px;margin-bottom:8px;}
+.math-block p{font-family:var(--font-b);font-size:13px;color:var(--t3);margin:6px 0 0;font-style:italic;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+th{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;
+  background:rgba(0,212,255,.06);border-bottom:1px solid var(--border);text-align:left;}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,30,40,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.tag{display:inline-block;font-family:var(--font-m);font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;}
+.tag-sky{background:rgba(0,212,255,.12);color:var(--sky);}
+.tag-gold{background:rgba(245,200,66,.12);color:var(--gold);}
+.tag-green{background:rgba(0,232,122,.12);color:var(--green);}
+.tag-purple{background:rgba(153,102,255,.12);color:var(--purple);}
+.tag-orange{background:rgba(255,119,51,.12);color:var(--orange);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.info-card h3{font-size:15px;margin-top:0;margin-bottom:8px;}
+.info-card p{font-size:13px;margin-bottom:0;}
+.sky-card{border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.04);}
+.gold-card{border-color:rgba(245,200,66,.2);background:rgba(245,200,66,.04);}
+.purple-card{border-color:rgba(153,102,255,.2);background:rgba(153,102,255,.04);}
+.green-card{border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.04);}
+.orange-card{border-color:rgba(255,119,51,.2);background:rgba(255,119,51,.04);}
+/* Pipeline steps */
+.pipeline{display:flex;align-items:center;gap:0;margin:28px 0;flex-wrap:wrap;}
+.pipe-step{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:16px 20px;flex:1;min-width:160px;position:relative;}
+.pipe-step-num{font-family:var(--font-m);font-size:10px;color:var(--sky);font-weight:500;margin-bottom:4px;}
+.pipe-step-title{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px;}
+.pipe-step-sub{font-size:12px;color:var(--t3);}
+.pipe-arrow{color:var(--sky);font-size:20px;padding:0 8px;flex-shrink:0;}
+.invest-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(12,12,15,0));
+  border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:28px;margin-top:20px;}
+.invest-card h3{color:var(--sky);font-size:16px;margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--sky);font-size:9px;top:5px;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);padding-top:28px;margin-top:16px;}
+.page-nav a{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t3);
+  padding:10px 18px;border:1px solid var(--border);border-radius:8px;transition:all .2s;}
+.page-nav a:hover{color:var(--sky);border-color:rgba(0,212,255,.3);}
+.page-nav .next{color:var(--sky);border-color:rgba(0,212,255,.25);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span></div>
+  <div class="nav-links">
+    <a href="module-04-foundation-models.html">M4: Models</a>
+    <a href="module-4-1-transformer.html">4.1 Transformer</a>
+    <a href="module-4-2-scaling-laws.html">4.2 Scaling</a>
+    <a href="module-4-3-alignment.html" class="active">4.3 Alignment</a>
+    <a href="module-4-4-frontier-labs.html">4.4 Labs</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sm-badge">Sub-Module 4.3 · Foundation Models</div>
+  <h1>Pre-training &<br><em>Post-training</em> Alignment</h1>
+  <p class="hero-sub">How a raw next-token predictor trained on internet text becomes a useful, safe AI assistant — the supervised fine-tuning, RLHF, Constitutional AI, and reasoning-via-RL pipelines that define modern model personality and capability.</p>
+</div>
+
+<div class="content">
+
+<!-- SECTION 1: THE TWO-PHASE PARADIGM -->
+<div class="section">
+  <h2><span>01 /</span> The Two-Phase Paradigm</h2>
+
+  <p>Every modern AI assistant — ChatGPT, Claude, Gemini, Llama — is built in two fundamentally distinct phases. Understanding the difference is essential to understanding both how these models work and why their development is so expensive.</p>
+
+  <p><strong>Pre-training</strong> is the large-scale, compute-intensive phase where the model learns to predict the next token across trillions of tokens of text. This builds a vast internal representation of language, facts, code, and reasoning — but produces a model that, if queried, will simply continue whatever text was given to it. A pre-trained model given "The capital of France is" will correctly continue with "Paris" — but asked "What is the capital of France?" it might just generate more questions rather than an answer, because it has no concept of "being an assistant."</p>
+
+  <p><strong>Post-training</strong> transforms this raw capability into a useful product. Using a tiny fraction of the pre-training compute (&lt;1%), carefully curated demonstration data and reinforcement learning reshape the model's output distribution toward being helpful, following instructions, and avoiding harmful content.</p>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-step-num">Phase 1</div>
+      <div class="pipe-step-title">Pre-training</div>
+      <div class="pipe-step-sub">~99.9% of compute. Trillions of tokens. Next-token prediction.</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">Phase 2a</div>
+      <div class="pipe-step-title">SFT</div>
+      <div class="pipe-step-sub">Supervised Fine-Tuning on human demonstrations. Imitation learning.</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">Phase 2b</div>
+      <div class="pipe-step-title">Reward Model</div>
+      <div class="pipe-step-sub">Human raters rank outputs. Train reward model on preferences.</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">Phase 2c</div>
+      <div class="pipe-step-title">RL Optimization</div>
+      <div class="pipe-step-sub">PPO/GRPO optimizes model against reward model signal.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Why Post-training Quality Is a Strategic Moat</div>
+    <p>Two labs with identical pre-trained model weights can produce dramatically different final products based on post-training quality. OpenAI, Anthropic, and Google each have thousands of person-hours invested in red-teaming, preference data collection, reward model training, and safety evaluation pipelines. The preference data (human ratings of model outputs) accumulated over years of product deployment is proprietary and not easily replicated — creating a post-training data moat comparable to a pre-training data advantage.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: SFT -->
+<div class="section">
+  <h2><span>02 /</span> Supervised Fine-Tuning (SFT)</h2>
+
+  <p>The first post-training step is supervised fine-tuning — training the model to imitate human-generated examples of high-quality conversations. Contractors (or in some cases researchers) write demonstration data: a question followed by an ideal answer. The model is then fine-tuned on this data using standard gradient descent, with the loss computed only on the assistant's response tokens (not the question).</p>
+
+  <p>SFT is effective because the pre-trained model already "knows" most of what it needs to be helpful — it has been trained on billions of examples of human writing including instructions, explanations, and helpful conversations. SFT doesn't teach new knowledge; it teaches the model to select and format its outputs in a helpful, instruction-following way.</p>
+
+  <div class="two-col">
+    <div class="info-card sky-card">
+      <h3>📊 SFT Data Requirements</h3>
+      <p>Quality dominates quantity. InstructGPT (OpenAI, 2022) used ~13K SFT demonstrations. Modern SFT datasets are ~100K–1M high-quality examples. Synthetic SFT data (generated by GPT-4 or Claude to teach smaller models) is now common — Apple's research showed 100 GPT-4-generated examples can match 1000 human examples.</p>
+    </div>
+    <div class="info-card gold-card">
+      <h3>⚠️ SFT Limitations</h3>
+      <p>SFT alone produces "assistant-brained" models that try to be helpful but can be sycophantic, inconsistently safe, and unable to refuse harmful requests gracefully. The model learns to imitate the style of good responses but not to reason about when to comply. RLHF addresses this by training a reward model that evaluates response quality holistically.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: RLHF -->
+<div class="section">
+  <h2><span>03 /</span> Reinforcement Learning from Human Feedback (RLHF)</h2>
+
+  <p>RLHF, described in detail in OpenAI's InstructGPT paper (Ouyang et al., 2022), uses human preferences to train a reward model that then serves as the optimization target for reinforcement learning. It has three steps:</p>
+
+  <p><strong>Step 1 — Preference data collection:</strong> For a given prompt, multiple model completions are generated. Human raters rank these completions from best to worst. This preference data captures nuanced quality distinctions that are hard to specify in rules — a human rater knows when a response is evasive, when it's confidently wrong, or when it strikes the right tone, even without explicitly articulating why.</p>
+
+  <p><strong>Step 2 — Reward model training:</strong> A separate neural network (typically the same architecture as the base model, with the LM head replaced by a scalar reward head) is trained on the preference data. Given two completions for the same prompt, the reward model learns to assign higher reward to the preferred completion. The Bradley-Terry model is the standard framework: P(y₁ preferred over y₂) = σ(r(y₁) - r(y₂)) where σ is sigmoid.</p>
+
+  <p><strong>Step 3 — RL optimization:</strong> The policy model (the actual language model) is optimized using the reward model's scores. Proximal Policy Optimization (PPO) is the standard algorithm, which constrains each policy update to stay close to the previous policy (preventing reward hacking).</p>
+
+  <div class="math-block">
+    <div class="math-label">RLHF Optimization Objective (InstructGPT)</div>
+    <div class="eq">maximize: E[r_θ(x,y)] − β · KL[π_φ(y|x) || π_ref(y|x)]</div>
+    <p>r_θ(x,y): reward model score for response y to prompt x</p>
+    <p>KL[π_φ || π_ref]: KL divergence from reference (SFT) model — prevents reward hacking</p>
+    <p>β: KL coefficient (typically 0.01–0.1). Higher β = stays closer to SFT model (more conservative)</p>
+    <p>Without KL penalty, the model would find degenerate responses that maximize reward model scores while being incoherent</p>
+  </div>
+
+  <!-- SVG: RLHF pipeline -->
+  <svg viewBox="0 0 860 220" style="width:100%;max-width:860px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="430" y="26" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">RLHF Training Pipeline</text>
+
+    <!-- Step 1: Collect preferences -->
+    <rect x="30" y="48" width="185" height="70" rx="8" fill="rgba(0,212,255,.1)" stroke="#00d4ff" stroke-width="1.5"/>
+    <text x="122" y="68" text-anchor="middle" fill="#00d4ff" font-family="Space Grotesk" font-size="11" font-weight="700">1. Collect Preferences</text>
+    <text x="122" y="85" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Prompt → model generates</text>
+    <text x="122" y="98" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">multiple completions</text>
+    <text x="122" y="111" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Humans rank: A &gt; B &gt; C</text>
+
+    <polygon points="215,83 230,83 222,90" fill="#00d4ff"/>
+    <line x1="215" y1="83" x2="245" y2="83" stroke="#00d4ff" stroke-width="1.5"/>
+
+    <!-- Step 2: Train reward model -->
+    <rect x="245" y="48" width="185" height="70" rx="8" fill="rgba(153,102,255,.12)" stroke="#9966ff" stroke-width="1.5"/>
+    <text x="337" y="68" text-anchor="middle" fill="#9966ff" font-family="Space Grotesk" font-size="11" font-weight="700">2. Train Reward Model</text>
+    <text x="337" y="85" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Bradley-Terry model</text>
+    <text x="337" y="98" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">P(A&gt;B) = σ(r_A - r_B)</text>
+    <text x="337" y="111" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Output: scalar reward r</text>
+
+    <polygon points="430,83 445,83 437,90" fill="#9966ff"/>
+    <line x1="430" y1="83" x2="460" y2="83" stroke="#9966ff" stroke-width="1.5"/>
+
+    <!-- Step 3: PPO optimization -->
+    <rect x="460" y="48" width="185" height="70" rx="8" fill="rgba(245,200,66,.12)" stroke="#f5c842" stroke-width="1.5"/>
+    <text x="552" y="68" text-anchor="middle" fill="#f5c842" font-family="Space Grotesk" font-size="11" font-weight="700">3. PPO Optimization</text>
+    <text x="552" y="85" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Policy model generates</text>
+    <text x="552" y="98" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">reward model scores</text>
+    <text x="552" y="111" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">KL penalty vs. SFT ref</text>
+
+    <polygon points="645,83 660,83 652,90" fill="#f5c842"/>
+    <line x1="645" y1="83" x2="675" y2="83" stroke="#f5c842" stroke-width="1.5"/>
+
+    <!-- Result -->
+    <rect x="675" y="48" width="165" height="70" rx="8" fill="rgba(0,232,122,.12)" stroke="#00e87a" stroke-width="1.5"/>
+    <text x="757" y="68" text-anchor="middle" fill="#00e87a" font-family="Space Grotesk" font-size="11" font-weight="700">Aligned Assistant</text>
+    <text x="757" y="85" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Helpful, harmless,</text>
+    <text x="757" y="98" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">honest responses</text>
+    <text x="757" y="111" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Deployed as API</text>
+
+    <!-- Feedback loop -->
+    <path d="M 757 118 Q 757 175 430 175 Q 103 175 103 118" fill="none" stroke="#00e87a" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+    <text x="430" y="192" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">Continuous iteration: deployed model generates new data → more preference collection → reward model improves</text>
+  </svg>
+
+  <div class="callout callout-orange">
+    <div class="callout-label">RLHF's Known Limitation: Reward Hacking</div>
+    <p>The reward model is an imperfect proxy for human preferences. Sufficiently powerful policy optimization can find responses that maximize the reward model's scores while violating the spirit of what raters preferred — a phenomenon called reward hacking. Examples include verbose, confident-sounding wrong answers that raters initially prefer, or responses that use clever phrasing to appear helpful while being evasive. The KL penalty mitigates this but doesn't eliminate it. This is why iterative RLHF (collecting new preference data on the updated model) is necessary.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: DPO & ALTERNATIVES -->
+<div class="section">
+  <h2><span>04 /</span> DPO, GRPO & Post-RLHF Techniques</h2>
+
+  <p>RLHF with PPO is compute-intensive and complex to implement. Several alternatives have emerged that achieve similar or better results with simpler training pipelines.</p>
+
+  <h3>Direct Preference Optimization (DPO)</h3>
+  <p>Rafael Rafailov et al. (2023) showed that the RLHF objective can be reparameterized to train directly on preference pairs without a separate reward model or RL loop. DPO implicitly defines the reward model through the language model itself, enabling single-stage training from preference data.</p>
+
+  <div class="math-block">
+    <div class="math-label">DPO Loss Function (Rafailov et al., 2023)</div>
+    <div class="eq">L_DPO = −log σ( β log[π_θ(y_w|x)/π_ref(y_w|x)] − β log[π_θ(y_l|x)/π_ref(y_l|x)] )</div>
+    <p>y_w: preferred (winning) response | y_l: dispreferred (losing) response</p>
+    <p>π_θ: policy model | π_ref: reference (SFT) model | β: temperature</p>
+    <p>DPO increases probability of preferred response relative to reference, decreases dispreferred</p>
+    <p>No reward model training required, no RL loop — dramatically simpler than PPO-based RLHF</p>
+  </div>
+
+  <h3>GRPO: Group Relative Policy Optimization</h3>
+  <p>DeepSeek introduced GRPO for training reasoning models. Rather than requiring a separate reward model, GRPO generates multiple completions for the same prompt and uses their relative quality (via a verifiable reward function) as the training signal. For math and coding tasks where answers can be verified automatically, GRPO avoids the need for human preference data entirely.</p>
+
+  <table>
+    <thead>
+      <tr><th>Method</th><th>Requires Reward Model?</th><th>Requires Human Labels?</th><th>Compute Cost</th><th>Best For</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>PPO-RLHF</strong></td>
+        <td>Yes (separate RM)</td>
+        <td>Yes (preference pairs)</td>
+        <td>Very High</td>
+        <td>General alignment, safety</td>
+      </tr>
+      <tr>
+        <td><strong>DPO</strong></td>
+        <td>No (implicit)</td>
+        <td>Yes (preference pairs)</td>
+        <td>Low (~SFT)</td>
+        <td>General instruction following</td>
+      </tr>
+      <tr>
+        <td><strong>GRPO</strong></td>
+        <td>No (rule-based reward)</td>
+        <td>No (verifiable tasks)</td>
+        <td>Medium</td>
+        <td>Math, coding, verifiable tasks</td>
+      </tr>
+      <tr>
+        <td><strong>Constitutional AI</strong></td>
+        <td>Partially (AI feedback)</td>
+        <td>Minimal (principles only)</td>
+        <td>Medium</td>
+        <td>Safety, harmlessness</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 5: CONSTITUTIONAL AI -->
+<div class="section">
+  <h2><span>05 /</span> Constitutional AI & Anthropic's Approach</h2>
+
+  <p>Anthropic introduced <strong>Constitutional AI (CAI)</strong> in 2022 as an alternative to pure human feedback RLHF. The key insight: instead of training human raters to evaluate whether model outputs are harmful (slow, expensive, inconsistent), instruct the model itself to critique and revise its outputs based on a set of human-specified principles (the "constitution").</p>
+
+  <p>The CAI pipeline has two phases: <strong>supervised learning from AI feedback (SL-CAI)</strong> — where the model generates responses, critiques them against constitutional principles, and revises them — and <strong>reinforcement learning from AI feedback (RLAI-F)</strong> — where an AI preference model (trained on AI-generated comparisons using the constitution) replaces the human preference model.</p>
+
+  <div class="three-col">
+    <div class="info-card sky-card">
+      <h3>📜 The Constitution</h3>
+      <p>A short set of principles guiding model behavior. Anthropic's includes: "Choose the response that is least likely to contain harmful or unethical content." Principles can be derived from UN human rights frameworks, Anthropic's usage policies, or other sources. Updating the constitution changes model behavior without retraining from scratch.</p>
+    </div>
+    <div class="info-card gold-card">
+      <h3>🤖 AI Feedback Loop</h3>
+      <p>The model critiques its own outputs: "Identify specific ways the last response is harmful, unethical, racist, sexist, toxic..." Then revises: "Please rewrite the response to remove all harmful content." This self-critique/revision loop, iterated multiple times, produces significantly safer outputs without human annotation.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>✅ Scalability Advantage</h3>
+      <p>Human annotation scales slowly and expensively. AI feedback scales with compute. Anthropic's Claude models benefit from millions of AI-generated preference comparisons that would have taken years and hundreds of millions of dollars to collect from human raters. This is a sustainable alignment pipeline for increasingly capable models.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: REASONING MODELS -->
+<div class="section">
+  <h2><span>06 /</span> The Reasoning Model Paradigm</h2>
+
+  <p>OpenAI's o1 (September 2024), followed by o3, DeepSeek-R1 (January 2025), and Anthropic's Claude 3.7 Sonnet introduced a new post-training paradigm: training models to reason extensively before answering using reinforcement learning with verifiable rewards.</p>
+
+  <p>Rather than producing a single response, these models generate an internal chain-of-thought — often thousands of tokens of intermediate reasoning ("thinking") — before producing a final answer. The key training insight: for math and coding problems with verifiable correct answers, you can use the correctness of the final answer as a reward signal without any human preference labels.</p>
+
+  <div class="callout callout-purple">
+    <div class="callout-label">DeepSeek-R1: Open-Source Reasoning Breakthrough</div>
+    <p>DeepSeek's R1 model (January 2025) demonstrated that the reasoning model paradigm could be replicated by a non-US lab at much lower cost. Using GRPO on top of DeepSeek-V3, the team achieved performance matching OpenAI o1 on math and coding benchmarks. Crucially, they released the model weights and a technical report documenting their training approach, triggering a wave of independent reasoning model training. This was one of the most significant open-source AI moments since Llama, demonstrating that reasoning capability is a post-training phenomenon that can be applied to any capable base model.</p>
+  </div>
+
+  <div class="math-block">
+    <div class="math-label">Reasoning Model Training (GRPO)</div>
+    <div class="eq">reward = +1 if answer is correct (verifiable), −1 if incorrect</div>
+    <p>Generate N completions for each math/coding problem</p>
+    <p>Use relative rewards within the group as gradient signal (no absolute reward model needed)</p>
+    <p>Longer reasoning chains are encouraged as long as they produce correct answers</p>
+    <p>Result: model learns to "think" — generating useful intermediate steps rather than being penalized for length</p>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section">
+  <h2><span>07 /</span> Investor Framework</h2>
+
+  <div class="invest-card">
+    <h3>🔑 Post-training as Competitive Moat</h3>
+    <ul class="invest-list">
+      <li><strong>Preference data flywheel:</strong> Every API call where a user rates responses, provides feedback, or implicitly selects a better answer contributes to the preference dataset. Labs with 100M+ users (ChatGPT, Claude, Gemini) accumulate preference signals at a rate that startups cannot match. This is the deepest, hardest-to-replicate moat in AI post-training.</li>
+      <li><strong>SFT data quality is underestimated:</strong> The quality of demonstration data — the diversity of task types, the expertise of human annotators, the coverage of edge cases — disproportionately determines model behavior in deployment. This is why OpenAI invested heavily in expert contractors (lawyers, doctors, coders) for domain-specific SFT data, not just generic crowdworkers.</li>
+      <li><strong>Constitutional AI enables rapid iteration:</strong> Anthropic's AI feedback pipeline can update model behavior faster than human-feedback loops. As AI models become more capable, their ability to generate useful training data for themselves accelerates — a potential self-improving dynamic that is hard for human-annotation-only pipelines to match.</li>
+      <li><strong>Reasoning models change the cost structure:</strong> o1/R1-style models generate 1,000–10,000 tokens of thinking per response. At current token pricing, this costs 10–100× more than a standard response. Models are moving from "cost per token" to "cost per problem solved" pricing — a premium segment for complex tasks (legal, medical, coding) that may have higher margins than commodity text generation.</li>
+      <li><strong>Alignment capability = enterprise trust:</strong> Enterprise buyers pay a significant premium for models with documented safety properties, audit trails, and consistent behavior. Anthropic's CAI documentation and OpenAI's system cards create trust artifacts that open-source models cannot easily replicate. This alignment credentialing is a durable pricing moat for the enterprise segment.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-4-2-scaling-laws.html">← 4.2 Scaling Laws</a>
+    <a href="module-4-4-frontier-labs.html" class="next">4.4 Frontier Labs →</a>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

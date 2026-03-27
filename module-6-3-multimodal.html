@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.3 Multimodal AI — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --amber:#ffaa00;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--amber);}
+  .nav-back{font-size:14px;color:var(--t2);}.nav-back:hover{color:var(--amber);}
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--amber);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--amber);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:13px;color:var(--t1);overflow-x:auto;line-height:1.9;}
+  .math-block .comment{color:var(--t3);}
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--amber);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:700px){.three-col{grid-template-columns:1fr;}}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--amber);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+  .callout{background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+  .modal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin:20px 0;}
+  .modal-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+  .modal-icon{font-size:28px;margin-bottom:8px;}
+  .modal-card h5{font-family:var(--font-h);font-size:13px;font-weight:600;color:var(--t1);margin-bottom:4px;}
+  .modal-card p{font-size:11px;color:var(--t3);margin-bottom:0;}
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);}
+  .page-nav a:hover{color:var(--amber);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-06-applications.html" class="nav-back">← Module 6: Applications & Agents</a>
+</nav>
+<div class="hero">
+  <div class="mod-badge">🚀 Module 6.3</div>
+  <h1>Multimodal <span class="accent">AI</span></h1>
+  <p>Vision, audio, image generation, and video AI — the technical architecture behind CLIP, DALL-E 3, Stable Diffusion, Sora, and GPT-4V, and the commercial markets they create.</p>
+</div>
+<div class="main">
+
+  <h2>The Multimodal Universe</h2>
+  <p>Language was the entry point for modern AI, but the world is multimodal. Most valuable information exists as images (medical scans, product photos, charts), audio (calls, meetings, speech), and video (surveillance, media, training data). Multimodal AI bridges the gap between language model reasoning and the full richness of real-world data.</p>
+
+  <div class="modal-grid">
+    <div class="modal-card"><div class="modal-icon">👁️</div><h5>Vision → Text</h5><p>VLMs, OCR, chart reading, medical imaging</p></div>
+    <div class="modal-card"><div class="modal-icon">🖼️</div><h5>Text → Image</h5><p>DALL-E 3, Midjourney, Stable Diffusion</p></div>
+    <div class="modal-card"><div class="modal-icon">🎵</div><h5>Speech → Text</h5><p>Whisper, Gemini audio, real-time transcription</p></div>
+    <div class="modal-card"><div class="modal-icon">🔊</div><h5>Text → Speech</h5><p>ElevenLabs, OpenAI TTS, voice cloning</p></div>
+    <div class="modal-card"><div class="modal-icon">🎬</div><h5>Text → Video</h5><p>Sora, Runway, Kling, Pika</p></div>
+    <div class="modal-card"><div class="modal-icon">📹</div><h5>Video Understanding</h5><p>Gemini 1.5 Pro, GPT-4V on frames</p></div>
+  </div>
+
+  <h2>Vision-Language Models (VLMs)</h2>
+  <p>The dominant architecture for understanding images uses a <strong>vision encoder</strong> (typically a ViT — Vision Transformer) to convert images into token embeddings, which are then passed alongside text tokens to an LLM. The two modalities share a common representation space after training.</p>
+
+  <div class="math-block">
+<span class="comment">// VLM architecture (LLaVA / GPT-4V style)</span>
+Image  → Vision Encoder (ViT-L/14 @ 336px) → visual tokens ∈ ℝ^(N×d)
+Text   → Text tokenizer                      → text tokens  ∈ ℝ^(M×d)
+
+Projection: visual tokens → linear layer → LLM embedding space
+Concatenate [visual_tokens; text_tokens] → pass to LLM decoder
+
+Training stages:
+  1. Pretrain vision-language alignment (caption prediction, CLIP-style)
+  2. Fine-tune on instruction-following vision-language data
+  3. RLHF / DPO for safety and quality
+
+<span class="comment">// CLIP: foundational vision-language alignment model</span>
+Train image encoder + text encoder jointly:
+  Maximize cosine similarity of (image, matching caption) pairs
+  Minimize similarity of (image, non-matching caption) pairs
+Result: shared embedding space → zero-shot image classification, retrieval
+  </div>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>GPT-4V / GPT-4o Vision</h4>
+      <p>OpenAI's multimodal flagship. Processes up to 20 images per request. Exceptional at chart reading, document parsing, diagram understanding, and visual reasoning. GPT-4o (May 2024) integrates vision and audio natively in a single model rather than bolt-on pipeline — enabling natural real-time audio/vision interaction.</p>
+    </div>
+    <div class="info-card">
+      <h4>Gemini 1.5 Pro (Vision)</h4>
+      <p>Google's strongest multimodal model. 1M token context window can process 1 hour of video, 11 hours of audio, or a 30,000-line codebase. Native video understanding (not just frame-by-frame sampling) is a differentiator. Used heavily in Google products (Lens, Search, Workspace).</p>
+    </div>
+    <div class="info-card">
+      <h4>Open-Source VLMs</h4>
+      <p>LLaVA-1.6 (Haotian Liu/Microsoft), InternVL2, Qwen-VL, and Phi-3.5 Vision. Quality gap to frontier models has compressed significantly — InternVL2 72B matches GPT-4V on most benchmarks. Critical for privacy-sensitive deployments where images can't leave the enterprise.</p>
+    </div>
+    <div class="info-card">
+      <h4>Specialized Vision Models</h4>
+      <p>PaliGemma (Google), Florence-2 (Microsoft) — smaller models optimized for specific vision tasks: OCR, object detection, image captioning. 2–10B parameters vs. 70B+ for full VLMs. Often better than frontier models on narrow tasks (medical imaging, satellite analysis) when fine-tuned with domain data.</p>
+    </div>
+  </div>
+
+  <h2>Diffusion Models: Image Generation</h2>
+  <p>Text-to-image generation is powered by <strong>diffusion models</strong> — a generative approach that learns to reverse a noise process. Training adds Gaussian noise to images in small steps; the model learns to denoise. At inference, the process runs in reverse: start from noise, iteratively denoise conditioned on a text prompt.</p>
+
+  <div class="math-block">
+<span class="comment">// Denoising Diffusion Process</span>
+Forward process (training):
+  x_T ← add Gaussian noise to x_0 over T steps
+  x_t = √(ᾱ_t)·x_0 + √(1-ᾱ_t)·ε,  ε ~ N(0,I)
+
+Reverse process (inference):
+  Start: x_T ~ N(0,I)  (pure noise)
+  For t = T, T-1, ..., 1:
+    x_{t-1} = f_θ(x_t, t, text_condition)  ← neural network denoising step
+
+<span class="comment">// Classifier-Free Guidance (CFG)</span>
+Score = unconditional_score + w × (conditional_score - unconditional_score)
+w = guidance scale (7–12 typical); higher = more prompt-adherent, less diverse
+
+<span class="comment">// Latent Diffusion (Stable Diffusion)</span>
+Encode image → latent space (8× compressed) → diffuse in latent space
+Decode latent → pixel space only at final step
+→ 64× fewer pixels to diffuse → dramatically faster training + inference
+  </div>
+
+  <table>
+    <tr><th>Model</th><th>Architecture</th><th>Key Strength</th><th>Business Model</th></tr>
+    <tr><td>DALL-E 3</td><td>Diffusion + CLIP (OpenAI)</td><td>Prompt adherence; integrated into ChatGPT</td><td>Bundled in ChatGPT Plus/API</td></tr>
+    <tr><td>Midjourney v6</td><td>Proprietary diffusion + transformer</td><td>Aesthetic quality; art/design use cases</td><td>Subscription ($10–$120/mo); ~$200M ARR</td></tr>
+    <tr><td>Stable Diffusion 3 (Stability AI)</td><td>Multimodal Diffusion Transformer (MMDiT)</td><td>Open weights; fine-tunable; community ecosystem</td><td>API + enterprise + open-source</td></tr>
+    <tr><td>Flux (Black Forest Labs)</td><td>Flow matching + transformer (ex-Stable Diffusion team)</td><td>Best open-source quality; fast generation</td><td>Open-source + Replicate API</td></tr>
+    <tr><td>Firefly (Adobe)</td><td>Proprietary diffusion; trained on licensed data</td><td>Commercial safe; IP indemnification</td><td>Bundled in Creative Cloud; enterprise</td></tr>
+    <tr><td>Imagen 3 (Google)</td><td>Cascaded diffusion + T5 text encoder</td><td>Photorealism; long-prompt understanding</td><td>Vertex AI + Google products</td></tr>
+  </table>
+
+  <h2>Audio AI</h2>
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Speech Recognition (ASR)</h4>
+      <p>OpenAI Whisper (open-source transformer, 99-language support) is the dominant ASR model. Whisper-large-v3 matches human transcription accuracy on most accents. Commercial alternatives: Google STT, AWS Transcribe, Deepgram (real-time focus). Whisper's open-source release democratized high-quality ASR for any developer.</p>
+    </div>
+    <div class="info-card">
+      <h4>Text-to-Speech (TTS) & Voice Cloning</h4>
+      <p>ElevenLabs (voice cloning from 3 seconds of audio) reaches human-parity on naturalness. OpenAI TTS (6 preset voices) is fast and cheap. Real-time voice conversion (Fish Speech, RVC) enables real-time voice transformation. Business impact: AI dubbing (HeyGen, Synthesia) already displacing traditional localization workflows.</p>
+    </div>
+  </div>
+
+  <h2>Video Generation: The Next Frontier</h2>
+  <p>Text-to-video generation is the most compute-intensive generative AI task — video is images × time, requiring spatial AND temporal consistency. The space moved from 4-second clips in 2023 to 20-second photorealistic videos in 2024.</p>
+
+  <div class="math-block">
+<span class="comment">// Why video generation is hard</span>
+Image (1024×1024): 1M pixels per frame
+Video (1024×1024, 24fps, 10s): 240M pixels total, temporal consistency required
+
+Sora (OpenAI, Feb 2024) architecture:
+  - Spatial-temporal patches as tokens (frames divided into blocks)
+  - Diffusion transformer (DiT) operating on video patches
+  - Maintains physics, camera motion, object persistence across frames
+  - "World model" framing: video as simulating physical reality
+
+<span class="comment">// Compute cost per minute of video (est.)</span>
+Sora 1080p 1-minute video: ~$1–5 per generation (estimated)
+  vs. stock footage licensing: $5–50/clip
+  vs. human video production: $500–50,000/minute
+  </div>
+
+  <table>
+    <tr><th>Company</th><th>Model</th><th>Max Length</th><th>Status</th></tr>
+    <tr><td>OpenAI</td><td>Sora</td><td>1 min, 1080p</td><td>GA (limited), API available</td></tr>
+    <tr><td>Google DeepMind</td><td>Veo 2</td><td>2 min+, 4K</td><td>GA via VideoFX, API coming</td></tr>
+    <tr><td>Kling (Kuaishou)</td><td>Kling 1.6</td><td>3 min, 1080p</td><td>GA; competitive quality</td></tr>
+    <tr><td>Runway</td><td>Gen-3 Alpha</td><td>10 sec, 720p</td><td>GA; professional workflow focus</td></tr>
+    <tr><td>Luma Labs</td><td>Dream Machine</td><td>2 min, 1080p</td><td>GA; photorealistic fast</td></tr>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">🎯 Multimodal Investment Thesis</div>
+    <p>Multimodal AI is where the application TAM is largest. Every image, audio recording, and video in the world becomes processable — a massive unlock for industries whose data is not text. The commercial hierarchy: (1) Vision understanding (highest near-term enterprise value — document processing, medical imaging, manufacturing QC); (2) Image generation (high consumer and creative revenue, but commoditizing fast); (3) Audio AI (fast-growing, ElevenLabs at ~$100M ARR by 2024); (4) Video generation (enormous TAM, earliest stage, highest compute cost). Key risk: diffusion model quality is improving fast and the cost of generation is falling ~10× per year — margin compression for pure-play generation APIs without differentiated distribution or data.</p>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-6-2-agents.html">← 6.2: AI Agents</a>
+    <a href="module-6-4-coding-ai.html">6.4: AI in Software Dev →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

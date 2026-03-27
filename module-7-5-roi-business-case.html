@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.5 AI ROI & Business Case Construction — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}.nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .roi-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+  .roi-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .roi-icon{font-size:1.5rem;margin-bottom:8px}
+  .roi-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:6px}
+  .roi-card p{font-size:.82rem;color:var(--muted);margin:0}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .case-block{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin:24px 0}
+  .case-block h3{margin-top:0;color:var(--teal);margin-bottom:16px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.roi-type-grid{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a><a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a><a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a><a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.5 · AI ROI & Business Case Construction</div>
+  <h1>Making the<br><em>AI Business Case</em></h1>
+  <p class="hero-sub">How to model AI ROI with defensible assumptions, build a CFO-ready business case, measure AI productivity gains rigorously, and avoid the common traps that make AI investments look better on paper than in practice.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">3.5×</div><div class="kpi-label">Median AI investment ROI (BCG 2024)</div></div>
+    <div class="kpi"><div class="kpi-val">6–14mo</div><div class="kpi-label">Typical AI payback period range</div></div>
+    <div class="kpi"><div class="kpi-val">40%</div><div class="kpi-label">Avg. productivity uplift in high-AI-fit roles</div></div>
+    <div class="kpi"><div class="kpi-val">$900B</div><div class="kpi-label">Annual value from AI in knowledge work (McKinsey)</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Three Types of AI Value</h2>
+  <p>AI ROI comes from three fundamentally different value types: efficiency gains (do the same work faster), quality improvements (do work better), and new capability (do things that were previously impossible). Most business cases focus on efficiency, which is easiest to measure but often underestimates the full value.</p>
+
+  <div class="roi-type-grid">
+    <div class="roi-card">
+      <div class="roi-icon">⚡</div>
+      <h4>Efficiency (Type 1)</h4>
+      <p>Same task, less time. Measurable via time studies. Example: contract review in 2 hours vs. 8 hours. Most common business case lever.</p>
+    </div>
+    <div class="roi-card">
+      <div class="roi-icon">✨</div>
+      <h4>Quality (Type 2)</h4>
+      <p>Same task, better outcome. Measurable via error rates, customer satisfaction, compliance violations. Example: 60% reduction in support ticket escalations.</p>
+    </div>
+    <div class="roi-card">
+      <div class="roi-icon">🚀</div>
+      <h4>New Capability (Type 3)</h4>
+      <p>Tasks impossible without AI. Example: real-time personalization at 100M users, 24/7 autonomous customer support, continuous fraud monitoring. Highest value, hardest to model.</p>
+    </div>
+  </div>
+
+  <h2>The ROI Calculation Framework</h2>
+
+  <div class="math-block">
+<span class="comment">// AI ROI Master Formula</span>
+
+<span class="highlight">ROI = (Total Value Delivered - Total Cost of AI) / Total Cost of AI</span>
+
+<span class="highlight">Total Value Delivered:</span>
+
+  1. Labor Cost Savings
+     = Headcount equivalent freed × Fully loaded cost/FTE
+     = (Time saved per employee × Days/yr × # employees) / 2,000 hrs/FTE
+       × Avg. fully loaded cost/FTE
+
+  2. Revenue Uplift
+     = (Incremental conversion rate improvement × Revenue per conversion)
+       + (Reduced time-to-close × Deals per rep × Deal value)
+
+  3. Cost Avoidance
+     = (Error rate reduction × Cost per error)
+       + (Fraud prevention × $ per fraud incident)
+       + (Compliance violation reduction × $ per violation)
+
+  4. Quality Value (harder to quantify — use proxy metrics)
+     = NPS improvement × $ customer lifetime value improvement
+     = Employee satisfaction → retention savings (replacement cost = 50–200% salary)
+
+<span class="highlight">Total Cost of AI:</span>
+  = License/subscription cost
+    + Implementation and integration
+    + Internal IT and engineering resources
+    + Training and change management
+    + Ongoing maintenance and monitoring
+    + Opportunity cost (engineering diverted from product)
+
+<span class="good">Payback Period = Total Investment / Monthly Value Delivered</span>
+<span class="warn">Typical enterprise AI payback: 6–18 months for well-scoped use cases</span>
+  </div>
+
+  <h2>Business Case Templates by Use Case</h2>
+
+  <div class="case-block">
+    <h3>📋 Template 1: Customer Support AI (Tier-1 Deflection)</h3>
+    <div class="math-block" style="margin:0">
+<span class="highlight">Inputs (fill in your actuals):</span>
+  Monthly ticket volume:              50,000 tickets
+  AI deflection rate target:          55%  (industry benchmark: 40–65%)
+  Avg. handle time (human):           8 minutes
+  Agent fully loaded cost:            $65,000/yr = $0.54/minute
+  Current headcount for tier-1:       25 agents
+
+<span class="highlight">Value Calculation:</span>
+  Tickets deflected per month:        50,000 × 55% = 27,500
+  Hours saved per month:              27,500 × 8min / 60 = 3,667 hrs
+  Labor cost saved per month:         3,667 × $0.54/min × 60 = $118,800
+  Annual labor savings:               $118,800 × 12 = <span class="good">$1,425,600</span>
+
+  Additional value:
+  Customer satisfaction (CSAT):       +15% → reduced churn → ~$200k value
+  24/7 availability:                  Service level improvement (hard to quantify)
+  Escalation reduction:               20% fewer escalations to tier-2 → $150k savings
+
+  Total Annual Value:                 <span class="good">~$1,775,600</span>
+
+<span class="highlight">Cost:</span>
+  Enterprise AI platform license:     $180,000/yr
+  Implementation (one-time):          $75,000
+  IT maintenance:                     $40,000/yr
+  Total Year 1 Cost:                  $295,000
+  Total Year 2+ Cost:                 $220,000/yr
+
+<span class="good">Year 1 ROI:  ($1,775k - $295k) / $295k = 502%</span>
+<span class="good">Payback period: ~2 months</span>
+    </div>
+  </div>
+
+  <div class="case-block">
+    <h3>⚖️ Template 2: Legal Contract Review AI</h3>
+    <div class="math-block" style="margin:0">
+<span class="highlight">Inputs:</span>
+  Annual contract volume:             4,000 contracts
+  Avg. human review time:             3.5 hours/contract
+  Associate attorney cost:            $350/hr (fully loaded)
+  Target AI review time:              45 minutes (AI pre-review + human confirm)
+
+<span class="highlight">Value Calculation:</span>
+  Time saved per contract:            3.5 hrs - 0.75 hrs = 2.75 hrs
+  Total hours saved/year:             4,000 × 2.75 = 11,000 hrs
+  Labor cost saved:                   11,000 × $350 = <span class="good">$3,850,000/yr</span>
+
+  Quality improvement:
+  Issue identification rate:          AI catches 95% of flagged issues (vs. 82% human alone)
+  Missed clause risk reduction:       ~$500k risk avoided annually
+
+  Total Annual Value:                 <span class="good">~$4,350,000</span>
+
+<span class="highlight">Cost:</span>
+  Legal AI SaaS (Harvey-tier):        $250,000/yr
+  Implementation + training:          $80,000 (one-time)
+  Partner/associate change mgmt:      $50,000/yr
+  Total Year 1 Cost:                  $380,000
+
+<span class="good">Year 1 ROI: ($4,350k - $380k) / $380k = 1,045%</span>
+<span class="good">Payback: ~5 weeks</span>
+<span class="warn">Note: Often ROI is reinvested into handling MORE contracts, not headcount reduction</span>
+    </div>
+  </div>
+
+  <h2>CFO Objection Handling</h2>
+  <p>Even when the math is compelling, CFOs raise predictable objections to AI investments. Prepare for these with evidence, not just theory.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>CFO Objection</th><th>The Reality</th><th>Response</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>"AI productivity savings won't translate to headcount reduction"</strong></td>
+          <td>Often true short-term. AI frees capacity, which absorbs more volume without new hires.</td>
+          <td>Frame as "zero net hire needed for 30% volume growth" — avoids layoff optics while capturing cost avoidance</td>
+        </tr>
+        <tr>
+          <td><strong>"The numbers are based on vendor claims, not reality"</strong></td>
+          <td>Fair concern — vendors benchmark best-case scenarios</td>
+          <td>Use conservative assumptions (50% of vendor-claimed savings), run 60-day controlled pilot, measure before claiming full benefit</td>
+        </tr>
+        <tr>
+          <td><strong>"What's the cost of doing nothing?"</strong></td>
+          <td>Competitors adopting AI 12–18 months ahead create compounding advantage</td>
+          <td>Competitive cost of inaction: if competitors reduce cost by 20%, they can reprice or reinvest faster — quantify market share risk</td>
+        </tr>
+        <tr>
+          <td><strong>"AI models change too fast — our investment will be obsolete"</strong></td>
+          <td>Model commoditization is real, but the data + workflow investment is durable</td>
+          <td>Frame AI investment as data infrastructure + workflow change management, with model layer as commodity component that improves over time</td>
+        </tr>
+        <tr>
+          <td><strong>"Security and compliance risk outweighs the ROI"</strong></td>
+          <td>Security risks are real but manageable; cost of NOT automating may also include compliance risk</td>
+          <td>Quantify existing compliance cost and error rate; show AI reduces manual error-related risk by X%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>AI Productivity — What the Research Actually Shows</h2>
+  <p>Separating vendor marketing from rigorous academic research is critical for building credible business cases. The following studies are peer-reviewed or conducted by credible research institutions with controlled methodologies.</p>
+
+  <div class="math-block">
+<span class="comment">// Evidence-Based AI Productivity Research (2023–2025)</span>
+
+<span class="highlight">GitHub Copilot — GitHub/Microsoft Study (2023):</span>
+  Methodology:      RCT, 95 developers, 1 hour coding task
+  Result:           <span class="good">55% faster task completion</span>
+  Limitation:       Controlled task, may not reflect complex real-world work
+
+<span class="highlight">BCG Consulting Study — AI for Knowledge Work (2023):</span>
+  Methodology:      758 consultants, BCG real work tasks
+  Results:
+    AI users completed 12% more tasks overall
+    Quality improvement: +40% on scoring rubric
+    <span class="good">High-complexity tasks: 43% quality improvement</span>
+    <span class="warn">Low-fit tasks (AI overconfident): quality actually decreased</span>
+  Key finding: "Jagged frontier" — AI dramatically helps some tasks, harms others
+
+<span class="highlight">Stanford/MIT Customer Service Study (2023):</span>
+  Methodology:      RCT, 5,179 customer support agents, 1 year
+  Results:
+    <span class="good">14% overall productivity improvement</span>
+    New agents (first 2 months): +35% productivity
+    Experienced agents: +9% productivity
+    Quality scores: improved across board
+  Key finding: AI is most valuable for onboarding new employees
+
+<span class="highlight">McKinsey Global Institute — Knowledge Worker Study (2023):</span>
+  Estimate: AI could automate 60–70% of time in knowledge work
+  Conservative adoption: 30% of activities over 10 years
+  Annual value: <span class="good">$2.6–4.4T globally from generative AI alone</span>
+  <span class="warn">Caveat: Potential ≠ actual — adoption lags capability by 5–10 years historically</span>
+
+<span class="highlight">Honest benchmark for business case modeling:</span>
+  Conservative:   10–15% productivity improvement (use for CFO conversations)
+  Central:        20–30% (use for internal planning)
+  Optimistic:     35–55% (use for specific high-fit use cases only)
+  </div>
+
+  <h2>Measuring AI Impact Post-Deployment</h2>
+  <p>The business case doesn't end at deployment — it must be measured and defended. The most rigorous approach is to maintain an ongoing control group and track longitudinal outcomes rather than rely on one-time productivity surveys.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>A/B Testing (Ongoing)</h4>
+      <p>Keep 10–15% of eligible users on non-AI workflow as control group. Compare throughput, quality, satisfaction quarterly. Randomize the control group to avoid selection bias.</p>
+    </div>
+    <div class="info-card">
+      <h4>Activity Metrics (Leading)</h4>
+      <p>DAU/WAU adoption rate, average AI assists per session, task completion time, tasks per hour. Leading indicators that correlate with business impact but are easier to measure daily.</p>
+    </div>
+    <div class="info-card">
+      <h4>Business Outcome Metrics (Lagging)</h4>
+      <p>Revenue per rep, contracts processed per analyst, tickets resolved per agent. The ultimate "did the AI pay off" metrics — measure quarterly, not daily.</p>
+    </div>
+    <div class="info-card">
+      <h4>Quality Metrics</h4>
+      <p>Error rate, rework rate, escalation rate, compliance violations per 1,000 transactions, customer CSAT score. AI often improves quality faster than productivity — don't miss this value.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">The "Productivity Paradox" Warning</div>
+    <p>The original productivity paradox (Solow, 1987: "You can see the computer age everywhere except in the productivity statistics") took 10 years to resolve as companies learned to reorganize work around computers. AI productivity gains may similarly take 3–7 years to fully show up in macro statistics as organizations adapt workflows, train people, and unlock complementary changes. <strong>This is an argument for patience in measurement, not skepticism about AI's ultimate productivity impact.</strong> Investors who understood this dynamic in 1987 (bought MSFT) were rewarded; those who demanded immediate productivity proof missed the decade-long compounding.</p>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-7-4-build-vs-buy.html">← 7.4 Build vs. Buy</a>
+  <a href="module-7-6-enterprise-investment.html">7.6 Investment Framework →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

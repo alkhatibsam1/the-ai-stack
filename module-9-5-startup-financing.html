@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9.5 AI Startup Economics & Financing — The AI Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--bg2:#16161c;--bg3:#1c1c24;--border:#1e1e28;--border2:#2a2a38;
+  --t1:#f0f0f8;--t2:#b0b0c8;--t3:#6e6e88;--lime:#aaff44;--green:#00e87a;--gold:#f5c842;
+  --cyan:#00ffff;--red:#ff4444;--purple:#9966ff;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.7}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:20px;height:52px;font-size:13px}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--lime)}
+.nav-bc{display:flex;gap:8px;align-items:center;color:var(--t3);margin-left:8px}
+.nav-bc .sep{color:var(--border2)}
+.nav-sections{display:flex;gap:18px;margin-left:auto}
+.nav-sections a{color:var(--t3);font-size:12px;font-weight:500;transition:color .2s}
+.nav-sections a:hover{color:var(--lime)}
+.hero{padding:60px 40px 44px;max-width:1060px;margin:0 auto}
+.mod-badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;
+  background:rgba(170,255,68,.08);border:1px solid rgba(170,255,68,.2);color:var(--lime)}
+h1{font-family:var(--font-h);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--lime)}
+.hero-sub{font-size:17px;color:var(--t2);max-width:600px;line-height:1.6}
+main{max-width:1060px;margin:0 auto;padding:0 40px 80px}
+.sec{margin-bottom:56px}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-n{font-family:var(--font-h);font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(170,255,68,.1);border:1px solid rgba(170,255,68,.2);padding:3px 10px;border-radius:12px}
+.sec-hd h2{font-family:var(--font-h);font-size:22px;font-weight:700}
+p{color:var(--t2);margin-bottom:16px;font-size:15px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.dtit{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.dsub{font-size:14px;color:var(--t2);line-height:1.6}
+.math{background:#0a0a10;border:1px solid var(--border2);border-left:3px solid var(--lime);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9}
+.math .eq{color:var(--lime)}
+.math .comment{color:var(--t3)}
+.callout{background:rgba(170,255,68,.04);border:1px solid rgba(170,255,68,.2);
+  border-radius:10px;padding:16px 20px;margin:20px 0;font-size:14px;color:var(--t2)}
+.callout strong{color:var(--lime)}
+.callout-gold{background:rgba(245,200,66,.04);border-color:rgba(245,200,66,.25)}
+.callout-gold strong{color:var(--gold)}
+.callout-red{background:rgba(255,68,68,.04);border-color:rgba(255,68,68,.25)}
+.callout-red strong{color:var(--red)}
+.callout-purple{background:rgba(153,102,255,.04);border-color:rgba(153,102,255,.25)}
+.callout-purple strong{color:var(--purple)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+.tbl th{text-align:left;padding:10px 14px;background:rgba(170,255,68,.06);color:var(--lime);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tbl .hl{color:var(--t1);font-weight:600}
+/* Fundraise tiers */
+.tier-list{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.tier{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 22px;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.tier-label{font-family:var(--font-h);font-size:13px;font-weight:700;color:var(--lime)}
+.tier-amt{font-family:var(--font-h);font-size:11px;font-weight:600;color:var(--t3);margin-top:2px}
+.tier-body{font-size:13px;color:var(--t2);line-height:1.5}
+.page-nav{display:flex;justify-content:space-between;padding:24px 0;border-top:1px solid var(--border);margin-top:40px}
+.page-nav a{font-size:14px;font-weight:600;color:var(--t3);transition:color .2s}
+.page-nav a:hover{color:var(--lime)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">⚡ The AI Stack</a>
+  <div class="nav-bc">
+    <a href="module-09-economics.html">Module 9</a>
+    <span class="sep">›</span>
+    <span style="color:var(--lime)">9.5 Startup Financing</span>
+  </div>
+  <div class="nav-sections">
+    <a href="#frontier-model">Frontier Labs</a>
+    <a href="#burn-rates">Burn Rates</a>
+    <a href="#vc-landscape">VC Landscape</a>
+    <a href="#valuations">Valuations</a>
+    <a href="#strategic">Strategic Investors</a>
+    <a href="#investment">Investor Lens</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 9.5 · AI Startup Economics</div>
+  <h1>AI Startup Economics<br><span>& Financing</span></h1>
+  <p class="hero-sub">The frontier lab funding model, GPU-heavy burn rates, why AI companies are valued differently from SaaS, and the structural dynamics of AI venture investing.</p>
+</div>
+
+<main>
+  <!-- Frontier Labs -->
+  <div class="sec" id="frontier-model">
+    <div class="sec-hd"><span class="sec-n">9.5.1</span><h2>The Frontier Lab Financing Model</h2></div>
+    <p>Frontier AI labs (OpenAI, Anthropic, xAI) operate under a financing model with no historical precedent in venture capital: they require billions in capital before generating meaningful revenue, burn it primarily on compute, and must continuously raise to fund the next generation of training runs.</p>
+
+    <div class="math">
+<span class="comment">// Frontier Lab Economics (OpenAI as reference, estimated)</span>
+<span class="eq">Revenue (FY2024):       ~$3.7B ARR</span>
+<span class="eq">Compute costs:          ~$700M–$1.0B/yr (inference + training)</span>
+<span class="eq">Payroll (~3,000 staff): ~$600M–$800M/yr (avg. $200–270K total comp)</span>
+<span class="eq">Infrastructure/other:   ~$300–500M/yr</span>
+<span class="eq">Total operating costs:  ~$1.6–2.3B/yr</span>
+
+<span class="comment">// Net income / loss estimate:</span>
+<span class="eq">~$3.7B revenue - ~$2.0B costs = ~$1.7B pre-Microsoft cost offsets</span>
+<span class="comment">// BUT: Microsoft's $13B investment includes substantial Azure compute credits</span>
+<span class="comment">// Without subsidized compute, OpenAI would lose ~$1.5–3B/yr at current scale</span>
+
+<span class="comment">// Training cost for frontier model (GPT-5 class, estimated):</span>
+<span class="eq">~20,000–100,000 H100s × $2/hr × 3–6 months = $800M–$7B per training run</span>
+<span class="comment">// This is the "fundraise to train" treadmill — each new model requires a new funding round</span>
+    </div>
+
+    <div class="callout callout-red">
+      <strong>The Fundamental Problem:</strong> Frontier AI labs are research organizations masquerading as product companies. Their competitive advantage (SOTA model capability) requires continuous billion-dollar investments in training runs. Without either hyperscaler backing or IPO capital markets access, they cannot self-fund. This is why OpenAI restructured to for-profit in 2024 — to access capital markets.
+    </div>
+
+    <div class="tier-list">
+      <div class="tier">
+        <div><div class="tier-label">OpenAI</div><div class="tier-amt">$157B valuation</div></div>
+        <div class="tier-body">Raised $6.6B in late 2024 at $157B valuation (largest private financing round in history). Revenue ~$4B ARR (early 2025). Microsoft has ~49% economic interest via $13B investment + Azure partnership. Restructuring to for-profit PBC to enable eventual IPO.</div>
+      </div>
+      <div class="tier">
+        <div><div class="tier-label">Anthropic</div><div class="tier-amt">~$60B valuation</div></div>
+        <div class="tier-body">Raised $4B from Amazon (2023-24) + $2B from Google + additional rounds. ~$1.5B ARR (2024), growing fast driven by Claude's coding superiority. Amazon's $4B investment = AWS credits + go-to-market partnership. Constitutional AI safety focus differentiates positioning for enterprise.</div>
+      </div>
+      <div class="tier">
+        <div><div class="tier-label">xAI</div><div class="tier-amt">~$50B valuation</div></div>
+        <div class="tier-body">Raised $12B in 2024. Elon Musk personal backing + unique X (Twitter) real-time data asset. Built the 100K H100 "Colossus" cluster in Memphis in 122 days. Grok 3 competitive with frontier models. Unique distribution via X.com's 500M+ registered users.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Burn Rates -->
+  <div class="sec" id="burn-rates">
+    <div class="sec-hd"><span class="sec-n">9.5.2</span><h2>GPU Burn Rates: The New AI Company Cost Structure</h2></div>
+
+    <div class="math">
+<span class="comment">// AI startup cost structure comparison (Series B, $50M raised)</span>
+
+<span class="comment">// Traditional SaaS startup ($50M raised, 50 engineers):</span>
+<span class="eq">Payroll:    ~$12M/yr (50 engineers × $240K avg)</span>
+<span class="eq">Infra:      ~$3M/yr (cloud servers, standard)</span>
+<span class="eq">Sales/Mktg: ~$8M/yr</span>
+<span class="eq">Other:      ~$3M/yr</span>
+<span class="eq">Total burn: ~$26M/yr → ~2yr runway on $50M</span>
+
+<span class="comment">// AI-native startup building foundation model ($50M raised, 20 engineers):</span>
+<span class="eq">Payroll:    ~$8M/yr (20 engineers × $400K avg — scarce AI talent premium)</span>
+<span class="eq">GPU compute: ~$25–50M/yr (training runs + inference)</span>
+<span class="eq">Infra/other: ~$3M/yr</span>
+<span class="eq">Total burn: ~$36–61M/yr → LESS THAN 1yr runway on $50M</span>
+<span class="comment">// → AI companies building foundation models must raise continuously</span>
+
+<span class="comment">// AI application startup (no model training, API-based):</span>
+<span class="eq">Payroll:    ~$8M/yr</span>
+<span class="eq">API costs:  ~$5–15M/yr (model API at scale)</span>
+<span class="eq">Infra:      ~$2M/yr</span>
+<span class="eq">Total burn: ~$15–25M/yr → 2–3yr runway → healthier economics</span>
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit">Why AI Talent Commands 2–3× SaaS Salaries</div>
+        <div class="dsub">Top ML researchers (with publications at NeurIPS/ICML) command $500K–$1M+ total compensation. NVIDIA's median total comp for senior ML engineers exceeds $700K. This is driven by scarcity: globally, there are perhaps 10,000 people with the combination of skills to train frontier-scale models. OpenAI, Anthropic, Google DeepMind, Meta AI, xAI, and dozens of startups all compete for this pool — driving salaries to levels that would be unthinkable in traditional software engineering.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit">The GPU Cost Curve</div>
+        <div class="dsub">GPU costs for training are dominated by H100/B200 cluster rental (~$2–5/GPU-hr cloud or ~$1.50–2.00/GPU-hr owned). A 1,024 H100 training cluster at $2/hr costs ~$1.75M/month. For a 30-day training run: ~$1.75M. For a 90-day frontier model training run on 10,000 H100s: ~$14.4M. These costs compress as hardware efficiency improves — but also inflate as models scale. Net effect: training costs roughly double every 18–24 months.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VC Landscape -->
+  <div class="sec" id="vc-landscape">
+    <div class="sec-hd"><span class="sec-n">9.5.3</span><h2>The AI VC Landscape</h2></div>
+    <p>AI has reshuffled venture capital. Traditional VCs that dominated software (Sequoia, a16z, Benchmark) are competing with corporate venture arms (Google Ventures, Microsoft M12, Amazon Alexa Fund), sovereign wealth funds, and non-traditional investors (SoftBank, Tiger Global).</p>
+
+    <div class="tbl-wrap" style="overflow:auto">
+    <table class="tbl">
+      <thead><tr><th>Investor Type</th><th>Key Players</th><th>Check Size</th><th>Strategy</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="hl">Tier 1 VC</td><td>a16z, Sequoia, Khosla, General Catalyst</td><td>$10–500M</td>
+          <td>Platform plays: a16z "AI Big Fund" ($7.2B). Focus on application layer where moats compound. Avoid pure model labs (capital too heavy).</td>
+        </tr>
+        <tr>
+          <td class="hl">Corporate / Strategic</td><td>Google Ventures, Microsoft M12, Salesforce Ventures, NVIDIA Inception</td><td>$5–500M</td>
+          <td>Strategic co-investment to gain distribution access, talent sourcing, and technology optionality. Not purely financial — will accept below-market returns for strategic benefit.</td>
+        </tr>
+        <tr>
+          <td class="hl">Sovereign / Mega</td><td>SoftBank Vision Fund, Mubadala (UAE), PIF (Saudi), Temasek</td><td>$100M–$5B</td>
+          <td>Scale investing with national strategic interests. SoftBank's $100B OpenAI investment (announced 2025) represents new category of AI mega-investing. UAE/Saudi AI fund national buildouts.</td>
+        </tr>
+        <tr>
+          <td class="hl">Crossover / Growth</td><td>Tiger Global, Coatue, D1 Capital, Altimeter</td><td>$50–500M</td>
+          <td>Late-stage pre-IPO positioning. Model: buy OpenAI at $80B, sell at $200B IPO. High volume, portfolio approach — don't need to be right on all investments.</td>
+        </tr>
+        <tr>
+          <td class="hl">Specialized AI VCs</td><td>Radical Ventures, AIX Ventures, Root Ventures, Amplify Partners</td><td>$1–50M</td>
+          <td>Deep technical expertise, early-stage conviction investing. Focus on infrastructure, tools, and vertical AI. Best positioned to identify technical founders before mainstream recognition.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Valuations -->
+  <div class="sec" id="valuations">
+    <div class="sec-hd"><span class="sec-n">9.5.4</span><h2>AI Company Valuations: Multiple Frameworks</h2></div>
+
+    <div class="math">
+<span class="comment">// AI company valuation frameworks (2024–2025)</span>
+
+<span class="comment">// Traditional SaaS: Revenue multiple</span>
+<span class="eq">Public SaaS (Snowflake/Datadog): ~15–25× NTM revenue</span>
+<span class="eq">High-growth private SaaS: ~25–40× ARR</span>
+
+<span class="comment">// AI infrastructure (NVIDIA): earnings multiple</span>
+<span class="eq">NVIDIA FY2026E EPS ~$4.40 × 40× P/E = ~$176/share (~$4.3T market cap)</span>
+
+<span class="comment">// AI application layer (high growth):</span>
+<span class="eq">Harvey: ~$1.5B valuation / ~$50M ARR = 30× ARR multiple (typical frontier AI app)</span>
+<span class="eq">Cursor: ~$2.5B valuation / ~$100M ARR = 25× ARR multiple</span>
+
+<span class="comment">// Frontier labs (non-standard multiples):</span>
+<span class="eq">OpenAI: $157B valuation / ~$4B ARR = ~39× ARR</span>
+<span class="comment">// BUT: this includes massive option value on GPT-5, enterprise, hardware, etc.</span>
+<span class="comment">// More appropriate: DCF on $50–100B+ revenue potential at frontier-software margins by 2030</span>
+
+<span class="comment">// Compute-heavy frontier labs get "future revenue" DCF, not current multiple</span>
+<span class="comment">// This is the same framework applied to Tesla (2015), Amazon (2005), Netflix (2012)</span>
+    </div>
+
+    <div class="callout callout-gold">
+      <strong>The "AI Multiple" Debate:</strong> Are current AI valuations (25–40× ARR for application companies, $157B for OpenAI at ~39× ARR) justified? Historical comparisons: Salesforce IPO'd at 23× ARR in 2004 and is now worth $250B+ after 20 years. But many 2021 SaaS companies at 30–50× ARR lost 80% of their value. The difference: durable growth (NRR &gt;130%, expanding TAM) vs. temporary pandemic tailwind. AI companies with data flywheels and workflow lock-in can justify high multiples. API commodities cannot.
+    </div>
+  </div>
+
+  <!-- Investor lens -->
+  <div class="sec" id="investment">
+    <div class="sec-hd"><span class="sec-n">9.5.5</span><h2>Investor Lens: AI Startup Diligence Framework</h2></div>
+
+    <div class="g3">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">What Makes a Good AI Investment</div>
+        <div class="dsub">Data moat that improves with usage. Distribution into a captive market (legal, medical, finance). Revenue growing faster than compute costs. Model-agnostic architecture (can switch from GPT-4 to Claude to Llama). NRR &gt;120%. Founder has domain expertise, not just ML skills.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--red)">Red Flags for AI Startups</div>
+        <div class="dsub">Revenue that's primarily prompt engineering on top of GPT-4 with no differentiation. Compute costs growing faster than revenue. Single-model dependency (GPT-4 API repricing wipes margins). No enterprise contracts — all usage is developer tier (low conversion rate to paid). Founders from ML research backgrounds with no commercial experience.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--gold)">The Timing Problem</div>
+        <div class="dsub">AI investing requires calling both the technology wave AND the timing. Too early (2018–2020 AI hype cycle): tech wasn't ready, companies failed. Too late (post-IPO): public market prices in all optionality. The sweet spot: Series B companies with $5–50M ARR, clear data moat, growing &gt;150% YoY, in a vertical where AI is obviously transformative.</div>
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Metric</th><th>Good Signal</th><th>Warning Sign</th></tr></thead>
+      <tbody>
+        <tr><td class="hl">Revenue growth</td><td>&gt;150% YoY consistently</td><td>&lt;80% growth at Series B+</td></tr>
+        <tr><td class="hl">Net Revenue Retention</td><td>&gt;120% (land and expand)</td><td>&lt;100% (churn &gt; expansion)</td></tr>
+        <tr><td class="hl">Compute as % revenue</td><td>&lt;20% (durable product)</td><td>&gt;50% (infrastructure business)</td></tr>
+        <tr><td class="hl">Enterprise contract mix</td><td>&gt;60% enterprise ACV</td><td>&lt;30% (consumer/SMB risk)</td></tr>
+        <tr><td class="hl">Payback period</td><td>&lt;18 months CAC payback</td><td>&gt;36 months (capital inefficient)</td></tr>
+        <tr><td class="hl">Open-source substitutability</td><td>Not replicable with OSS</td><td>Direct OSS substitute exists</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-9-4-hyperscaler-economics.html">← 9.4 Hyperscaler Economics</a>
+    <a href="module-9-6-economics-synthesis.html">9.6 Synthesis →</a>
+  </div>
+</main>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

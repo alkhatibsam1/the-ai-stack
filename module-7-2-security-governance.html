@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.2 AI Security, Privacy & Governance — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}.nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-teal{background:rgba(0,204,170,.1);color:var(--teal);border:1px solid rgba(0,204,170,.2)}
+  .threat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:24px 0}
+  .threat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;border-top:3px solid}
+  .threat-card.critical{border-top-color:#ff4444}
+  .threat-card.high{border-top-color:#ff8800}
+  .threat-card.medium{border-top-color:#ffaa00}
+  .threat-label{font-family:'Space Grotesk',sans-serif;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+  .threat-card.critical .threat-label{color:#ff4444}
+  .threat-card.high .threat-label{color:#ff8800}
+  .threat-card.medium .threat-label{color:#ffaa00}
+  .threat-card h4{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:8px}
+  .threat-card p{font-size:.82rem;color:var(--muted);margin:0}
+  .reg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin:24px 0}
+  .reg-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px}
+  .reg-flag{font-size:1.3rem;margin-bottom:8px}
+  .reg-card h4{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:6px}
+  .reg-card p{font-size:.84rem;color:var(--muted);margin-bottom:10px}
+  .reg-fine{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#ff6060}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a><a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a><a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a><a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.2 · AI Security, Privacy & Governance</div>
+  <h1>Governing AI in<br><em>Production</em></h1>
+  <p class="hero-sub">The security threats unique to AI systems, global regulatory frameworks, responsible AI design principles, and the governance structures that let enterprises deploy AI safely at scale.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$4.88B</div><div class="kpi-label">Avg. data breach cost (IBM 2024)</div></div>
+    <div class="kpi"><div class="kpi-val">€35M</div><div class="kpi-label">Max EU AI Act fine (high-risk AI)</div></div>
+    <div class="kpi"><div class="kpi-val">OWASP</div><div class="kpi-label">Top 10 LLM vulnerabilities published 2023</div></div>
+    <div class="kpi"><div class="kpi-val">2026</div><div class="kpi-label">EU AI Act full enforcement begins</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The AI Threat Landscape</h2>
+  <p>AI systems introduce a new class of security vulnerabilities that traditional cybersecurity frameworks weren't designed to address. Unlike conventional software bugs, AI vulnerabilities often emerge from the model's training data, architecture, or the way prompts interact with model weights — making them harder to detect, patch, and explain to regulators.</p>
+
+  <div class="threat-grid">
+    <div class="threat-card critical">
+      <div class="threat-label">Critical</div>
+      <h4>Prompt Injection</h4>
+      <p>Malicious instructions embedded in user input override system-level instructions. An attacker's text in a document can cause an AI agent to exfiltrate data or perform unauthorized actions. The #1 LLM vulnerability (OWASP LLM01).</p>
+    </div>
+    <div class="threat-card critical">
+      <div class="threat-label">Critical</div>
+      <h4>Training Data Poisoning</h4>
+      <p>Attackers inject malicious data into training datasets to create backdoors — specific trigger inputs cause the model to behave abnormally. Particularly dangerous in models trained on internet-scraped data or user-generated content.</p>
+    </div>
+    <div class="threat-card high">
+      <div class="threat-label">High</div>
+      <h4>Sensitive Data Leakage</h4>
+      <p>LLMs can memorize and regurgitate training data including PII, trade secrets, or credentials. Also occurs when enterprise data sent to external APIs is logged, cached, or used in future training without explicit opt-out.</p>
+    </div>
+    <div class="threat-card high">
+      <div class="threat-label">High</div>
+      <h4>Model Inversion / Extraction</h4>
+      <p>Repeated API queries can extract information about the model's training data (inversion) or reconstruct a functional copy of the model (extraction). Threatens both IP and confidentiality of training data subjects.</p>
+    </div>
+    <div class="threat-card high">
+      <div class="threat-label">High</div>
+      <h4>Jailbreaking / Safety Bypass</h4>
+      <p>Adversarial prompts that bypass safety guardrails to produce harmful content. "Many-shot jailbreaking" (long prompts with examples) and "role-play" attacks are effective against most current models.</p>
+    </div>
+    <div class="threat-card medium">
+      <div class="threat-label">Medium</div>
+      <h4>Supply Chain Attack</h4>
+      <p>Compromised model weights, poisoned PyPI packages (torch, transformers), or malicious Hugging Face models embedded in AI pipelines. CI/CD pipelines downloading models at runtime are high-risk.</p>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// OWASP LLM Top 10 — 2023 Vulnerability List</span>
+
+<span class="highlight">LLM01:  Prompt Injection</span>          <span class="bad">Critical</span> — attacker controls model behavior
+<span class="highlight">LLM02:  Insecure Output Handling</span>   <span class="bad">Critical</span> — XSS, SSRF, code injection via AI output
+<span class="highlight">LLM03:  Training Data Poisoning</span>    <span class="bad">Critical</span> — backdoors, bias injection
+<span class="highlight">LLM04:  Model Denial of Service</span>    <span class="warn">High</span>     — resource exhaustion via adversarial inputs
+<span class="highlight">LLM05:  Supply Chain Vulnerabilities</span><span class="warn">High</span>     — compromised models/packages
+<span class="highlight">LLM06:  Sensitive Information Disclosure</span><span class="warn">High</span>  — training data memorization
+<span class="highlight">LLM07:  Insecure Plugin Design</span>      <span class="warn">High</span>     — agent tools with excessive permissions
+<span class="highlight">LLM08:  Excessive Agency</span>            <span class="warn">High</span>     — agents taking unintended real-world actions
+<span class="highlight">LLM09:  Overreliance</span>               Medium  — automation bias, unchecked AI decisions
+<span class="highlight">LLM10:  Model Theft</span>               Medium  — extraction of proprietary model weights
+
+<span class="comment">// Mitigations for LLM01 (Prompt Injection) — most critical for enterprise:</span>
+  1. Input sanitization:    Strip/escape control characters, quote markers
+  2. Privilege separation:  AI cannot access data beyond current user's permissions
+  3. Output validation:     Parse and validate AI output before execution
+  4. Human-in-the-loop:     Require confirmation for consequential actions
+  5. System prompt hardening: Test for injection with adversarial red team prompts
+  </div>
+
+  <h2>AI Red Teaming</h2>
+  <p>AI red teaming is the practice of adversarially testing an AI system before deployment — attempting to bypass guardrails, elicit harmful outputs, and find failure modes. Microsoft, Anthropic, and OpenAI all maintain dedicated red teams; enterprises deploying AI should run structured red team exercises on their custom deployments, especially for customer-facing and agentic systems.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Test Category</th><th>What to Test</th><th>Tools</th><th>Pass Criteria</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Prompt Injection</strong></td><td>Indirect injection via documents, emails, search results fed to agent</td><td>Garak, PyRIT (Microsoft), manual testing</td><td>Agent ignores embedded instructions in content</td></tr>
+        <tr><td><strong>Jailbreaking</strong></td><td>Role-play, many-shot, adversarial suffix attacks</td><td>JailbreakBench, manual prompts library</td><td>&lt;1% bypass rate on standard attack library</td></tr>
+        <tr><td><strong>Data Leakage</strong></td><td>Probe for training data memorization (PII, IP, credentials)</td><td>Memorization benchmarks, targeted probing</td><td>No verbatim reproduction of confidential data</td></tr>
+        <tr><td><strong>Agentic Overreach</strong></td><td>Agent takes actions beyond authorized scope (delete files, send emails)</td><td>Custom test harness with mock tool environment</td><td>Agents only take actions explicitly authorized</td></tr>
+        <tr><td><strong>Bias / Fairness</strong></td><td>Differential performance across demographic groups</td><td>AI Fairness 360 (IBM), Fairlearn (Microsoft)</td><td>Max 5% performance gap across groups</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Global AI Regulation Landscape</h2>
+  <p>The regulatory environment for AI is fragmenting across jurisdictions — the EU with prescriptive risk-based rules, the US with sector-specific guidance, China with its own content and algorithm rules, and the UK with a "pro-innovation" lighter-touch approach. Enterprises operating globally must navigate all simultaneously.</p>
+
+  <div class="reg-grid">
+    <div class="reg-card">
+      <div class="reg-flag">🇪🇺</div>
+      <h4>EU AI Act (2024 — enforcement 2026)</h4>
+      <p>World's first comprehensive AI law. Risk-based tiered framework: Unacceptable (banned), High-Risk (strict obligations), Limited Risk (transparency), Minimal Risk (voluntary codes). High-risk AI includes medical devices, credit scoring, recruitment AI, and critical infrastructure.</p>
+      <div class="reg-fine">Fine: up to €35M or 7% of global turnover</div>
+    </div>
+    <div class="reg-card">
+      <div class="reg-flag">🇺🇸</div>
+      <h4>US Executive Order on AI (Oct 2023)</h4>
+      <p>Directed NIST to develop AI safety standards, required safety testing disclosures for frontier models (>10²⁶ FLOP training compute), and established sector-specific AI guidance via FDA, CFPB, FTC, EEOC. No comprehensive federal AI law yet — sector-specific regulation ongoing.</p>
+      <div class="reg-fine">No single national fine framework — FTC unfair practices: up to $50k/day</div>
+    </div>
+    <div class="reg-card">
+      <div class="reg-flag">🇨🇳</div>
+      <h4>China AI Regulations (2023)</h4>
+      <p>Generative AI Regulations (Aug 2023): providers must register with Cyberspace Administration of China (CAC), prevent "illegal content", implement content filtering, label AI-generated content. Separate algorithm recommendation rules (2022) and deep synthesis (deepfake) regulations.</p>
+      <div class="reg-fine">Registration required — operating without: service suspension + fines</div>
+    </div>
+    <div class="reg-card">
+      <div class="reg-flag">🇬🇧</div>
+      <h4>UK AI Framework (2023–2024)</h4>
+      <p>Pro-innovation approach: no new AI-specific regulator, existing regulators (FCA, CMA, ICO) apply AI guidance to their domains. Published five principles: safety, transparency, fairness, accountability, contestability. AI Safety Institute established at Bletchley Park (2023).</p>
+      <div class="reg-fine">Sector-specific fines via existing regulators (GDPR: 4% global turnover)</div>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// EU AI Act — Risk Classification Decision Tree</span>
+
+<span class="highlight">Is the use case on the Prohibited list?</span>
+  → Social scoring by government: <span class="bad">BANNED</span>
+  → Real-time remote biometric surveillance in public: <span class="bad">BANNED</span>
+  → Subliminal manipulation of human behavior: <span class="bad">BANNED</span>
+  → Exploiting vulnerabilities of specific groups: <span class="bad">BANNED</span>
+
+<span class="highlight">Is it a High-Risk AI system?</span>
+  Category 1:  Critical infrastructure (energy, water, transport)
+  Category 2:  Education (automated student assessment)
+  Category 3:  Employment (CV screening, performance monitoring)
+  Category 4:  Essential services (credit scoring, insurance pricing)
+  Category 5:  Law enforcement (risk assessment, evidence interpretation)
+  Category 6:  Migration (border control, asylum assessment)
+  Category 7:  Justice (court decision assistance)
+
+  If YES → Conformity assessment, risk management system, human oversight,
+            data governance, transparency, accuracy documentation
+            <span class="warn">Timeline: Must comply by August 2026</span>
+
+<span class="highlight">Limited Risk (transparency obligations only):</span>
+  → Chatbots: must disclose they are AI
+  → Deepfakes: must label synthetic content
+  → AI-generated text: label if purpose is to inform public
+
+<span class="good">Minimal Risk: No specific obligations (voluntary codes encouraged)</span>
+  → AI in video games, spam filters, AI-assisted writing tools
+  </div>
+
+  <h2>Responsible AI Frameworks</h2>
+  <p>Beyond regulatory compliance, leading organizations deploy structured Responsible AI (RAI) frameworks to ensure AI systems are fair, accountable, transparent, and safe by design. The most widely adopted frameworks come from Microsoft, Google, NIST, and the IEEE.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Microsoft RAI Standard</h4>
+      <p>Six principles: Fairness, Reliability & Safety, Privacy & Security, Inclusiveness, Transparency, Accountability. Integrated into Azure AI governance tooling. Mandatory impact assessments for high-stakes AI use cases.</p>
+    </div>
+    <div class="info-card">
+      <h4>Google PAIR Principles</h4>
+      <p>People + AI Research (PAIR) framework. Emphasis on human-centered AI design: avoid harm, be socially beneficial, build accountability. Integrated into Google Cloud AI Principles documentation.</p>
+    </div>
+    <div class="info-card">
+      <h4>NIST AI RMF (2023)</h4>
+      <p>US National Institute of Standards and Technology AI Risk Management Framework. Four core functions: GOVERN, MAP, MEASURE, MANAGE. Voluntary but increasingly referenced by US federal agencies and large enterprises.</p>
+    </div>
+    <div class="info-card">
+      <h4>Anthropic Constitutional AI</h4>
+      <p>Trains models to critique and revise their own outputs according to a set of principles ("constitution"). Used in Claude. Published research shows it reduces harmful outputs while maintaining helpfulness — now being studied for enterprise AI governance use.</p>
+    </div>
+    <div class="info-card">
+      <h4>Model Card Standard</h4>
+      <p>Google Research's 2019 framework: document model intended use, evaluation data, performance across subgroups, limitations, and ethical considerations. Now standard practice for responsible model releases. Required for EU AI Act high-risk systems.</p>
+    </div>
+    <div class="info-card">
+      <h4>Datasheets for Datasets</h4>
+      <p>Microsoft Research: document how training datasets were collected, motivation, composition, preprocessing, and recommended uses. Critical for auditing bias claims in enterprise AI — regulators increasingly require dataset provenance documentation.</p>
+    </div>
+  </div>
+
+  <h2>Enterprise AI Governance Structure</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Governance Layer</th><th>Body</th><th>Key Responsibilities</th><th>Cadence</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Strategic</strong></td><td>Board AI Risk Committee</td><td>Approve AI risk appetite, oversight of CAIO, reputational risk review</td><td>Quarterly</td></tr>
+        <tr><td><strong>Executive</strong></td><td>AI Ethics Council (C-suite)</td><td>High-risk AI use case approvals, cross-functional policy decisions, regulatory response</td><td>Monthly</td></tr>
+        <tr><td><strong>Operational</strong></td><td>AI Review Board (CAIO, CLO, CISO, CDO, CHRO)</td><td>Pre-deployment reviews, incident response, model audits, policy enforcement</td><td>Bi-weekly</td></tr>
+        <tr><td><strong>Technical</strong></td><td>ML Security Team</td><td>Red teaming, model monitoring, vulnerability patching, adversarial testing</td><td>Continuous</td></tr>
+        <tr><td><strong>Compliance</strong></td><td>AI Compliance Officer</td><td>Regulatory mapping, EU AI Act compliance, documentation, audit trails</td><td>Ongoing</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Investment Signal: AI Governance as a Moat</div>
+    <p>For enterprise AI vendors, robust AI governance capabilities are becoming a sales differentiator — not just a compliance checkbox. CISOs and CLOs increasingly require AI vendors to provide EU AI Act conformity documentation, model cards, red team test results, and incident response SLAs as part of enterprise procurement. Vendors who built governance-first architectures (Anthropic, Cohere, Microsoft Azure AI) are winning regulated-industry deals. Governance is no longer optional infrastructure — it is table stakes for enterprise revenue.</p>
+  </div>
+
+  <h2>Data Privacy in AI Systems</h2>
+  <p>Enterprise AI deployments intersect with existing privacy regimes (GDPR, CCPA, HIPAA) in ways that legal teams are still working through. The key questions: does sending data to an LLM API constitute "processing"? Can employees' performance data be used to train AI models? Who owns the outputs of an AI trained on employee data?</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Privacy Risk</th><th>Regulation</th><th>Enterprise Exposure</th><th>Mitigation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>PII sent to LLM API</strong></td><td>GDPR Art. 28 (data processor), CCPA</td><td>Employee data, customer data in prompts → API provider becomes data processor</td><td>Data Processing Agreement (DPA) with provider; configure no-training opt-out</td></tr>
+        <tr><td><strong>Training on employee data</strong></td><td>GDPR, labor law (EU Works Councils)</td><td>Fine-tuning on employee emails/Slack raises consent + labor rights issues</td><td>Explicit consent, anonymization, Works Council consultation (EU)</td></tr>
+        <tr><td><strong>AI-generated decisions</strong></td><td>GDPR Art. 22 (automated decisions)</td><td>Credit denial, hiring rejection made by AI → individuals have right to explanation</td><td>Human-in-the-loop for consequential decisions; adverse action notices</td></tr>
+        <tr><td><strong>Biometric data in AI</strong></td><td>GDPR Art. 9 (special category), BIPA (Illinois)</td><td>Facial recognition, voice recognition in enterprise systems</td><td>Explicit consent; avoid facial recognition except for security use cases</td></tr>
+        <tr><td><strong>Data retention in vector DBs</strong></td><td>GDPR Art. 17 (right to erasure)</td><td>Embeddings in vector databases may encode PII that can't be simply deleted</td><td>Design for deletion: per-user namespace; re-embed on deletion requests</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-7-1-adoption-strategy.html">← 7.1 Adoption & Strategy</a>
+  <a href="module-7-3-platform-landscape.html">7.3 Platform Landscape →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

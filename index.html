@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Stack — Complete Curriculum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;
+  /* Module accent colors */
+  --m1:#00e87a;  /* green */
+  --m2:#9966ff;  /* purple */
+  --m3:#ff7733;  /* orange */
+  --m4:#00d4ff;  /* sky */
+  --m5:#ff4488;  /* rose */
+  --m6:#ffaa00;  /* amber */
+  --m7:#00ccaa;  /* teal */
+  --m8:#4477ff;  /* indigo */
+  --m9:#aaff44;  /* lime */
+  --m10:#ff44aa; /* magenta */
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.98);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.nav-logo span{color:var(--green)}
+.nav-right{display:flex;align-items:center;gap:24px}
+.nav-right a{font-size:13px;color:var(--t2)}
+.nav-right a:hover{color:var(--t1)}
+.nav-badge{font-size:12px;font-weight:700;color:var(--green);background:rgba(0,232,122,.1);
+  border:1px solid rgba(0,232,122,.2);padding:5px 14px;border-radius:20px}
+
+/* HERO */
+.hero{max-width:960px;margin:0 auto;padding:80px 40px 64px;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--green);
+  background:rgba(0,232,122,.08);border:1px solid rgba(0,232,122,.2);
+  padding:6px 16px;border-radius:20px;margin-bottom:24px}
+.hero h1{font-family:var(--font-h);font-size:clamp(36px,6vw,64px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:20px}
+.hero h1 .stack{
+  background:linear-gradient(135deg,#00e87a,#4477ff,#ff44aa,#aaff44);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:18px;color:var(--t2);max-width:640px;margin:0 auto 40px;line-height:1.7}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-val{font-family:var(--font-h);font-size:32px;font-weight:700;color:var(--t1)}
+.stat-label{font-size:13px;color:var(--t3);margin-top:2px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);max-width:960px;margin:0 auto 56px}
+
+/* AUDIENCE */
+.audience-strip{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;max-width:780px;margin:0 auto 64px}
+.aud{flex:1;background:var(--card);padding:18px 20px;text-align:center}
+.aud-icon{font-size:22px;margin-bottom:6px}
+.aud-title{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.aud-desc{font-size:12px;color:var(--t3);line-height:1.5}
+
+/* MODULE GRID */
+.modules-section{max-width:960px;margin:0 auto;padding:0 40px 80px}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px}
+.section-header h2{font-family:var(--font-h);font-size:24px;font-weight:700}
+.section-header span{font-size:13px;color:var(--t3)}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.mod-grid{grid-template-columns:1fr}}
+
+/* MODULE CARDS */
+.mod-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;transition:all .2s;cursor:pointer}
+.mod-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.mod-card-top{padding:22px 24px 16px;border-bottom:1px solid var(--border);flex:1}
+.mod-num{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.mod-card h3{font-family:var(--font-h);font-size:18px;font-weight:700;line-height:1.25;margin-bottom:8px;color:var(--t1)}
+.mod-card .desc{font-size:13px;color:var(--t2);line-height:1.55;margin-bottom:12px}
+.mod-tags{display:flex;gap:6px;flex-wrap:wrap}
+.mod-tag{font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);
+  border:1px solid var(--border);padding:2px 8px;border-radius:8px}
+.mod-card-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 24px}
+.sub-count{font-size:12px;color:var(--t3)}
+.mod-arrow{font-size:13px;font-weight:700}
+
+/* Accent-colored left border per module */
+.mod-card{border-left-width:3px;border-left-style:solid}
+
+/* STACK DIAGRAM */
+.stack-section{max-width:960px;margin:0 auto;padding:0 40px 72px}
+.stack-section h2{font-family:var(--font-h);font-size:24px;font-weight:700;margin-bottom:8px}
+.stack-section p{font-size:14px;color:var(--t2);margin-bottom:28px}
+.svg-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;overflow-x:auto}
+
+/* HOW TO USE */
+.how-section{max-width:960px;margin:0 auto;padding:0 40px 72px}
+.how-section h2{font-family:var(--font-h);font-size:24px;font-weight:700;margin-bottom:24px}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:640px){.how-grid{grid-template-columns:1fr}}
+.how-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.how-num{font-family:var(--font-h);font-size:28px;font-weight:700;color:var(--green);margin-bottom:8px;opacity:.5}
+.how-card h4{font-family:var(--font-h);font-size:15px;font-weight:700;margin-bottom:6px}
+.how-card p{font-size:13px;color:var(--t2);line-height:1.6}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px;text-align:center;color:var(--t3);font-size:13px}
+footer strong{color:var(--t2)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">The <span>AI</span> Stack</div>
+  <div class="nav-right">
+    <a href="#modules">Modules</a>
+    <a href="#stack">The Stack</a>
+    <span class="nav-badge">✓ Complete Curriculum</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Complete Curriculum · 10 Modules · 60+ Sub-Modules</div>
+  <h1>The <span class="stack">AI Stack</span></h1>
+  <p>A university-semester-depth curriculum covering the entire AI value chain — from silicon to society. Built for investors, business leaders, and operators who need to understand AI at depth.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-val">10</div><div class="stat-label">Modules</div></div>
+    <div class="stat"><div class="stat-val">60+</div><div class="stat-label">Sub-Modules</div></div>
+    <div class="stat"><div class="stat-val">~60hrs</div><div class="stat-label">Total Content</div></div>
+    <div class="stat"><div class="stat-val">0</div><div class="stat-label">Prerequisites</div></div>
+  </div>
+</div>
+
+<!-- AUDIENCE -->
+<div class="audience-strip">
+  <div class="aud">
+    <div class="aud-icon">📈</div>
+    <div class="aud-title">Investors</div>
+    <div class="aud-desc">Evaluate AI companies with technical depth. Model unit economics, assess moats, read regulatory signals.</div>
+  </div>
+  <div class="aud">
+    <div class="aud-icon">🏢</div>
+    <div class="aud-title">Business Leaders</div>
+    <div class="aud-desc">Understand vendor claims, make AI build/buy decisions, and lead AI strategy with confidence.</div>
+  </div>
+  <div class="aud">
+    <div class="aud-icon">🔬</div>
+    <div class="aud-title">Operators</div>
+    <div class="aud-desc">Bridge the gap between technical teams and business stakeholders. Speak both languages fluently.</div>
+  </div>
+  <div class="aud">
+    <div class="aud-icon">🎓</div>
+    <div class="aud-title">Students</div>
+    <div class="aud-desc">Get the MBA-level AI education that most programs don't yet offer. Structured, rigorous, current.</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- MODULES -->
+<div class="modules-section" id="modules">
+  <div class="section-header">
+    <h2>All 10 Modules</h2>
+    <span>All modules available · Click to begin</span>
+  </div>
+
+  <div class="mod-grid">
+
+    <!-- M1 -->
+    <a href="module-01-energy.html" class="mod-card" style="border-left-color:var(--m1)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m1)">Module 1</div>
+        <h3>Energy & Power Infrastructure</h3>
+        <p class="desc">Why AI is an energy problem first — power hunger, the grid buildout, data center cooling, nuclear renaissance, and how hyperscalers are locking up gigawatts.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Power</span><span class="mod-tag">Data Centers</span><span class="mod-tag">Nuclear</span><span class="mod-tag">Cooling</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">7 sub-modules · ~5hrs</span>
+        <span class="mod-arrow" style="color:var(--m1)">→</span>
+      </div>
+    </a>
+
+    <!-- M2 -->
+    <a href="module-02-semiconductors.html" class="mod-card" style="border-left-color:var(--m2)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m2)">Module 2</div>
+        <h3>Semiconductors & Hardware</h3>
+        <p class="desc">The GPU revolution, NVIDIA's architecture and CUDA moat, the memory bottleneck, competing chips (AMD, Google TPU, custom ASICs), and the semiconductor supply chain.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">NVIDIA</span><span class="mod-tag">GPU Architecture</span><span class="mod-tag">HBM</span><span class="mod-tag">Export Controls</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~6hrs</span>
+        <span class="mod-arrow" style="color:var(--m2)">→</span>
+      </div>
+    </a>
+
+    <!-- M3 -->
+    <a href="module-03-networking.html" class="mod-card" style="border-left-color:var(--m3)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m3)">Module 3</div>
+        <h3>Networking & Cluster Systems</h3>
+        <p class="desc">How thousands of GPUs are wired together — cluster architecture, InfiniBand vs. Ethernet, optical interconnects, storage systems, and the networking investment thesis.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">InfiniBand</span><span class="mod-tag">Cluster Design</span><span class="mod-tag">Optical</span><span class="mod-tag">Storage</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~5hrs</span>
+        <span class="mod-arrow" style="color:var(--m3)">→</span>
+      </div>
+    </a>
+
+    <!-- M4 -->
+    <a href="module-04-foundation-models.html" class="mod-card" style="border-left-color:var(--m4)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m4)">Module 4</div>
+        <h3>Foundation Models</h3>
+        <p class="desc">Transformers, scaling laws, alignment and RLHF, frontier labs (OpenAI, Anthropic, Google, Meta), the open-source vs. closed model debate, and how to invest in the model layer.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Transformers</span><span class="mod-tag">Scaling Laws</span><span class="mod-tag">Alignment</span><span class="mod-tag">Open Source</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~6hrs</span>
+        <span class="mod-arrow" style="color:var(--m4)">→</span>
+      </div>
+    </a>
+
+    <!-- M5 -->
+    <a href="module-05-training-mlops.html" class="mod-card" style="border-left-color:var(--m5)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m5)">Module 5</div>
+        <h3>Training, Inference & MLOps</h3>
+        <p class="desc">Distributed training at scale, inference optimization, fine-tuning techniques, MLOps pipelines, model evaluation, and the commercial ecosystem built around running AI in production.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Distributed Training</span><span class="mod-tag">Fine-tuning</span><span class="mod-tag">MLOps</span><span class="mod-tag">Evaluation</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~6hrs</span>
+        <span class="mod-arrow" style="color:var(--m5)">→</span>
+      </div>
+    </a>
+
+    <!-- M6 -->
+    <a href="module-06-applications.html" class="mod-card" style="border-left-color:var(--m6)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m6)">Module 6</div>
+        <h3>AI Applications & Agents</h3>
+        <p class="desc">Where AI creates direct economic value — LLM applications, autonomous agents, multimodal AI, coding assistants, vertical AI, and which product patterns will capture the $1T+ opportunity.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Agents</span><span class="mod-tag">Multimodal</span><span class="mod-tag">Coding AI</span><span class="mod-tag">Vertical AI</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~6hrs</span>
+        <span class="mod-arrow" style="color:var(--m6)">→</span>
+      </div>
+    </a>
+
+    <!-- M7 -->
+    <a href="module-07-enterprise-ai.html" class="mod-card" style="border-left-color:var(--m7)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m7)">Module 7</div>
+        <h3>Enterprise AI Adoption</h3>
+        <p class="desc">How enterprises actually deploy AI — adoption strategy, security and governance, the platform landscape, build vs. buy decisions, and how to size the ROI business case.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Adoption</span><span class="mod-tag">Governance</span><span class="mod-tag">Build vs. Buy</span><span class="mod-tag">ROI</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~5hrs</span>
+        <span class="mod-arrow" style="color:var(--m7)">→</span>
+      </div>
+    </a>
+
+    <!-- M8 -->
+    <a href="module-08-cloud-infrastructure.html" class="mod-card" style="border-left-color:var(--m8)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m8)">Module 8</div>
+        <h3>AI Cloud Infrastructure</h3>
+        <p class="desc">The hyperscaler AI race — AWS, Azure, GCP GPU economics, data center architecture, cloud AI services, sovereign and edge deployments, and the infrastructure investment thesis.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">AWS</span><span class="mod-tag">Azure</span><span class="mod-tag">GPU Economics</span><span class="mod-tag">Sovereign Cloud</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~6hrs</span>
+        <span class="mod-arrow" style="color:var(--m8)">→</span>
+      </div>
+    </a>
+
+    <!-- M9 -->
+    <a href="module-09-economics.html" class="mod-card" style="border-left-color:var(--m9)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m9)">Module 9</div>
+        <h3>AI Economics & Business Models</h3>
+        <p class="desc">Token unit economics, competitive moats, business model archetypes, hyperscaler ROIC math, startup financing, and the integrated investment thesis.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Unit Economics</span><span class="mod-tag">Moats</span><span class="mod-tag">Capex ROIC</span><span class="mod-tag">Valuations</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~7hrs</span>
+        <span class="mod-arrow" style="color:var(--m9)">→</span>
+      </div>
+    </a>
+
+    <!-- M10 -->
+    <a href="module-10-policy.html" class="mod-card" style="border-left-color:var(--m10)">
+      <div class="mod-card-top">
+        <div class="mod-num" style="color:var(--m10)">Module 10</div>
+        <h3>AI Policy, Geopolitics & The Future</h3>
+        <p class="desc">EU AI Act, US-China chip war, AI safety frameworks, labor displacement, long-term AGI scenarios, and the complete curriculum capstone investment framework.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">EU AI Act</span><span class="mod-tag">Export Controls</span><span class="mod-tag">Safety</span><span class="mod-tag">AGI</span>
+        </div>
+      </div>
+      <div class="mod-card-foot">
+        <span class="sub-count">6 sub-modules · ~7hrs</span>
+        <span class="mod-arrow" style="color:var(--m10)">→</span>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<!-- THE STACK -->
+<div class="stack-section" id="stack">
+  <h2>The AI Value Chain</h2>
+  <p>Every module maps to a distinct layer of the AI stack. Understanding each layer — and how they interact — is the foundation of the curriculum.</p>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:880px;display:block;margin:0 auto">
+      <rect width="880" height="380" fill="#0c0c0f" rx="8"/>
+
+      <!-- Layer blocks — vertical stack -->
+      <!-- Applications -->
+      <rect x="40" y="30" width="800" height="58" rx="8" fill="rgba(255,68,136,.12)" stroke="rgba(255,68,136,.35)" stroke-width="1.5"/>
+      <text x="64" y="55" fill="#ff4488" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700">APPLICATIONS</text>
+      <text x="64" y="73" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11">Copilots · Vertical SaaS · Agents · Consumer AI — Modules 6, 7</text>
+      <text x="780" y="64" fill="#ff4488" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="end">High TAM · Low margin early · Data lock-in</text>
+
+      <!-- Models -->
+      <rect x="40" y="102" width="800" height="58" rx="8" fill="rgba(255,170,0,.1)" stroke="rgba(255,170,0,.3)" stroke-width="1.5"/>
+      <text x="64" y="127" fill="#ffaa00" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700">AI MODELS &amp; APIS</text>
+      <text x="64" y="145" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11">GPT-4 · Claude · Gemini · Llama — Modules 4, 5</text>
+      <text x="780" y="136" fill="#ffaa00" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="end">Hypercompetitive · Price deflating · OSS threat</text>
+
+      <!-- Cloud Infra -->
+      <rect x="40" y="174" width="800" height="58" rx="8" fill="rgba(68,119,255,.1)" stroke="rgba(68,119,255,.3)" stroke-width="1.5"/>
+      <text x="64" y="199" fill="#4477ff" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700">CLOUD INFRASTRUCTURE</text>
+      <text x="64" y="217" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11">AWS · Azure · GCP · Data Centers · Networking — Modules 3, 8</text>
+      <text x="780" y="208" fill="#4477ff" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="end">Oligopoly · 55–65% GM · Capex ROIC key</text>
+
+      <!-- Silicon -->
+      <rect x="40" y="246" width="800" height="58" rx="8" fill="rgba(0,204,170,.1)" stroke="rgba(0,204,170,.3)" stroke-width="1.5"/>
+      <text x="64" y="271" fill="#00ccaa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700">AI SILICON</text>
+      <text x="64" y="289" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11">NVIDIA GPUs · AMD · Custom ASICs · TSMC Manufacturing — Module 2</text>
+      <text x="780" y="280" fill="#00ccaa" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="end">NVDA monopoly · 74% GM · CUDA moat</text>
+
+      <!-- Energy / Physical -->
+      <rect x="40" y="318" width="800" height="44" rx="8" fill="rgba(170,255,68,.08)" stroke="rgba(170,255,68,.25)" stroke-width="1.5"/>
+      <text x="64" y="338" fill="#aaff44" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700">ENERGY &amp; PHYSICAL INFRASTRUCTURE</text>
+      <text x="64" y="354" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11">Power · Cooling · Construction · Land — Module 1</text>
+      <text x="780" y="346" fill="#aaff44" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="end">Constrained · Decades buildout · Utility play</text>
+
+      <!-- Arrows -->
+      <text x="24" y="64" fill="#606078" font-family="Inter,sans-serif" font-size="16" text-anchor="middle">↑</text>
+      <text x="24" y="136" fill="#606078" font-family="Inter,sans-serif" font-size="16" text-anchor="middle">↑</text>
+      <text x="24" y="208" fill="#606078" font-family="Inter,sans-serif" font-size="16" text-anchor="middle">↑</text>
+      <text x="24" y="280" fill="#606078" font-family="Inter,sans-serif" font-size="16" text-anchor="middle">↑</text>
+    </svg>
+  </div>
+</div>
+
+<!-- HOW TO USE -->
+<div class="how-section">
+  <h2>How to Use This Curriculum</h2>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <h4>Sequential (Recommended)</h4>
+      <p>Start with Module 1 and work through in order. Each module builds on prior concepts. Best for building deep, integrated understanding from the ground up.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <h4>By Role</h4>
+      <p>Investors: prioritize M2, M8, M9, M10. Business leaders: M4, M6, M7, M9. Technical operators: M2–M5. All roles benefit from M9 (Economics) and M10 (Policy).</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <h4>Reference Mode</h4>
+      <p>Use the sub-module deep dives as reference material. Each 10.x or 9.x sub-module stands alone. Bookmark the unit economics, regulation, or competitive dynamics pages for quick reference.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>The AI Stack</strong> — Complete AI Curriculum for Business &amp; Investing</p>
+  <p style="margin-top:8px">10 Modules · 60+ Sub-Modules · Full AI Value Chain Coverage</p>
+  <p style="margin-top:8px;font-size:12px">From silicon to society — everything you need to understand AI at depth.</p>
+</footer>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

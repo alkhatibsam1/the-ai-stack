@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.4: Cooling Technology Deep Dive | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0066ff;--cyan:#00ffff;--bg:#0c0c0f;--bg2:#111116;--card:#15151a;--border:#232329;--t1:#ebebf0;--t2:#8f8fa8;--t3:#52526a;--green:#00e87a;--yellow:#f5c842;--red:#ff4f4f;--orange:#ff8c42;--purple:#9b6dff;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.75;}
+nav{position:fixed;top:0;inset-inline:0;z-index:999;height:56px;background:rgba(12,12,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 52px;}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:22px;list-style:none;}
+.nav-links a{color:var(--t3);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-pill{font-size:12px;color:var(--t3);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;}
+.breadcrumb{margin-top:56px;padding:14px 52px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t3);}
+.breadcrumb a{color:var(--t3);text-decoration:none;transition:color .2s;}
+.breadcrumb a:hover{color:var(--t1);}
+.breadcrumb span{color:var(--t2);}
+.hero{padding:64px 80px 60px;background:linear-gradient(155deg,var(--bg) 0%,#080d1a 45%,#060b14 65%,var(--bg) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-80px;width:700px;height:700px;background:radial-gradient(circle,rgba(0,102,255,.08) 0%,transparent 62%);pointer-events:none;}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.28);color:#7aabff;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:22px;}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:46px;font-weight:700;line-height:1.08;margin-bottom:18px;max-width:720px;background:linear-gradient(130deg,#fff 25%,#9dbfff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:17px;color:var(--t2);max-width:620px;line-height:1.7;margin-bottom:40px;}
+.hero-kpi{display:flex;gap:44px;}
+.kpi{display:flex;flex-direction:column;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--cyan);line-height:1;margin-bottom:5px;}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.3px;}
+.wrap{max-width:1080px;margin:0 auto;padding:68px 44px 80px;}
+.sec{margin-bottom:84px;}
+.sec-hd{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.sec-n{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;min-width:50px;}
+.sec h2{font-family:'Space Grotesk',sans-serif;font-size:27px;font-weight:700;color:var(--t1);}
+.sec p{color:var(--t2);font-size:15.5px;margin-bottom:18px;}
+.sec p:last-child{margin-bottom:0;}
+.sec h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--t1);margin:30px 0 12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.sc-n{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:5px;}
+.sc-d{font-size:12px;color:var(--t3);line-height:1.5;}
+.cb{color:var(--blue);}.cc{color:var(--cyan);}.cg{color:var(--green);}.cy{color:var(--yellow);}.cr{color:var(--red);}.co{color:var(--orange);}.cp{color:var(--purple);}
+.callout{border-left:3px solid var(--cyan);background:rgba(0,255,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;}
+.callout p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-orange{border-left:3px solid var(--orange);background:rgba(255,140,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-orange .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}
+.callout-orange p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-y{border-left:3px solid var(--yellow);background:rgba(245,200,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-y .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+.callout-y p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-p{border-left:3px solid var(--purple);background:rgba(155,109,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-p .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:7px;}
+.callout-p p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.dbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin:28px 0;overflow-x:auto;}
+.dtit{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.dsub{font-size:12px;color:var(--t3);margin-bottom:20px;}
+.dbox svg{max-width:100%;display:block;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.ccard h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:10px;}
+.ccard p{font-size:14px;color:var(--t2);margin-bottom:0!important;}
+.ccard ul{font-size:14px;color:var(--t2);padding-left:18px;line-height:1.8;}
+.math{background:#0d0d11;border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:13.5px;overflow-x:auto;}
+.math .eq{color:#c8c8f0;line-height:2.1;}
+.math .comment{color:var(--t3);font-size:12px;}
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0;}
+.dt th{text-align:left;padding:11px 14px;background:#0f0f13;color:var(--t3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.dt td{padding:11px 14px;border-bottom:1px solid #1a1a20;color:var(--t2);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(0,232,122,.12);color:var(--green);}
+.by{background:rgba(245,200,66,.12);color:var(--yellow);}
+.br{background:rgba(255,79,79,.12);color:var(--red);}
+.bb{background:rgba(0,102,255,.12);color:#7aabff;}
+.hbox{background:rgba(155,109,255,.06);border:1px solid rgba(155,109,255,.22);border-radius:10px;padding:22px 26px;margin:24px 0;}
+.hbox .ht{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:8px;letter-spacing:.5px;}
+.hbox p{font-size:14.5px;color:var(--t2);margin-bottom:0;}
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:38px 40px;margin-bottom:64px;}
+.tbox h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:26px;}
+.tk{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #1c1c22;}
+.tk:last-child{border-bottom:none;padding-bottom:0;}
+.tkn{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--blue);min-width:32px;padding-top:1px;}
+.tkb{font-size:15px;color:var(--t2);line-height:1.65;}
+.tkb strong{color:var(--t1);font-weight:600;}
+.label-sm{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.lbl-blue{color:var(--blue);}.lbl-cyan{color:var(--cyan);}
+.mod-nav{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 52px;display:flex;justify-content:space-between;align-items:center;}
+.mn-link{text-decoration:none;font-size:14px;color:var(--t3);transition:color .2s;}
+.mn-link:hover{color:var(--t1);}
+.mn-link strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--t1);margin-bottom:3px;}
+footer{border-top:1px solid var(--border);padding:32px 80px;display:flex;justify-content:space-between;align-items:center;}
+.ft-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.ft-nav{display:flex;gap:22px;list-style:none;}
+.ft-nav a{color:var(--t3);text-decoration:none;font-size:13px;transition:color .2s;}
+.ft-nav a:hover{color:var(--t1);}
+.ft-copy{font-size:12px;color:var(--t3);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a2a35;border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI Stack</a>
+  <ul class="nav-links">
+    <li><a href="#physics">Thermal Physics</a></li>
+    <li><a href="#air">Air Cooling</a></li>
+    <li><a href="#dlc">Liquid Cooling</a></li>
+    <li><a href="#immersion">Immersion</a></li>
+    <li><a href="#gb200">GB200 Era</a></li>
+    <li><a href="#vendors">Vendors</a></li>
+  </ul>
+  <div class="nav-pill">Module 1.4</div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="module-01-energy.html">Module 1: Energy &amp; Power</a>
+  <span>›</span>
+  <span style="color:var(--t1);">1.4 — Cooling Technology Deep Dive</span>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">❄️ Sub-Module 1.4 &mdash; The AI Stack</div>
+  <h1>Cooling Technology Deep Dive</h1>
+  <p class="hero-sub">Every watt consumed by an AI chip must be removed as heat. As GPU power density has increased 10× in a decade, the cooling industry has been forced to reinvent itself — moving from air to liquid to immersion in a revolution that is still accelerating.</p>
+  <div class="hero-kpi">
+    <div class="kpi"><span class="kpi-val">3,500×</span><span class="kpi-lbl">Water's heat capacity advantage vs. air</span></div>
+    <div class="kpi"><span class="kpi-val">120 kW</span><span class="kpi-lbl">GB200 NVL72 rack power draw</span></div>
+    <div class="kpi"><span class="kpi-val">1.02</span><span class="kpi-lbl">PUE achievable with two-phase immersion</span></div>
+    <div class="kpi"><span class="kpi-val">$4B+</span><span class="kpi-val-small"></span><span class="kpi-lbl">Vertiv annual cooling revenue (2024E)</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ SECTION 1: THERMAL PHYSICS ══ -->
+<div class="sec" id="physics">
+  <div class="sec-hd"><span class="sec-n">1.4.1</span><h2>Thermal Physics: Why Cooling Is Hard</h2></div>
+  <p>The fundamental challenge of data center cooling is the First and Second Laws of Thermodynamics: energy is conserved, and heat spontaneously flows from hot to cold. Every watt of electrical power consumed by a computing system is ultimately dissipated as heat. There is no way to "delete" this heat — it must be physically transported away from the chip, then ultimately rejected to the environment. The challenge scales directly with power: doubling compute power means doubling the heat that must be removed.</p>
+  <p>Two physical quantities govern how efficiently a medium can carry heat: <strong>specific heat capacity</strong> (energy stored per unit mass per degree of temperature rise) and <strong>volumetric heat capacity</strong> (specific heat × density, representing energy stored per unit volume). Air has a volumetric heat capacity of about 1.2 kJ/m³·K at room conditions. Water has a volumetric heat capacity of about 4,180 kJ/m³·K — 3,483 times greater. This is why liquid cooling is so much more effective: a liter of water can absorb 3,483 times more heat than a liter of air per degree of temperature rise, allowing far more heat to be transported in far smaller volumes and at far lower velocities.</p>
+
+  <div class="math">
+    <div class="eq">Heat transport capacity comparison:</div>
+    <div class="eq">  Q = m_dot × Cp × ΔT</div>
+    <div class="eq">  where: Q = heat transferred (W), m_dot = mass flow rate (kg/s)</div>
+    <div class="eq">         Cp = specific heat capacity, ΔT = temperature rise (°C)</div>
+    <div class="eq"></div>
+    <div class="eq">Air:   Cp = 1.005 kJ/kg·K,  ρ = 1.2 kg/m³  →  Volumetric: 1.2 kJ/m³·K</div>
+    <div class="eq">Water: Cp = 4.186 kJ/kg·K,  ρ = 998 kg/m³  →  Volumetric: 4,178 kJ/m³·K</div>
+    <div class="eq"></div>
+    <div class="eq">To remove 100 kW with ΔT = 10°C:</div>
+    <div class="eq">  Air required:   m_dot = 100,000 / (1,005 × 10) = 9.95 kg/s</div>
+    <div class="eq">                  Volume flow = 9.95 / 1.2 = 8.29 m³/s = 8,290 L/s</div>
+    <div class="comment">                  That's like a hurricane-strength 5 m/s airflow through a 1.66 m² duct</div>
+    <div class="eq">  Water required: m_dot = 100,000 / (4,186 × 10) = 2.39 kg/s</div>
+    <div class="eq">                  Volume flow = 2.39 / 998 = 0.0024 m³/s = 2.4 L/s</div>
+    <div class="comment">                  Just 2.4 liters per second — a garden hose flow rate</div>
+    <div class="comment">  Water needs 3,460× less volume flow than air for the same heat removal</div>
+  </div>
+
+  <h3>Chip Junction Temperature and Thermal Resistance</h3>
+  <p>GPU chips have a maximum operating junction temperature (T_j_max) — the temperature at the transistors inside the die. For modern GPU dies (e.g., NVIDIA H100 SXM5), T_j_max is approximately 85–90°C. The chip's thermal interface material (TIM) and heat spreader add ~5–15°C of temperature rise above the die surface. The cooling system's job is to maintain the chip package surface (T_case) below ~60–75°C under full load, allowing T_j to stay safely below T_j_max.</p>
+  <p>The entire thermal system from junction to coolant can be modeled as a series of thermal resistances (analogous to electrical resistance): R_junction-to-case (chip internal, ~0.03–0.1 °C/W), R_thermal-interface-material (TIM quality matters enormously, 0.01–0.1 °C/W), R_heat-spreader, R_case-to-coolant (depends on cooling method). A superior liquid cooling solution dramatically reduces the last resistance, keeping T_case low even at high power, which reduces thermal throttling and enables sustained peak performance.</p>
+
+  <div class="dbox">
+    <div class="dtit">Thermal Resistance Chain: Junction to Environment</div>
+    <div class="dsub">Temperature rise at each stage — from H100 chip junction to cooling loop return water — at full 700 W load</div>
+    <svg viewBox="0 0 920 180" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="920" height="180" fill="#15151a" rx="8"/>
+      <defs>
+        <marker id="ta1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ff4f4f"/></marker>
+      </defs>
+      <!-- Thermal chain boxes -->
+      <!-- Chip Junction: T = 85°C -->
+      <rect x="20" y="50" width="105" height="70" rx="8" fill="#200505" stroke="#ff4f4f" stroke-width="2"/>
+      <text x="72" y="72" text-anchor="middle" fill="#ff4f4f" font-size="20">🔥</text>
+      <text x="72" y="90" text-anchor="middle" fill="#ff4f4f" font-size="11" font-weight="700">GPU Junction</text>
+      <text x="72" y="108" text-anchor="middle" fill="#ff8080" font-size="12" font-weight="700">~85°C</text>
+      <!-- TIM -->
+      <rect x="155" y="50" width="105" height="70" rx="8" fill="#180808" stroke="#ff8c42" stroke-width="1.5"/>
+      <text x="207" y="78" text-anchor="middle" fill="#ff8c42" font-size="11" font-weight="700">TIM / IHS</text>
+      <text x="207" y="95" text-anchor="middle" fill="#52526a" font-size="10">+5–15°C rise</text>
+      <text x="207" y="110" text-anchor="middle" fill="#ff8c42" font-size="11">~70–80°C</text>
+      <!-- Cold plate (DLC) -->
+      <rect x="290" y="50" width="105" height="70" rx="8" fill="#090d18" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="342" y="78" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="700">Cold Plate</text>
+      <text x="342" y="95" text-anchor="middle" fill="#52526a" font-size="10">+5–10°C rise</text>
+      <text x="342" y="110" text-anchor="middle" fill="#7aabff" font-size="11">~60–70°C</text>
+      <!-- Coolant supply -->
+      <rect x="425" y="50" width="105" height="70" rx="8" fill="#061018" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="477" y="78" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">Coolant</text>
+      <text x="477" y="93" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">(supply)</text>
+      <text x="477" y="110" text-anchor="middle" fill="#00ccee" font-size="11">30–45°C</text>
+      <!-- Heat exchanger -->
+      <rect x="560" y="50" width="105" height="70" rx="8" fill="#061518" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="612" y="78" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">Heat</text>
+      <text x="612" y="93" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">Exchanger</text>
+      <text x="612" y="110" text-anchor="middle" fill="#52526a" font-size="11">45–55°C out</text>
+      <!-- Cooling tower / chiller -->
+      <rect x="695" y="50" width="105" height="70" rx="8" fill="#060f06" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="747" y="75" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="700">Cooling</text>
+      <text x="747" y="90" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="700">Tower / Dry</text>
+      <text x="747" y="107" text-anchor="middle" fill="#00e87a" font-size="11">Cooler</text>
+      <!-- Environment -->
+      <rect x="830" y="50" width="80" height="70" rx="8" fill="#0a0f0a" stroke="#52526a" stroke-width="1"/>
+      <text x="870" y="82" text-anchor="middle" fill="#52526a" font-size="11" font-weight="700">Ambient</text>
+      <text x="870" y="99" text-anchor="middle" fill="#52526a" font-size="11">15–35°C</text>
+      <!-- Arrows -->
+      <line x1="127" y1="85" x2="153" y2="85" stroke="#ff4f4f" stroke-width="2" marker-end="url(#ta1)"/>
+      <line x1="262" y1="85" x2="288" y2="85" stroke="#ff8c42" stroke-width="2" marker-end="url(#ta1)"/>
+      <line x1="397" y1="85" x2="423" y2="85" stroke="#0066ff" stroke-width="2" marker-end="url(#ta1)"/>
+      <line x1="532" y1="85" x2="558" y2="85" stroke="#00ccee" stroke-width="2" marker-end="url(#ta1)"/>
+      <line x1="667" y1="85" x2="693" y2="85" stroke="#00ccee" stroke-width="2" marker-end="url(#ta1)"/>
+      <line x1="802" y1="85" x2="828" y2="85" stroke="#00e87a" stroke-width="2" marker-end="url(#ta1)"/>
+      <!-- Key insight -->
+      <text x="460" y="158" text-anchor="middle" fill="#52526a" font-size="11">The TIM is often the limiting factor — poor thermal interface material adds 20–30°C, forcing higher chip temperatures or thermal throttling</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Thermal Throttling: The Silent Performance Tax</div>
+    <p>When a GPU chip approaches T_j_max, the hardware automatically reduces operating frequency to prevent damage — a process called thermal throttling. A poorly cooled H100 running at 85°C can throttle by 10–20%, meaning the operator is paying for 700 W of chip power but getting only 560–630 W of useful compute throughput. Superior cooling that maintains T_j at 70–75°C eliminates throttling and recovers that performance. At hyperscale, this is a direct and significant revenue/efficiency difference — a well-cooled 10,000-GPU cluster can deliver 10–20% more throughput than a poorly cooled one of identical hardware.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: AIR COOLING ══ -->
+<div class="sec" id="air">
+  <div class="sec-hd"><span class="sec-n">1.4.2</span><h2>Air Cooling: The Legacy Approach and Its Limits</h2></div>
+  <p>Air cooling has been the universal data center cooling method for 60 years. In the traditional design, cold air (typically 65–77°F / 18–25°C) is supplied from below a raised floor or from overhead air handlers, flows horizontally through server chassis, picks up heat from processors and storage, and exits as hot exhaust air that is captured in a hot aisle and returned to air conditioning equipment for heat rejection. The system is simple, well-understood, and requires no liquid plumbing inside the server room — a major advantage from a risk and maintenance perspective.</p>
+  <p>The physics of air cooling create fundamental limits that are becoming acute with AI workloads. The maximum power density that can be effectively air-cooled is approximately 10–20 kW per rack in a traditional raised-floor configuration, and perhaps 25–35 kW in well-optimized in-row cooling designs. Beyond these limits, air temperature rise becomes excessive, cooling system fan power consumption soars (fans consume power proportional to the cube of airflow speed — doubling airflow requires 8× the fan power), acoustic noise becomes unacceptable, and airflow management becomes extremely difficult as hot spots and bypass channels form.</p>
+
+  <h3>CRAC vs. CRAH vs. In-Row Cooling</h3>
+  <p><strong>CRAC (Computer Room Air Conditioning) units</strong> use direct expansion (DX) refrigeration — they have compressors, condensers, and evaporators, operating like a large air conditioner. They can operate independently of external water infrastructure, making them popular for legacy facilities. <strong>CRAH (Computer Room Air Handlers)</strong> use chilled water from a central plant — they circulate chilled water through coils over which data center air flows. CRAH units are more energy efficient than CRAC (no on-board compressors) but require a central chiller plant. <strong>In-row cooling</strong> places cooling units directly between server rows, reducing the distance hot air travels before being cooled — enabling higher densities than perimeter cooling while still using air as the final heat transfer medium.</p>
+
+  <div class="dbox">
+    <div class="dtit">Air Cooling Architectures — Comparison of Approaches</div>
+    <div class="dsub">CRAC, CRAH, in-row, and overhead cooling — density limits, PUE range, and AI suitability</div>
+    <table class="dt">
+      <thead><tr><th>Architecture</th><th>Max Rack Density</th><th>Typical PUE</th><th>Capital Cost</th><th>AI Suitability</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Raised floor CRAC</strong></td><td>8–15 kW/rack</td><td>1.5–2.0</td><td>Low</td><td><span class="badge br">Poor</span></td><td>Legacy design; still majority of installed global capacity</td></tr>
+        <tr><td><strong>CRAH + chiller plant</strong></td><td>10–20 kW/rack</td><td>1.3–1.7</td><td>Medium</td><td><span class="badge br">Poor</span></td><td>More efficient than CRAC; still insufficient for GPU density</td></tr>
+        <tr><td><strong>In-row cooling</strong></td><td>20–35 kW/rack</td><td>1.2–1.5</td><td>Medium-high</td><td><span class="badge by">Marginal</span></td><td>Better density but still below H100 server requirements</td></tr>
+        <tr><td><strong>Overhead cooling (ASHRAE A2)</strong></td><td>20–30 kW/rack</td><td>1.2–1.4</td><td>Medium</td><td><span class="badge by">Marginal</span></td><td>Good for mixed workloads; inadequate for full AI GPU racks</td></tr>
+        <tr><td><strong>Air + rear-door HEX</strong></td><td>30–50 kW/rack</td><td>1.15–1.35</td><td>Medium-high</td><td><span class="badge by">Transitional</span></td><td>Hybrid approach; water cools rack exhaust; extends air viability</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout-y">
+    <div class="ct">The ASHRAE Thermal Guidelines</div>
+    <p>The American Society of Heating, Refrigerating and Air-Conditioning Engineers (ASHRAE) publishes thermal guidelines for data center equipment, defining allowable inlet air temperature and humidity ranges. ASHRAE "Class A2" (most common) allows 10–35°C inlet air; "Class A3" allows up to 40°C; "Class A4" allows up to 45°C. Higher allowable inlet temperatures mean more economizer hours per year (less mechanical cooling) and better PUE. NVIDIA, Intel, and AMD have been progressively qualifying their hardware to higher ASHRAE classes — each degree of increased inlet temperature tolerance translates into additional economizer hours and meaningfully lower PUE across the fleet.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: DIRECT LIQUID COOLING ══ -->
+<div class="sec" id="dlc">
+  <div class="sec-hd"><span class="sec-n">1.4.3</span><h2>Direct Liquid Cooling (DLC): The Current Standard</h2></div>
+  <p>Direct Liquid Cooling (DLC) — also called direct-to-chip cooling or cold-plate cooling — routes liquid coolant through metal cold plates that sit directly on the chip package (or integrated heat spreader). A network of flexible hoses, manifolds, and quick-disconnect fittings delivers coolant from a central supply header to each server, then returns warmed coolant to a heat exchanger where it transfers heat to a facility cooling loop. The system is analogous to a car's radiator and cooling system, applied at data center scale.</p>
+  <p>DLC is the dominant liquid cooling approach being deployed for AI workloads today. NVIDIA's H100 SXM5 module was designed with a baseplate specifically optimized for cold-plate contact. Virtually all H100 SXM5 servers (from Dell, HPE, Lenovo, Supermicro, and others) ship with DLC kits as standard or option. The H200 and B100/B200 generation essentially requires DLC — running them on air only significantly degrades performance through throttling.</p>
+
+  <div class="dbox">
+    <div class="dtit">Direct Liquid Cooling — System Architecture</div>
+    <div class="dsub">Coolant circuit from central plant to GPU cold plate and back — key components and temperature profile</div>
+    <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="920" height="260" fill="#15151a" rx="8"/>
+      <defs>
+        <marker id="w1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00ccee"/></marker>
+        <marker id="w2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0066ff"/></marker>
+      </defs>
+      <!-- Central plant (left) -->
+      <rect x="20" y="70" width="130" height="120" rx="10" fill="#060f18" stroke="#0066ff" stroke-width="2"/>
+      <text x="85" y="100" text-anchor="middle" fill="#0066ff" font-size="13" font-weight="700">Central</text>
+      <text x="85" y="117" text-anchor="middle" fill="#0066ff" font-size="13" font-weight="700">Cooling Plant</text>
+      <text x="85" y="140" text-anchor="middle" fill="#52526a" font-size="11">Chiller or</text>
+      <text x="85" y="154" text-anchor="middle" fill="#52526a" font-size="11">Cooling Tower</text>
+      <text x="85" y="172" text-anchor="middle" fill="#00ccee" font-size="11">Supply: 20–30°C</text>
+      <!-- CDU (Coolant Distribution Unit) -->
+      <rect x="195" y="85" width="120" height="90" rx="10" fill="#07111a" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="255" y="115" text-anchor="middle" fill="#7aabff" font-size="12" font-weight="700">CDU</text>
+      <text x="255" y="132" text-anchor="middle" fill="#52526a" font-size="11">Coolant Dist.</text>
+      <text x="255" y="147" text-anchor="middle" fill="#52526a" font-size="11">Unit</text>
+      <text x="255" y="162" text-anchor="middle" fill="#52526a" font-size="10">Pump + HEX</text>
+      <!-- Manifold header -->
+      <rect x="365" y="95" width="60" height="70" rx="6" fill="#050a12" stroke="#0066ff" stroke-width="1"/>
+      <text x="395" y="122" text-anchor="middle" fill="#52526a" font-size="10">Supply</text>
+      <text x="395" y="137" text-anchor="middle" fill="#52526a" font-size="10">Header</text>
+      <text x="395" y="154" text-anchor="middle" fill="#52526a" font-size="10">30°C</text>
+      <!-- Server rack with cold plates -->
+      <rect x="475" y="40" width="200" height="180" rx="8" fill="#0a0f0a" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="575" y="65" text-anchor="middle" fill="#00ccee" font-size="12" font-weight="700">Server Rack</text>
+      <!-- Individual servers with cold plates -->
+      <rect x="490" y="75"  width="170" height="25" rx="4" fill="#0f1f0f" stroke="#00ccee" stroke-width="1"/>
+      <text x="575" y="91" text-anchor="middle" fill="#52526a" font-size="10">Server + GPU cold plates (45°C)</text>
+      <rect x="490" y="108" width="170" height="25" rx="4" fill="#0f1f0f" stroke="#00ccee" stroke-width="1"/>
+      <text x="575" y="124" text-anchor="middle" fill="#52526a" font-size="10">Server + GPU cold plates (47°C)</text>
+      <rect x="490" y="141" width="170" height="25" rx="4" fill="#0f1f0f" stroke="#00ccee" stroke-width="1"/>
+      <text x="575" y="157" text-anchor="middle" fill="#52526a" font-size="10">Server + GPU cold plates (46°C)</text>
+      <rect x="490" y="174" width="170" height="25" rx="4" fill="#0f1f0f" stroke="#00ccee" stroke-width="1"/>
+      <text x="575" y="190" text-anchor="middle" fill="#52526a" font-size="10">Server + GPU cold plates (44°C)</text>
+      <!-- Return header -->
+      <rect x="720" y="95" width="60" height="70" rx="6" fill="#050a12" stroke="#00ccee" stroke-width="1"/>
+      <text x="750" y="122" text-anchor="middle" fill="#52526a" font-size="10">Return</text>
+      <text x="750" y="137" text-anchor="middle" fill="#52526a" font-size="10">Header</text>
+      <text x="750" y="154" text-anchor="middle" fill="#52526a" font-size="10">45°C</text>
+      <!-- Return CDU / HEX -->
+      <rect x="825" y="85" width="80" height="90" rx="8" fill="#070e16" stroke="#00ccee" stroke-width="1"/>
+      <text x="865" y="115" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">Facility</text>
+      <text x="865" y="130" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="700">HEX</text>
+      <text x="865" y="150" text-anchor="middle" fill="#52526a" font-size="10">Return 40–50°C</text>
+      <text x="865" y="166" text-anchor="middle" fill="#52526a" font-size="10">→ cooling tower</text>
+      <!-- Flow arrows -->
+      <line x1="152" y1="116" x2="193" y2="116" stroke="#00ccee" stroke-width="2" marker-end="url(#w1)"/>
+      <line x1="317" y1="130" x2="363" y2="130" stroke="#00ccee" stroke-width="2" marker-end="url(#w1)"/>
+      <line x1="427" y1="116" x2="473" y2="116" stroke="#00ccee" stroke-width="2" marker-end="url(#w1)"/>
+      <line x1="677" y1="130" x2="718" y2="130" stroke="#0066ff" stroke-width="2" marker-end="url(#w2)"/>
+      <line x1="782" y1="130" x2="823" y2="130" stroke="#0066ff" stroke-width="2" marker-end="url(#w2)"/>
+      <!-- Temperature summary -->
+      <text x="460" y="242" text-anchor="middle" fill="#52526a" font-size="11">Cold supply ~30°C → servers → warm return ~45°C — ΔT of ~15°C with ~2.5 L/s per 100 kW rack</text>
+    </svg>
+  </div>
+
+  <h3>Coolant Types and Chemistry</h3>
+  <p>The most common DLC coolant is deionized (DI) water, sometimes with corrosion inhibitors and biocides. DI water is used because its very low electrical conductivity minimizes the damage from any leak into server electronics. The system must maintain water quality — conductivity below ~1 µS/cm — through regular monitoring and resin-bed purification. Some operators use water-glycol mixtures (like car antifreeze) for freeze protection in cold climates, accepting slightly lower heat transfer efficiency in exchange for protection during maintenance shutdowns in winter.</p>
+  <p>Polyalphaolefin (PAO) and other synthetic dielectrics are used in some DLC systems where conductivity must be essentially zero (e.g., direct contact with exposed chip pins). These have lower specific heat capacity than water but provide complete electrical isolation even in case of leaks. For most modern DLC cold-plate systems, high-purity water remains the dominant choice.</p>
+
+  <div class="callout-orange">
+    <div class="ct">The Leak Risk — Designed Out, Not Designed Away</div>
+    <p>The most common objection to liquid cooling is leak risk. Modern DLC systems mitigate this through: quick-disconnect fittings with automatic seal-off when disconnected, leak detection sensors throughout the rack, secondary containment drip pans, pressure monitoring on supply/return headers, and 100% de-ionized water (which causes minimal electronic damage if it does contact a powered board before the system shuts down). Major hyperscalers running thousands of DLC racks for years have reported leak rates comparable to or lower than traditional humidification water damage incidents in air-cooled facilities. Engineered properly, DLC is not meaningfully more risky than air cooling.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: IMMERSION COOLING ══ -->
+<div class="sec" id="immersion">
+  <div class="sec-hd"><span class="sec-n">1.4.4</span><h2>Immersion Cooling: The Frontier</h2></div>
+  <p>Immersion cooling takes liquid cooling to its logical extreme: entire servers are submerged in a dielectric (non-conductive) fluid, which directly contacts all components and carries heat away from every surface simultaneously. The approach achieves near-perfect PUE (1.02–1.06), eliminates all airflow infrastructure, enables extreme rack densities (200+ kW/rack), and dramatically reduces noise. It is the most efficient cooling technology currently deployed at scale.</p>
+  <p>There are two distinct immersion cooling modalities with fundamentally different physics:</p>
+  <h3>Single-Phase Immersion</h3>
+  <p>In single-phase immersion, servers are submerged in a bath of dielectric fluid (typically mineral oil or engineered synthetic fluids like those from Engineered Fluids or Cargill). The fluid remains liquid throughout the process — it absorbs heat from server components, warms up, is pumped to a heat exchanger where it transfers heat to a building cooling loop, and returns cooled. The system is simple and handles virtually unlimited rack densities. The main challenges: fluid is messy to work with, servers must be modified or purpose-designed (fans removed, cable management changed), and the fluid has lower heat transfer coefficients than two-phase alternatives. Deployed commercially by OceanBase (Alibaba), at several cryptocurrency mining operations, and in purpose-built HPC clusters.</p>
+  <h3>Two-Phase Immersion</h3>
+  <p>Two-phase immersion uses engineered fluorinated fluids (such as 3M Novec, which was discontinued in 2024 due to PFAS concerns, or newer alternatives from Solvay, Chemours, and others) that boil at low temperatures (~34–55°C). As server components generate heat, the fluid in direct contact with them vaporizes (boiling), carrying heat very efficiently through the latent heat of vaporization. The vapor rises, condenses on water-cooled coils at the top of the sealed tank, and the liquid rains back down — a completely passive, pump-free primary cooling loop. This approach achieves the highest heat transfer coefficients of any practical cooling method.</p>
+  <p>The phase transition of 3M Novec fluids' discontinuation in 2024 (due to PFAS regulatory pressure) disrupted the two-phase immersion market significantly. New PFAS-free two-phase fluids from Solvay (Galden PFPE alternatives), Chemours, and others are being qualified, but the transition creates uncertainty for operators who had planned two-phase deployments. Single-phase immersion with low-GWP synthetic fluids is currently the safer commercial bet.</p>
+
+  <div class="dbox">
+    <div class="dtit">Immersion Cooling Comparison: Single-Phase vs. Two-Phase</div>
+    <div class="dsub">Technical characteristics, commercial status, and suitability for AI data center applications</div>
+    <table class="dt">
+      <thead><tr><th>Characteristic</th><th>Single-Phase Immersion</th><th>Two-Phase Immersion</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Primary cooling fluid</strong></td><td>Mineral oil or synthetic dielectric</td><td>Engineered low-boiling-point fluorocarbon</td></tr>
+        <tr><td><strong>Heat transfer mechanism</strong></td><td>Sensible heat (ΔT drives flow)</td><td>Latent heat (boiling/condensation)</td></tr>
+        <tr><td><strong>Max rack power density</strong></td><td>100–250 kW/rack</td><td>200–500+ kW/rack</td></tr>
+        <tr><td><strong>Achievable PUE</strong></td><td>1.03–1.08</td><td>1.02–1.05</td></tr>
+        <tr><td><strong>Pump/fan requirement</strong></td><td>Fluid circulation pump needed</td><td>Passive condensation (no primary pump)</td></tr>
+        <tr><td><strong>Server modifications needed</strong></td><td>Yes (remove fans, modify cabling)</td><td>Yes (extensive — custom server required)</td></tr>
+        <tr><td><strong>Fluid regulatory risk</strong></td><td>Low (mineral oil is benign)</td><td>High (PFAS concerns; 3M Novec discontinued 2024)</td></tr>
+        <tr><td><strong>Commercial maturity</strong></td><td>Available at scale; growing</td><td>Disrupted by fluid availability; maturing</td></tr>
+        <tr><td><strong>Best use cases</strong></td><td>HPC, cryptocurrency, AI training</td><td>Highest-density applications when fluids resolved</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Rear-Door Heat Exchangers (RDHx)</h3>
+  <p>A practical hybrid approach gaining adoption is the Rear-Door Heat Exchanger (RDHx) — a liquid-cooled door that replaces a rack's exhaust air panel. Hot air exits the servers, passes through a chilled-water coil in the door, and exits cooled to near room temperature. The RDHx captures 50–80% of rack heat in liquid, allowing the room air system to handle only residual heat. RDHx enables liquid cooling benefits in existing air-cooled facilities without requiring server modification or complete rack redesign — making it the most practical retrofit option for facilities migrating to AI workloads.</p>
+</div>
+
+<!-- ══ SECTION 5: GB200 ERA ══ -->
+<div class="sec" id="gb200">
+  <div class="sec-hd"><span class="sec-n">1.4.5</span><h2>The GB200 Era: Cooling for Next-Gen AI</h2></div>
+  <p>NVIDIA's Blackwell architecture, particularly the GB200 NVL72 and GB200 NVL36 rack-scale systems, represents a step-change in both AI compute density and cooling challenge that is redefining data center design from the ground up. Understanding these systems is essential for understanding where the cooling industry is heading.</p>
+  <p>The GB200 NVL72 is a rack-scale AI system consisting of 36 Grace CPUs and 72 Blackwell GPUs interconnected with NVLink, contained in a single rack unit. It draws approximately 120 kilowatts of total power — compared to roughly 10–12 kW for a traditional server rack. This 10× power concentration in the same physical footprint represents a fundamental challenge: the heat flux (watts per unit area) at the rack level exceeds what any practical air cooling system can handle. NVIDIA explicitly states that the GB200 NVL72 requires liquid cooling; air cooling is not a supported option.</p>
+  <p>The thermal design requires a sophisticated dual cooling approach: direct liquid cooling via cold plates handles the GPU and CPU thermal loads (the vast majority of power), while residual rack heat (from power converters, memory, storage) is handled by a secondary air cooling circuit. This hybrid "liquid-first" architecture requires precise co-design between the chip, the module, the rack, and the data center cooling infrastructure — a much tighter integration than existed with previous GPU generations.</p>
+
+  <div class="dbox">
+    <div class="dtit">GPU Generation Cooling Requirements — H100 to B200</div>
+    <div class="dsub">Power per chip, server-level draw, rack power density, and minimum cooling requirement across NVIDIA generations</div>
+    <table class="dt">
+      <thead><tr><th>GPU Generation</th><th>TDP per GPU</th><th>Server Power (8-GPU)</th><th>Rack Density (10U)</th><th>Cooling Requirement</th><th>Year</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A100 SXM4</strong></td><td>400 W</td><td>~6 kW</td><td>~60 kW</td><td>Air or DLC preferred</td><td>2020</td></tr>
+        <tr><td><strong>H100 SXM5</strong></td><td>700 W</td><td>~10.2 kW</td><td>~100 kW</td><td>DLC required for full perf.</td><td>2022</td></tr>
+        <tr><td><strong>H200 SXM5</strong></td><td>700 W</td><td>~10.2 kW</td><td>~100 kW</td><td>DLC required</td><td>2024</td></tr>
+        <tr><td><strong>B100</strong></td><td>700 W</td><td>~10+ kW</td><td>~100 kW</td><td>DLC required</td><td>2025</td></tr>
+        <tr><td><strong>B200 / GB200</strong></td><td>1,000 W</td><td>~14 kW (SXM)</td><td>~140 kW</td><td>DLC required (liquid-first)</td><td>2024–25</td></tr>
+        <tr><td><strong>GB200 NVL72</strong></td><td>1,000 W × 72</td><td>N/A (rack-scale)</td><td>~120 kW full rack</td><td>Liquid cooling mandatory</td><td>2025</td></tr>
+        <tr><td><strong>R100 (Rubin, est.)</strong></td><td>~1,200–1,500 W</td><td>TBD</td><td>150–200 kW</td><td>Advanced DLC / immersion</td><td>2026E</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Facility Implications of GB200 Deployment</h3>
+  <p>Deploying GB200 NVL72 systems requires new data center infrastructure that differs substantially from prior generations. Power density of 120 kW per rack requires bus-bar power delivery (not standard 208V rack PDUs), water-cooled rack manifolds rated for high flow, structural floor loading upgrades (these racks are very heavy), and completely new cable management for NVLink fiber interconnects. Many existing hyperscale facilities built for H100-era densities require significant modification to host GB200 at scale, and some older facilities cannot practically be upgraded at all. This is creating a greenfield construction opportunity: new AI campuses are being designed from the ground up around 100–200 kW/rack liquid-cooled architectures.</p>
+
+  <div class="hbox">
+    <div class="ht">🔮 The 1 MW Rack: What Comes After Blackwell</div>
+    <p>NVIDIA's "Next Platform" roadmap roadmap suggests GPU chip power will continue increasing to ~1,500 W per chip and beyond. At 1,000+ W per chip and 144 GPUs per rack-scale system, we are approaching 1 MW per rack in the 2027–2030 timeframe. At those densities, even high-flow DLC has challenges; two-phase immersion or other advanced cooling approaches become necessary. The data center industry is already designing for this: "rack-to-pool" cooling concepts where entire racks are sealed, immersed units connected to building cooling loops are being prototyped by Vertiv, Green Revolution Cooling, Submer, and others. The convergence of power density and cooling technology will define the next era of AI infrastructure.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: VENDORS ══ -->
+<div class="sec" id="vendors">
+  <div class="sec-hd"><span class="sec-n">1.4.6</span><h2>Cooling Vendor Landscape &amp; Investment Implications</h2></div>
+  <p>The cooling equipment market for AI data centers is undergoing the fastest growth it has seen in decades. Vendors across the cooling stack — from chip-level thermal interface materials to facility-level cooling towers — are experiencing accelerating demand driven by the GPU density revolution. Understanding the competitive dynamics and positioning of key players is essential for investors.</p>
+
+  <div class="dbox">
+    <div class="dtit">AI Cooling Vendor Landscape by Technology Layer</div>
+    <div class="dsub">Key commercial players across the cooling stack — from chip to building — with competitive moat assessment</div>
+    <table class="dt">
+      <thead><tr><th>Layer</th><th>Technology</th><th>Key Players</th><th>Moat Assessment</th><th>AI Revenue Exposure</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chip/TIM</strong></td><td>Thermal interface materials</td><td>Indium Corp., Parker Hannifin, Laird</td><td>Medium — materials science</td><td><span class="badge by">Growing</span></td></tr>
+        <tr><td><strong>Cold Plate / DLC</strong></td><td>Rack-level liquid cooling</td><td>Vertiv (VRT), Modine, Asetek, Cooler Master</td><td>High — NVIDIA partnerships</td><td><span class="badge bg">High</span></td></tr>
+        <tr><td><strong>CDU</strong></td><td>Coolant distribution units</td><td>Vertiv, Schneider Electric, Airedale</td><td>High — relationships + specs</td><td><span class="badge bg">High</span></td></tr>
+        <tr><td><strong>Immersion</strong></td><td>Tank systems + fluids</td><td>Submer, Green Revolution Cooling, LiquidStack, Midas Green</td><td>Medium — fragmented market</td><td><span class="badge by">Growing</span></td></tr>
+        <tr><td><strong>Facility HVAC</strong></td><td>Chillers, cooling towers</td><td>Johnson Controls (JCI), Carrier, Trane, Daikin</td><td>Medium — brand + scale</td><td><span class="badge bb">Moderate</span></td></tr>
+        <tr><td><strong>Dry Coolers</strong></td><td>Closed-loop heat rejection</td><td>Frigel, Baltimore Aircoil, EVAPCO, Modine</td><td>Low-medium — commoditizing</td><td><span class="badge bb">Moderate</span></td></tr>
+        <tr><td><strong>Monitoring/DCIM</strong></td><td>Thermal monitoring &amp; control</td><td>Nlyte, Sunbird, Schneider EcoStruxure</td><td>Medium — integration lock-in</td><td><span class="badge bb">Moderate</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Vertiv Holdings (NYSE: VRT) — The Dominant Pure-Play</h3>
+  <p>Vertiv is the closest thing to a "must-own" stock in the AI cooling theme. The company provides thermal management, power distribution, UPS systems, and monitoring software for data centers worldwide. Its AI infrastructure revenue exposure is the highest of any public cooling company: approximately 30–40% of 2024 revenue is directly tied to hyperscale AI buildout, growing rapidly. Key competitive advantages include: NVIDIA reference design partnerships (Vertiv DLC systems are specified in NVIDIA's deployment guides for H100 and B200 clusters), global service network for maintenance, and a portfolio spanning the entire power-and-cooling stack. The primary risk is valuation premium — Vertiv trades at 30–40× forward earnings, pricing in significant future growth that must materialize.</p>
+
+  <div class="g3">
+    <div class="sc"><div class="sc-n cc">Vertiv (VRT)</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;margin-top:8px;">Pure-play AI cooling/power; highest AI revenue exposure. NVIDIA partnership creates significant competitive moat. Rich valuation prices in growth.</div></div>
+    <div class="sc"><div class="sc-n cb">Eaton (ETN)</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;margin-top:8px;">Power management leader; growing thermal/cooling division. More diversified than Vertiv with lower AI concentration but also lower multiple.</div></div>
+    <div class="sc"><div class="sc-n cg">Modine Mfg. (MOD)</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;margin-top:8px;">Cold plate manufacturer pivoting aggressively to DLC for AI. Small-cap with high growth rate; execution risk but large upside if data center segment wins share.</div></div>
+  </div>
+</div>
+
+<!-- ══ KEY TAKEAWAYS ══ -->
+<div class="tbox">
+  <h2>🎯 Key Takeaways — Sub-Module 1.4</h2>
+  <div class="tk"><div class="tkn">1</div><div class="tkb"><strong>Water carries 3,483× more heat per unit volume than air.</strong> This physical fact makes liquid cooling inevitable at high GPU power densities. Air can adequately cool racks up to ~30–35 kW. Modern AI racks run at 80–120 kW. The transition to liquid cooling is not a choice — it is thermodynamics.</div></div>
+  <div class="tk"><div class="tkn">2</div><div class="tkb"><strong>DLC is the immediate standard; immersion is the long-term direction.</strong> Direct liquid cooling with cold plates is commercially mature, NVIDIA-certified, and deployable now. Immersion cooling achieves better PUE and higher density but faces operational challenges and (for two-phase) fluid availability issues post-3M Novec discontinuation. Expect DLC to dominate 2024–2027, immersion to grow 2026+.</div></div>
+  <div class="tk"><div class="tkn">3</div><div class="tkb"><strong>Thermal throttling is the hidden ROI of better cooling.</strong> A GPU running hot throttles its performance by 10–20%. A 10,000-GPU cluster that eliminates throttling through superior cooling effectively delivers 1,000–2,000 GPUs of additional compute throughput at zero additional hardware cost. This is why hyperscalers spend aggressively on cooling quality — it pays back in GPU utilization.</div></div>
+  <div class="tk"><div class="tkn">4</div><div class="tkb"><strong>GB200 NVL72 is the forcing function for facility redesign.</strong> At 120 kW per rack, mandatory liquid cooling, bus-bar power delivery, and heavy structural loading requirements, the GB200 cannot be deployed in most existing data centers without significant modification. This is creating a wave of greenfield AI campus construction designed for the new density paradigm.</div></div>
+  <div class="tk"><div class="tkn">5</div><div class="tkb"><strong>Vertiv is the highest-quality pure-play in AI cooling.</strong> NVIDIA reference design partnerships, full-stack cooling/power portfolio, global service capability, and growing AI revenue exposure make Vertiv the premier public vehicle for AI infrastructure cooling exposure. The primary risk is multiple compression from rich valuation — not business quality.</div></div>
+  <div class="tk"><div class="tkn">6</div><div class="tkb"><strong>Waste heat reuse is an emerging efficiency lever.</strong> DLC systems return warm water at 40–55°C — warm enough to heat buildings, preheat industrial processes, or drive absorption chillers. Several European hyperscale facilities are selling waste heat to district heating systems, effectively monetizing a previously discarded resource. As energy costs rise and sustainability pressures increase, waste heat economics will improve and adoption will accelerate.</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="mod-nav">
+  <a href="module-1-3-pue.html" class="mn-link">
+    ← Previous
+    <strong>1.3: PUE &amp; Efficiency Metrics</strong>
+  </a>
+  <a href="module-01-energy.html" class="mn-link" style="text-align:center;">
+    ↑ Module 1 Overview
+    <strong>Energy &amp; Power Infrastructure</strong>
+  </a>
+  <a href="module-1-5-nuclear.html" class="mn-link" style="text-align:right;">
+    Next →
+    <strong>1.5: The Nuclear Renaissance</strong>
+  </a>
+</div>
+
+<footer>
+  <div class="ft-brand">The AI Stack</div>
+  <ul class="ft-nav">
+    <li><a href="module-01-energy.html">← Module 1 Hub</a></li>
+    <li><a href="#physics">Top ↑</a></li>
+    <li><a href="module-1-5-nuclear.html">1.5: Nuclear →</a></li>
+  </ul>
+  <div class="ft-copy">Sub-Module 1.4 of 7 &nbsp;·&nbsp; Cooling Technology Deep Dive</div>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

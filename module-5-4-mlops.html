@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5.4 MLOps & Experiment Tracking — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--rose);}
+  .nav-back{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;}.nav-back:hover{color:var(--rose);}
+
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--rose);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:700px){.three-col{grid-template-columns:1fr;}}
+
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--rose);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+
+  .callout{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--rose);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+
+  .tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;}
+  .tool-card .tc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .tool-card h4{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);}
+  .tc-badge{font-size:11px;font-family:var(--font-m);padding:3px 10px;border-radius:12px;white-space:nowrap;flex-shrink:0;}
+  .badge-oss{background:rgba(0,232,122,.1);border:1px solid rgba(0,232,122,.25);color:#00e87a;}
+  .badge-commercial{background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);color:#ff4488;}
+  .badge-cloud{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:#00d4ff;}
+  .tool-card p{font-size:14px;color:var(--t2);margin-bottom:8px;}
+  .tool-card .strengths{font-size:13px;color:var(--t3);}
+
+  .stack-layer{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;}
+  .stack-layer-label{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--rose);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .stack-layer-tools{font-size:13px;color:var(--t2);}
+
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px;}
+  .page-nav a:hover{color:var(--rose);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-05-training-mlops.html" class="nav-back">← Module 5: Training & MLOps</a>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5.4</div>
+  <h1>MLOps & Experiment <span class="accent">Tracking</span></h1>
+  <p>The toolchain for managing the full ML lifecycle — from experiment iteration to production monitoring. Understanding this landscape is essential to evaluating AI infrastructure companies.</p>
+</div>
+
+<div class="main">
+
+  <h2>What is MLOps?</h2>
+  <p>MLOps (Machine Learning Operations) is the practice of automating and streamlining the lifecycle of ML models from development to production. It borrows principles from DevOps — continuous integration, deployment automation, monitoring — and adapts them for the unique challenges of ML: stochastic training runs, data dependencies, model drift, and high compute costs.</p>
+  <p>The rise of foundation models created a new category: <strong>LLMOps</strong> — tools specifically designed for large language model workflows. This includes prompt management, evaluation harnesses, agent orchestration, RAG pipelines, and real-time monitoring of LLM behavior.</p>
+
+  <h2>The MLOps Stack</h2>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Layer 1: Data -->
+      <rect x="20" y="240" width="720" height="32" rx="8" fill="rgba(255,68,136,.06)" stroke="rgba(255,68,136,.2)" stroke-width="1"/>
+      <text x="380" y="261" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="12" font-weight="600">DATA LAYER: Feature stores · Data versioning (DVC) · Data labeling (Scale, Labelbox) · Pipelines (Airflow, Prefect)</text>
+      <!-- Layer 2: Training -->
+      <rect x="20" y="200" width="720" height="32" rx="8" fill="rgba(255,68,136,.04)" stroke="#2a2a38" stroke-width="1"/>
+      <text x="380" y="221" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="12" font-weight="500">TRAINING ORCHESTRATION: Ray · Kubeflow · SageMaker Training · Vertex AI · AzureML</text>
+      <!-- Layer 3: Experiment Tracking -->
+      <rect x="20" y="160" width="720" height="32" rx="8" fill="rgba(255,68,136,.06)" stroke="rgba(255,68,136,.15)" stroke-width="1"/>
+      <text x="380" y="181" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="12" font-weight="600">EXPERIMENT TRACKING: Weights &amp; Biases (W&amp;B) · MLflow · Comet ML · Neptune</text>
+      <!-- Layer 4: Model Registry -->
+      <rect x="20" y="120" width="720" height="32" rx="8" fill="rgba(255,68,136,.04)" stroke="#2a2a38" stroke-width="1"/>
+      <text x="380" y="141" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="12" font-weight="500">MODEL REGISTRY: MLflow Registry · W&amp;B Artifacts · SageMaker Registry · Hugging Face Hub</text>
+      <!-- Layer 5: Serving -->
+      <rect x="20" y="80" width="720" height="32" rx="8" fill="rgba(255,68,136,.04)" stroke="#2a2a38" stroke-width="1"/>
+      <text x="380" y="101" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="12" font-weight="500">MODEL SERVING: vLLM · TensorRT-LLM · Triton Inference Server · BentoML · KServe</text>
+      <!-- Layer 6: Monitoring -->
+      <rect x="20" y="40" width="720" height="32" rx="8" fill="rgba(255,68,136,.06)" stroke="rgba(255,68,136,.15)" stroke-width="1"/>
+      <text x="380" y="61" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="12" font-weight="600">MONITORING: Evidently AI · Arize AI · WhyLabs · Grafana + Prometheus · LangSmith (LLMOps)</text>
+
+      <!-- left label -->
+      <text x="8" y="260" fill="#606078" font-family="Inter" font-size="10" transform="rotate(-90,8,180)">Foundation</text>
+      <text x="8" y="180" fill="#606078" font-family="Inter" font-size="10" transform="rotate(-90,8,130)">MLOps Core</text>
+      <text x="8" y="90" fill="#606078" font-family="Inter" font-size="10" transform="rotate(-90,8,60)">Production</text>
+    </svg>
+  </div>
+
+  <h2>Experiment Tracking: Weights & Biases</h2>
+  <p>W&B is the dominant experiment tracking platform for frontier AI. Every major lab uses it (or an internal equivalent) to log training runs, compare hyperparameters, and visualize model behavior. The value proposition: when a 70B training run costs $500K, being able to diagnose why an experiment failed (vs. rerunning) is worth millions.</p>
+
+  <div class="tool-card" style="margin-bottom:16px;">
+    <div class="tc-header">
+      <h4>Weights & Biases (W&B)</h4>
+      <span class="tc-badge badge-commercial">Commercial</span>
+    </div>
+    <p>Industry standard for experiment tracking. Logs metrics, hyperparameters, model checkpoints, media (images, audio, text), and system resource utilization automatically via SDK hooks. W&B's "Sweeps" feature performs automated hyperparameter search (Bayesian, grid, random). "Artifacts" provides model and dataset versioning with lineage tracking.</p>
+    <div class="strengths">Key metrics: >1M users, >500K organizations, used by OpenAI, Meta, Hugging Face. ~$100M ARR (est.). IPO candidate.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="tool-card">
+      <div class="tc-header">
+        <h4>MLflow</h4>
+        <span class="tc-badge badge-oss">Open Source</span>
+      </div>
+      <p>Apache open-source platform from Databricks. MLflow Tracking logs experiments; MLflow Models provides a standard format for packaging models; MLflow Registry manages model lifecycle (staging → production). Widely adopted in enterprise data science teams, especially those already using Databricks.</p>
+      <div class="strengths">Self-hostable; free tier; Databricks integration is a major adoption driver.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tc-header">
+        <h4>Hugging Face Hub</h4>
+        <span class="tc-badge badge-oss">Open Platform</span>
+      </div>
+      <p>The de facto model and dataset registry for the open-source ML community. 500K+ models, 100K+ datasets. Model cards, inference API, Spaces (demo hosting), and Gradio integrations. Hub is the distribution layer for open-source AI — the GitHub equivalent for model weights and datasets.</p>
+      <div class="strengths">Network effects are enormous; becoming the standard model delivery mechanism.</div>
+    </div>
+  </div>
+
+  <h2>Training Orchestration: Ray</h2>
+  <p>Ray (Anyscale) is the dominant distributed computing framework for ML workloads in Python. Its key components:</p>
+
+  <table>
+    <tr><th>Component</th><th>Function</th><th>Use Case</th></tr>
+    <tr><td>Ray Core</td><td>Distributed task/actor system; @ray.remote decorator parallelizes Python functions</td><td>General parallel compute; simulation</td></tr>
+    <tr><td>Ray Train</td><td>Distributed training integration (PyTorch, TensorFlow, HuggingFace Trainer)</td><td>Multi-GPU training across clusters</td></tr>
+    <tr><td>Ray Tune</td><td>Scalable hyperparameter search; integrates ASHA, Hyperband, Population Based Training</td><td>Automated HPO at scale</td></tr>
+    <tr><td>Ray Serve</td><td>Scalable model serving with autoscaling, batching, and multi-model pipelines</td><td>Production LLM serving + preprocessing</td></tr>
+    <tr><td>Ray Data</td><td>Distributed data loading and preprocessing with lazy evaluation</td><td>Large-scale data pipelines for training</td></tr>
+  </table>
+
+  <p>Anyscale (the Ray company) was valued at ~$1B in 2022. Ray has become the de facto standard for distributed ML workloads at companies like OpenAI, Cohere, and Stability AI.</p>
+
+  <h2>The Emerging LLMOps Stack</h2>
+  <p>LLMOps extends traditional MLOps for the unique challenges of large language models: prompt management, evaluation harnesses, agent orchestration, guardrails, and observability.</p>
+
+  <div class="three-col">
+    <div class="info-card">
+      <h4>LangSmith (LangChain)</h4>
+      <p>Debugging and monitoring for LLM applications. Traces every LLM call, tool invocation, and retrieval step. Enables prompt comparison, regression testing, and production monitoring. Essential for complex agent pipelines where debugging requires step-by-step trace inspection.</p>
+    </div>
+    <div class="info-card">
+      <h4>Arize AI / WhyLabs</h4>
+      <p>ML observability platforms for detecting model drift, data quality issues, and performance degradation in production. For LLMs: toxicity monitoring, hallucination detection, latency tracking. Moving from batch statistical tests to real-time streaming monitoring.</p>
+    </div>
+    <div class="info-card">
+      <h4>Guardrails / NeMo Guardrails</h4>
+      <p>Programmable safety layers for LLM outputs. Define rules ("never discuss competitor X", "always cite sources") that are enforced at inference time. NVIDIA's NeMo Guardrails is open-source; commercial alternatives include Guardrails AI and Rebuff (prompt injection detection).</p>
+    </div>
+    <div class="info-card">
+      <h4>Prompt Management</h4>
+      <p>Tools like PromptLayer, Langfuse, and Helicone track prompt versions, A/B test prompt variants, and monitor prompt performance over time. Critical for teams iterating on system prompts for production applications — prompt changes can dramatically affect quality and safety.</p>
+    </div>
+    <div class="info-card">
+      <h4>Vector Databases</h4>
+      <p>Weaviate, Pinecone, Qdrant, Chroma, pgvector. Store and retrieve dense embeddings for RAG (Retrieval-Augmented Generation). The vector DB market exploded with LLM adoption — Pinecone raised $100M at $750M valuation in 2023. Increasingly commoditized as Postgres/Redis add vector search natively.</p>
+    </div>
+    <div class="info-card">
+      <h4>Agent Orchestration</h4>
+      <p>LangGraph (state machines for agents), CrewAI, AutoGen (Microsoft), and Semantic Kernel. Frameworks for building multi-step, tool-using AI agents. Rapidly evolving category; most frameworks launched 2023–2024. Fragmented market with low switching costs — beware lock-in risk.</p>
+    </div>
+  </div>
+
+  <h2>CI/CD for ML: The Model Deployment Pipeline</h2>
+  <p>The ML equivalent of software CI/CD is increasingly automated — from code commit to production model update.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="40" width="110" height="60" rx="8" fill="#1e1e28" stroke="rgba(255,68,136,.3)" stroke-width="1.5"/>
+      <text x="65" y="67" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">Code / Config</text>
+      <text x="65" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Commit to Git</text>
+      <path d="M120 70 L140 70" stroke="#ff4488" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="140" y="40" width="110" height="60" rx="8" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="195" y="67" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">Training Job</text>
+      <text x="195" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Auto-triggered</text>
+      <path d="M250 70 L270 70" stroke="#ff4488" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="270" y="40" width="110" height="60" rx="8" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="325" y="67" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">Evaluation</text>
+      <text x="325" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Benchmarks + Evals</text>
+      <path d="M380 70 L400 70" stroke="#ff4488" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="400" y="40" width="110" height="60" rx="8" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="455" y="67" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">Model Registry</text>
+      <text x="455" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Version + Approve</text>
+      <path d="M510 70 L530 70" stroke="#ff4488" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="530" y="40" width="110" height="60" rx="8" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="585" y="67" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">Shadow Deploy</text>
+      <text x="585" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">A/B test traffic</text>
+      <path d="M640 70 L660 70" stroke="#ff4488" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="660" y="40" width="88" height="60" rx="8" fill="#1e1e28" stroke="rgba(0,232,122,.3)" stroke-width="1.5"/>
+      <text x="704" y="67" text-anchor="middle" fill="#00e87a" font-family="Space Grotesk" font-size="11" font-weight="600">Production</text>
+      <text x="704" y="82" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Monitoring</text>
+
+      <!-- Monitoring feedback loop -->
+      <path d="M704 100 Q704 125 455 125 Q270 125 65 125 Q65 108 65 100" stroke="#2a2a38" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#a3)"/>
+      <text x="380" y="138" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">Drift detection → retrain trigger</text>
+
+      <defs>
+        <marker id="a2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ff4488"/></marker>
+        <marker id="a3" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#606078"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">📊 MLOps Market Sizing</div>
+    <p>The MLOps tools market is estimated at $3–8B in 2025, growing at 40–60% CAGR toward $20–30B by 2028. The market is fragmented — no single vendor has >15% share. Databricks (with MLflow + MosaicML) is the strongest horizontal platform. W&B dominates experiment tracking. Hyperscalers (SageMaker, Vertex AI, AzureML) offer integrated stacks that are growing through bundling. The pure-play LLMOps market (LangSmith, Helicone, etc.) is still early — &lt;$500M total revenue in 2025 but growing rapidly with LLM adoption.</p>
+  </div>
+
+  <h2>Cloud MLOps Platforms</h2>
+
+  <table>
+    <tr><th>Platform</th><th>Vendor</th><th>Strengths</th><th>Weaknesses</th></tr>
+    <tr><td>SageMaker</td><td>AWS</td><td>Deep AWS integration; managed training, endpoints, pipelines; GroundTruth labeling</td><td>Complex pricing; UI less polished; compute tied to AWS</td></tr>
+    <tr><td>Vertex AI</td><td>Google</td><td>TPU integration; Feature Store; Model Garden with Gemini; AutoML capabilities</td><td>Switching costs for non-GCP shops; less Python-native feel</td></tr>
+    <tr><td>Azure ML</td><td>Microsoft</td><td>Strong enterprise sales motion; VS Code integration; OpenAI model fine-tuning</td><td>Platform complexity; enterprise-focused UX</td></tr>
+    <tr><td>Databricks</td><td>Independent</td><td>MLflow native; data + ML unified; Delta Lake integration; strong open-source lineage</td><td>Compute costs; limited inference serving vs. cloud-native</td></tr>
+  </table>
+
+  <div class="page-nav">
+    <a href="module-5-3-finetuning.html">← 5.3: Fine-tuning at Scale</a>
+    <a href="module-5-5-evaluation.html">5.5: Model Evaluation →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.5 Sovereign AI & Edge Deployment | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+.badge.ind { background:rgba(68,119,255,.08); color:var(--indigo); border:1px solid rgba(68,119,255,.18); }
+
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+.callout.green { border-left-color:var(--green); background:var(--green-dim); }
+.callout.green strong { color:var(--green); }
+
+/* SOVEREIGN GRID */
+.sovgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:24px 0; }
+.sov-card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.sov-card .sov-hdr { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+.sov-card .sov-flag { font-size:24px; }
+.sov-card .sov-name { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; }
+.sov-card .sov-body { padding:14px 16px; }
+.sov-card .sov-kv { display:flex; justify-content:space-between; font-size:12px; padding:3px 0; }
+.sov-card .sov-kv .k { color:var(--muted); }
+.sov-card .sov-kv .v { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; color:var(--text); }
+
+/* EDGE DEVICES */
+.edge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:20px 0; }
+.edge-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.edge-card .ec-badge { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; color:var(--indigo); }
+.edge-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-bottom:6px; }
+.edge-card .ec-spec { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:8px; }
+.edge-card p { font-size:12px; margin:0; }
+
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.5 Sovereign AI & Edge Deployment</div>
+  <div class="mod-badge">🌐 Sub-module 8.5</div>
+  <h1>Sovereign AI & <em>Edge</em> Deployment</h1>
+  <p class="hero-sub">Not all AI runs in hyperscaler clouds. Governments are building national AI infrastructure to maintain data sovereignty. Enterprises are deploying on-premise AI for compliance and latency reasons. And Apple Silicon, NVIDIA Jetson, and Qualcomm Snapdragon are enabling sophisticated AI at the device edge. This fragmentation creates a distinct set of infrastructure winners.</p>
+  <div class="tag-row">
+    <span class="tag">National AI Infrastructure</span>
+    <span class="tag">On-Premise AI</span>
+    <span class="tag">Apple Silicon</span>
+    <span class="tag">Edge Inference</span>
+    <span class="tag">GDPR / Data Residency</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">$100B+</span><span class="lbl">Global sovereign AI investment 2024–2028E</span></div>
+    <div class="stat-box"><span class="val">40+</span><span class="lbl">Countries with national AI infrastructure plans</span></div>
+    <div class="stat-box"><span class="val">$60B+</span><span class="lbl">Private AI PC + on-device AI chip market 2027E</span></div>
+    <div class="stat-box"><span class="val">2B+</span><span class="lbl">Apple Silicon devices (M-series, A-series)</span></div>
+    <div class="stat-box"><span class="val">$500M+</span><span class="lbl">Dell/HPE on-prem AI appliance market 2025E</span></div>
+  </div>
+
+  <h2>Sovereign AI: National AI Infrastructure</h2>
+  <p>In 2024, NVIDIA CEO Jensen Huang popularized the term "sovereign AI" — the idea that nations need their own AI infrastructure to preserve their language, culture, data, and strategic independence from US hyperscalers. This has triggered a wave of national AI infrastructure investment that represents a distinct, high-margin market for NVIDIA and its partners.</p>
+
+  <div class="callout">
+    <strong>Why Sovereign AI Is Real, Not Marketing</strong>
+    <p>There are genuine geopolitical and economic drivers: (1) EU AI Act data residency requirements; (2) China cannot use US cloud services for sensitive workloads; (3) Middle Eastern nations are investing oil wealth in national AI advantage; (4) Every government fears strategic dependence on private US infrastructure for critical AI capabilities; (5) Language and cultural preservation — small-language LLMs require sovereign training data. This is a durable, multi-year tailwind for on-prem infrastructure vendors.</p>
+  </div>
+
+  <div class="sovgrid">
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇪🇺</span><div class="sov-name">European Union</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">EuroHPC / AI Factories</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">€4B+ EuroHPC Phase 2</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">AI Act compliance + GDPR</span></div>
+        <div class="sov-kv"><span class="k">Infra</span><span class="v">LUMI (Finland), LEONARDO (Italy)</span></div>
+        <div class="sov-kv"><span class="k">Key Player</span><span class="v">Mistral AI (French sovereign model)</span></div>
+      </div>
+    </div>
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇦🇪</span><div class="sov-name">UAE / Gulf States</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">Falcon AI (G42 / ADNOC)</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">$100B+ Abu Dhabi AI plan</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">Oil wealth diversification</span></div>
+        <div class="sov-kv"><span class="k">Infra</span><span class="v">Falcon LLM 180B (open weights)</span></div>
+        <div class="sov-kv"><span class="k">NVIDIA Deal</span><span class="v">G42 cluster buildout, ~$1.5B</span></div>
+      </div>
+    </div>
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇮🇳</span><div class="sov-name">India</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">IndiaAI Mission</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">₹10,372 Cr (~$1.2B)</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">Digital public infra + 22 languages</span></div>
+        <div class="sov-kv"><span class="k">Infra</span><span class="v">10,000 GPU public compute facility</span></div>
+        <div class="sov-kv"><span class="k">Focus</span><span class="v">Indic language models</span></div>
+      </div>
+    </div>
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇸🇦</span><div class="sov-name">Saudi Arabia</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">SDAIA + Aramco AI</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">$40B+ Public Investment Fund</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">Vision 2030 AI diversification</span></div>
+        <div class="sov-kv"><span class="k">Infra</span><span class="v">Humain (new NVIDIA-backed AI co)</span></div>
+        <div class="sov-kv"><span class="k">Focus</span><span class="v">Arabic LLMs, energy AI</span></div>
+      </div>
+    </div>
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇯🇵</span><div class="sov-name">Japan</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">NEDO AI Computing Fund</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">¥1T+ ($7B) multi-year</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">Japanese language + robotics AI</span></div>
+        <div class="sov-kv"><span class="k">Key Player</span><span class="v">SoftBank (ARM + AI infra)</span></div>
+        <div class="sov-kv"><span class="k">Focus</span><span class="v">Industrial AI, robotics integration</span></div>
+      </div>
+    </div>
+    <div class="sov-card">
+      <div class="sov-hdr"><span class="sov-flag">🇨🇳</span><div class="sov-name">China</div></div>
+      <div class="sov-body">
+        <div class="sov-kv"><span class="k">Program</span><span class="v">New Generation AI Plan</span></div>
+        <div class="sov-kv"><span class="k">Investment</span><span class="v">$15B+ national AI fund</span></div>
+        <div class="sov-kv"><span class="k">Driver</span><span class="v">US chip export controls → independence</span></div>
+        <div class="sov-kv"><span class="k">Silicon</span><span class="v">Huawei Ascend 910C (H100-class)</span></div>
+        <div class="sov-kv"><span class="k">Models</span><span class="v">DeepSeek, Kimi, Qwen, Ernie</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>On-Premise AI: The Enterprise Compliance Market</h2>
+  <p>Many enterprises — particularly in financial services, healthcare, defense, and legal — cannot send sensitive data to public cloud services. They require on-premise AI infrastructure that brings the GPU compute in-house, behind their firewall.</p>
+
+  <div class="math-block">
+<span class="section">On-Premise AI Appliance Economics</span>
+<span class="comment">// NVIDIA DGX H100 System — the gold standard on-prem AI server</span>
+DGX H100 price:          ~$280,000–350,000
+  8× H100 80GB GPUs
+  640GB total HBM3 memory
+  2× Intel Xeon Platinum 8480C
+  4× NVLink 4th gen connections
+  2× ConnectX-7 InfiniBand adapters
+
+<span class="comment">// Annual operating cost estimate (on-prem)</span>
+Power (700W × 8 GPUs + system):  ~$8,000/year (at $0.08/kWh)
+Cooling (additional overhead):    ~$3,000/year
+Maintenance + support:            ~$25,000–40,000/year
+Depreciation (3-year):            ~$93,000–117,000/year
+Total annual cost:                ~$130,000–170,000/year
+
+<span class="comment">// vs. equivalent cloud reserved pricing</span>
+8× H100 cloud reserved (1 yr):   ~$175,000–240,000/year
+3-year cloud total:               ~$525,000–720,000
+
+On-prem 3-year total:             ~$390,000–510,000 (incl. system purchase)
+<span class="result">On-prem break-even: ~2.5–3 years for steady-state workloads</span>
+<span class="comment">// Key caveat: cloud wins for bursty/variable workloads; on-prem wins for 24/7 utilization</span>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Vendor</th><th>GPUs</th><th>Use Case</th><th>Price Range</th><th>Key Buyer</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DGX H100</strong></td>
+          <td>NVIDIA</td>
+          <td>8× H100 SXM5</td>
+          <td>Training + large inference</td>
+          <td>$280k–350k</td>
+          <td>AI labs, large enterprise</td>
+        </tr>
+        <tr>
+          <td><strong>DGX B200</strong></td>
+          <td>NVIDIA</td>
+          <td>8× B200 GPU</td>
+          <td>Frontier model training</td>
+          <td>~$600k+ est.</td>
+          <td>Hyperscalers, top-tier labs</td>
+        </tr>
+        <tr>
+          <td><strong>PowerEdge XE9680</strong></td>
+          <td>Dell</td>
+          <td>8× H100/H200</td>
+          <td>Enterprise AI server</td>
+          <td>$200k–300k</td>
+          <td>Enterprise IT (DELL customers)</td>
+        </tr>
+        <tr>
+          <td><strong>ProLiant DL380 Gen11 AI</strong></td>
+          <td>HPE</td>
+          <td>4–8× H100</td>
+          <td>Enterprise inference</td>
+          <td>$150k–250k</td>
+          <td>HPE GreenLake customers</td>
+        </tr>
+        <tr>
+          <td><strong>ThinkSystem SR680a V3</strong></td>
+          <td>Lenovo</td>
+          <td>8× H100/H200</td>
+          <td>Data center AI inference</td>
+          <td>$180k–280k</td>
+          <td>Mid-market enterprise</td>
+        </tr>
+        <tr>
+          <td><strong>NVIDIA AI Enterprise</strong></td>
+          <td>NVIDIA (software)</td>
+          <td>Any NVIDIA GPU</td>
+          <td>Managed AI stack on-prem</td>
+          <td>$4,500/GPU/yr</td>
+          <td>Enterprises wanting managed experience</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>The On-Prem AI Regulatory Tailwind</strong>
+    <p>EU AI Act (full enforcement August 2026) requires high-risk AI systems to maintain comprehensive data records and audit trails. HIPAA-regulated healthcare AI requires BAAs and data residency guarantees that are often cleaner on-prem. Financial services regulators in UK (PRA), EU (EBA), and US (OCC) are issuing AI model risk guidance that favors explainable, on-premise deployments. This creates a growing captive market for on-prem AI infrastructure.</p>
+  </div>
+
+  <h2>Edge AI: On-Device Inference</h2>
+  <p>The smartphone, laptop, and industrial device are becoming AI compute platforms in their own right. Apple Silicon's Neural Engine, Qualcomm's Hexagon NPU, and NVIDIA Jetson enable billions of devices to run sophisticated AI models locally — transforming the economics and architecture of AI applications.</p>
+
+  <div class="edge-grid">
+    <div class="edge-card">
+      <div class="ec-badge">Apple Silicon</div>
+      <h4>M4 Pro / M4 Max</h4>
+      <div class="ec-spec">38 TOPS Neural Engine · Up to 128GB unified memory</div>
+      <p style="font-size:12px;color:var(--muted);">Runs 70B parameter models locally (Llama 3.1 70B in 4-bit). 200 GB/s memory bandwidth crushes discrete GPU inference per watt. Powers Apple Intelligence features on-device. ~2B devices in installed base.</p>
+    </div>
+    <div class="edge-card">
+      <div class="ec-badge">Qualcomm</div>
+      <h4>Snapdragon X Elite</h4>
+      <div class="ec-spec">45 TOPS NPU · 45W TDP · AI PC focus</div>
+      <p style="font-size:12px;color:var(--muted);">Powers Microsoft Copilot+ PCs. Runs Phi-3 mini, Llama 3.1 8B locally. Qualcomm's AI Hub provides optimized model catalog. Target: 100M AI PCs by 2026.</p>
+    </div>
+    <div class="edge-card">
+      <div class="ec-badge">NVIDIA</div>
+      <h4>Jetson Orin NX</h4>
+      <div class="ec-spec">40 TOPS · 10–25W · Edge AI module</div>
+      <p style="font-size:12px;color:var(--muted);">Industrial edge AI: robots, manufacturing inspection, autonomous systems. Runs NVIDIA Isaac and DeepStream on-device. CUDA-compatible — existing developer tools apply. $500–800 module price.</p>
+    </div>
+    <div class="edge-card">
+      <div class="ec-badge">Intel</div>
+      <h4>Core Ultra (Meteor Lake)</h4>
+      <div class="ec-spec">34 TOPS NPU · AI PC generation</div>
+      <p style="font-size:12px;color:var(--muted);">First Intel CPU with dedicated NPU. Powers AI features in Windows 11. OpenVINO framework for on-device model optimization. 350M+ AI PC upgrades expected 2024–2027.</p>
+    </div>
+    <div class="edge-card">
+      <div class="ec-badge">AMD</div>
+      <h4>Ryzen AI 300 (Strix)</h4>
+      <div class="ec-spec">50 TOPS NPU · Laptop + desktop</div>
+      <p style="font-size:12px;color:var(--muted);">Highest TOPS NPU in laptop segment (2024). Runs Mistral 7B, Phi-3 locally. AMD's XDNA 2 NPU architecture. AMD AI ecosystem catching up to Qualcomm/Intel.</p>
+    </div>
+    <div class="edge-card">
+      <div class="ec-badge">Google</div>
+      <h4>Tensor G4 (Pixel 9)</h4>
+      <div class="ec-spec">Custom NPU · Pixel 9 series</div>
+      <p style="font-size:12px;color:var(--muted);">Powers Gemini Nano on-device. Google's vertically integrated on-device AI: speech, photo, translation all local. Small market share but signals Google's edge AI roadmap.</p>
+    </div>
+  </div>
+
+  <h3>On-Device vs. Cloud AI: The Decision Framework</h3>
+
+  <div class="math-block">
+<span class="section">When to Run AI On-Device vs. Cloud (Decision Framework)</span>
+<span class="comment">// Factors favoring on-device inference</span>
+Latency:           &lt;50ms requirement → must be on-device
+Privacy:           medical records, private photos → on-device preferred
+Cost:              &gt;10M queries/day at cloud prices → on-device cheaper
+Connectivity:      offline use case → on-device required
+Battery:           mobile app, power-constrained → small on-device model
+
+<span class="comment">// Factors favoring cloud inference</span>
+Model size:        70B+ parameters → requires cloud (device can't fit)
+Quality:           frontier reasoning tasks → cloud wins
+Burst capacity:    variable traffic → cloud elastic scaling
+Updates:           model improvements → cloud deploys instantly
+Multimodal:        video, long-context → cloud infrastructure
+
+<span class="comment">// Hybrid approach (most production AI apps)</span>
+Tier 1 (on-device):  simple classification, intent detection, basic NLP
+Tier 2 (cloud-edge): local model with cloud fallback for hard queries
+Tier 3 (cloud):      complex reasoning, document analysis, generation
+
+<span class="result">Most production AI apps use a cascade: on-device → regional API → global cloud</span>
+  </div>
+
+  <h2>The Sovereign AI Investment Opportunity</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Representative Companies</th><th>Sovereign AI Exposure</th><th>Investment Angle</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GPU / System Vendors</strong></td>
+          <td>NVIDIA, Dell, HPE, Supermicro</td>
+          <td>Very High</td>
+          <td>Every sovereign AI cluster is pure NVIDIA hardware + systems vendor hardware</td>
+        </tr>
+        <tr>
+          <td><strong>Sovereign AI Cloud</strong></td>
+          <td>Nebius (NASDAQ: NBIS), OVHcloud (EU), Naver Cloud (KR)</td>
+          <td>Direct</td>
+          <td>European and Asian cloud alternatives to US hyperscalers — valuation discount to US peers</td>
+        </tr>
+        <tr>
+          <td><strong>On-Prem AI Software</strong></td>
+          <td>NVIDIA AI Enterprise, Red Hat OpenShift AI, VMware Private AI</td>
+          <td>Medium-High</td>
+          <td>Software layer needed to manage on-prem GPU clusters at enterprise scale</td>
+        </tr>
+        <tr>
+          <td><strong>Edge AI Chips</strong></td>
+          <td>Qualcomm, Apple (indirect), Intel, AMD</td>
+          <td>Medium</td>
+          <td>AI PC / smartphone upgrade cycle driven by on-device AI capabilities</td>
+        </tr>
+        <tr>
+          <td><strong>Sovereign Model Developers</strong></td>
+          <td>Mistral (FR), Aleph Alpha (DE), KAIST (KR), IIT (IN)</td>
+          <td>Direct</td>
+          <td>Government contracts + national champion positioning; mostly private</td>
+        </tr>
+        <tr>
+          <td><strong>Private Equity / Infrastructure</strong></td>
+          <td>Brookfield, KKR (CyrusOne), Blackstone (QTS)</td>
+          <td>Medium-High</td>
+          <td>Building sovereign-compliant data centers in EU/APAC — regulated return profiles</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="math-block">
+<span class="section">Sovereign AI Market Sizing</span>
+<span class="comment">// Bottom-up estimate of sovereign AI infrastructure spend</span>
+Countries with explicit AI infrastructure programs:  40+
+Average government AI compute commitment:            $500M–$5B each
+Total addressable sovereign spend (2024–2028):       $50–150B
+
+<span class="comment">// NVIDIA revenue exposure to sovereign AI</span>
+NVIDIA sovereign AI revenue (FY2025 est.):           ~$10–15B
+  Gulf states (UAE, Saudi):                           ~$4–6B
+  Western Europe (EU AI Factories):                  ~$3–5B
+  India, SE Asia, Japan:                             ~$2–3B
+  Other:                                              ~$1–2B
+
+<span class="comment">// Key variable: US export controls on chips</span>
+H100 restricted countries:           China, Russia, Iran, select others
+Unrestricted markets:                ~$8–12B sovereign opportunity for NVIDIA
+<span class="result">Sovereign AI is NVIDIA's fastest-growing segment; represents ~10% of data center revenue</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>🔒 Data Residency as Business Model</h4>
+      <p style="font-size:13px;">GDPR, CCPA, and sector-specific regulations create mandatory demand for in-geography AI compute. Cloud providers are building "sovereign cloud" offerings (AWS Local Zones, Azure Sovereign Regions) specifically to serve this market — at premium pricing.</p>
+    </div>
+    <div class="info-card">
+      <h4>🌐 The AI "Splinternets" Risk</h4>
+      <p style="font-size:13px;">Sovereign AI + US export controls + China's domestic ecosystem are creating a fragmented global AI landscape. This "AI splinternet" limits model interoperability and creates compliance complexity — but also durable demand for local AI infrastructure everywhere.</p>
+    </div>
+    <div class="info-card">
+      <h4>📱 AI PC Replacement Cycle</h4>
+      <p style="font-size:13px;">~350M+ PCs sold annually. Intel's AI PC specification (40+ TOPS NPU) is now baseline for corporate purchases. As AI features require local NPUs, enterprise PC refresh cycles are accelerating — a multi-year upgrade tailwind for Intel, AMD, Qualcomm, and Samsung.</p>
+    </div>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-8-4-cloud-services.html">← 8.4 Cloud AI Services</a>
+    <a href="module-8-6-infrastructure-investment.html" class="next">8.6 Investment Framework →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

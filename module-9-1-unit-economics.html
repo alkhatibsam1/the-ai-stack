@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9.1 AI Unit Economics — The AI Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--bg2:#16161c;--bg3:#1c1c24;--border:#1e1e28;--border2:#2a2a38;
+  --t1:#f0f0f8;--t2:#b0b0c8;--t3:#6e6e88;--lime:#aaff44;--green:#00e87a;--gold:#f5c842;
+  --cyan:#00ffff;--red:#ff4444;--purple:#9966ff;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.7}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:20px;height:52px;font-size:13px}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--lime)}
+.nav-bc{display:flex;gap:8px;align-items:center;color:var(--t3);margin-left:8px}
+.nav-bc a:hover{color:var(--t1)}
+.nav-bc .sep{color:var(--border2)}
+.nav-sections{display:flex;gap:18px;margin-left:auto}
+.nav-sections a{color:var(--t3);font-size:12px;font-weight:500;transition:color .2s}
+.nav-sections a:hover{color:var(--lime)}
+
+.hero{padding:60px 40px 44px;max-width:1060px;margin:0 auto}
+.mod-badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;
+  background:rgba(170,255,68,.08);border:1px solid rgba(170,255,68,.2);color:var(--lime)}
+h1{font-family:var(--font-h);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-1px;
+  line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--lime)}
+.hero-sub{font-size:17px;color:var(--t2);max-width:600px;line-height:1.6}
+.kpi-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:32px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 20px}
+.kpi-val{font-family:var(--font-h);font-size:22px;font-weight:800;color:var(--lime)}
+.kpi-lbl{font-size:11px;color:var(--t3);margin-top:1px}
+
+main{max-width:1060px;margin:0 auto;padding:0 40px 80px}
+.sec{margin-bottom:56px}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-n{font-family:var(--font-h);font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(170,255,68,.1);border:1px solid rgba(170,255,68,.2);padding:3px 10px;border-radius:12px}
+.sec-hd h2{font-family:var(--font-h);font-size:22px;font-weight:700}
+
+p{color:var(--t2);margin-bottom:16px;font-size:15px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.dtit{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.dsub{font-size:14px;color:var(--t2);line-height:1.6}
+
+.math{background:#0a0a10;border:1px solid var(--border2);border-left:3px solid var(--lime);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:20px 0;font-family:var(--font-m);font-size:13px;
+  line-height:1.9;overflow-x:auto}
+.math .eq{color:var(--lime)}
+.math .comment{color:var(--t3)}
+
+.callout{background:rgba(170,255,68,.04);border:1px solid rgba(170,255,68,.2);
+  border-radius:10px;padding:16px 20px;margin:20px 0;font-size:14px;color:var(--t2)}
+.callout strong{color:var(--lime)}
+.callout-gold{background:rgba(245,200,66,.04);border-color:rgba(245,200,66,.25)}
+.callout-gold strong{color:var(--gold)}
+.callout-red{background:rgba(255,68,68,.04);border-color:rgba(255,68,68,.25)}
+.callout-red strong{color:var(--red)}
+.callout-cyan{background:rgba(0,255,255,.04);border-color:rgba(0,255,255,.2)}
+.callout-cyan strong{color:var(--cyan)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+.tbl th{text-align:left;padding:10px 14px;background:rgba(170,255,68,.06);color:var(--lime);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tbl .hl{color:var(--t1);font-weight:600}
+.tbl tr:hover td{background:rgba(170,255,68,.02)}
+
+.lbl{display:inline-flex;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-right:4px}
+.lbl-g{background:rgba(0,232,122,.1);color:var(--green)}
+.lbl-r{background:rgba(255,68,68,.1);color:var(--red)}
+.lbl-y{background:rgba(245,200,66,.1);color:var(--gold)}
+.lbl-l{background:rgba(170,255,68,.1);color:var(--lime)}
+
+.page-nav{display:flex;justify-content:space-between;padding:24px 0;border-top:1px solid var(--border);margin-top:40px}
+.page-nav a{font-size:14px;font-weight:600;color:var(--t3);transition:color .2s;display:flex;align-items:center;gap:6px}
+.page-nav a:hover{color:var(--lime)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">⚡ The AI Stack</a>
+  <div class="nav-bc">
+    <a href="module-09-economics.html">Module 9</a>
+    <span class="sep">›</span>
+    <span style="color:var(--lime)">9.1 Unit Economics</span>
+  </div>
+  <div class="nav-sections">
+    <a href="#token-math">Token Math</a>
+    <a href="#gpu-util">GPU Util</a>
+    <a href="#price-collapse">Price Collapse</a>
+    <a href="#margins">Margins</a>
+    <a href="#batch">Batching</a>
+    <a href="#investment">Investor Lens</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 9.1 · AI Unit Economics</div>
+  <h1>The Cost of a<br><span>Token</span></h1>
+  <p class="hero-sub">From GPU electricity draw to per-token API prices — understanding the full unit economics of AI inference, why prices have collapsed 98% in 18 months, and what sustainable margins look like.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$0.003</div><div class="kpi-lbl">GPT-4 per 1K tokens (Apr 2023)</div></div>
+    <div class="kpi"><div class="kpi-val">$0.00003</div><div class="kpi-lbl">GPT-4 class today (2025)</div></div>
+    <div class="kpi"><div class="kpi-val">100×</div><div class="kpi-lbl">price collapse in 2 years</div></div>
+    <div class="kpi"><div class="kpi-val">~$2</div><div class="kpi-lbl">GPU-hour H100 spot price</div></div>
+  </div>
+</div>
+
+<main>
+  <!-- Section 1: Token Math -->
+  <div class="sec" id="token-math">
+    <div class="sec-hd"><span class="sec-n">9.1.1</span><h2>Token Math: From Electrons to API Price</h2></div>
+    <p>Every token generated by an LLM requires a precise, calculable amount of compute. Understanding this pipeline — from GPU wattage to per-token cost — is the foundation of AI economics.</p>
+
+    <div class="math">
+<span class="comment">// Step 1: FLOPs per token (inference, forward pass only)</span>
+<span class="eq">FLOPs_per_token ≈ 2 × N</span>   <span class="comment">// N = model parameters; approximation for transformer</span>
+<span class="comment">// Example: Llama 3 70B → 2 × 70×10⁹ = 140 GFLOPs per token</span>
+
+<span class="comment">// Step 2: GPU throughput (H100 SXM, FP8, single GPU)</span>
+<span class="eq">H100_throughput = 3,958 TFLOPS = 3.958×10¹⁵ FLOPs/sec</span>
+<span class="comment">// But utilization is never 100% — typical MFU for inference: 40–55%</span>
+<span class="eq">Effective_throughput = 3,958 × 0.45 ≈ 1,781 TFLOPS</span>
+
+<span class="comment">// Step 3: Tokens per second per GPU</span>
+<span class="eq">TPS = Effective_TFLOPS / FLOPs_per_token</span>
+<span class="eq">    = 1.781×10¹⁵ / (140×10⁹) ≈ 12,721 tokens/sec  (Llama 70B, batch=1 limit)</span>
+<span class="comment">// BUT: LLM inference is memory-bandwidth-bound at small batch sizes</span>
+<span class="comment">// H100 HBM bandwidth: 3.35 TB/s → practical: ~2,000–6,000 tokens/sec per GPU</span>
+
+<span class="comment">// Step 4: GPU cost per hour (H100 cloud)</span>
+<span class="eq">Cloud_H100 ≈ $2–5 per GPU-hour  (varies: reserved < spot < on-demand)</span>
+<span class="eq">Own H100: $30,000 CAPEX ÷ 26,280 hrs (3-yr) + $0.80/hr power ≈ $1.94/hr all-in</span>
+
+<span class="comment">// Step 5: Cost per million tokens (at 3,000 tokens/sec per GPU)</span>
+<span class="eq">Cost_per_M_tokens = (GPU_$/hr) / (TPS × 3600) × 1,000,000</span>
+<span class="eq">                  = $2.00 / (3,000 × 3,600) × 1,000,000</span>
+<span class="eq">                  ≈ $0.185 per million tokens  (hardware cost only)</span>
+<span class="comment">// Add overhead (networking, storage, ops, margin) → $0.30–0.80 full cost</span>
+<span class="comment">// GPT-4o pricing (May 2025): $2.50/M input, $10/M output → ~4–13× markup</span>
+    </div>
+
+    <div class="callout">
+      <strong>The Fundamental Insight:</strong> At $2/GPU-hr and 3,000 tokens/sec, raw hardware cost is roughly $0.19 per million tokens for a 70B model. Premium model APIs charge $2–15× per million tokens — leaving meaningful gross margin even after infrastructure overhead. But that margin compresses rapidly as models improve and competition intensifies.
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit">Input vs. Output Token Economics</div>
+        <div class="dsub">Output tokens are 3–5× more expensive than input tokens to generate — they require sequential autoregressive decoding (one forward pass per token), while input tokens can be processed in parallel (a single forward pass for the entire prompt). OpenAI/Anthropic price output at 3–5× input accordingly. This asymmetry has major implications: applications that generate long outputs (code, documents) have very different unit economics than those generating short answers.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit">The KV-Cache Premium</div>
+        <div class="dsub">For long contexts (100K+ tokens), the KV-cache dominates memory. A Llama 3 70B model at 128K context uses ~64 GB just for KV-cache — filling most of an H100's 80 GB. This forces either: (a) smaller batch sizes → lower throughput → higher cost per token, or (b) expensive HBM capacity upgrades. This is why long-context pricing from major providers carries a significant premium, and why context-efficient architectures like MLA (DeepSeek) create real cost advantages.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: GPU Utilization -->
+  <div class="sec" id="gpu-util">
+    <div class="sec-hd"><span class="sec-n">9.1.2</span><h2>GPU Utilization: The Hidden Lever</h2></div>
+    <p>GPU utilization is the most important and least-discussed variable in AI unit economics. A GPU sitting idle still costs money. The difference between 30% and 80% utilization is the difference between a profitable and unprofitable inference business.</p>
+
+    <div class="math">
+<span class="comment">// Utilization impact on effective cost per token</span>
+<span class="eq">Cost_per_token = GPU_hourly_cost / (Peak_TPS × Utilization × 3600)</span>
+
+<span class="comment">// At $2/GPU-hr, 5,000 peak TPS:</span>
+<span class="eq">30% utilization → $0.037 per 1K tokens  (losing money at $0.02 pricing)</span>
+<span class="eq">60% utilization → $0.019 per 1K tokens  (marginal at $0.02 pricing)</span>
+<span class="eq">85% utilization → $0.013 per 1K tokens  (profitable at $0.02 pricing)</span>
+
+<span class="comment">// Utilization drivers:</span>
+<span class="comment">// 1. Demand smoothness — API traffic has 10× peak-to-trough variation (daytime vs 3am)</span>
+<span class="comment">// 2. Batching efficiency — larger batches = higher throughput but higher latency</span>
+<span class="comment">// 3. Model diversity — serving 50 different models means each has low individual utilization</span>
+<span class="comment">// 4. Request length variance — short requests waste GPU cycles waiting for batches to fill</span>
+    </div>
+
+    <div class="g3">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--red)">Low Utilization Scenario</div>
+        <div class="dsub">Startup API provider, 3 models, burst traffic, 25% average utilization. Effective cost: 3.2× higher than theoretical minimum. Likely losing money at market prices.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--gold)">Mid Utilization Scenario</div>
+        <div class="dsub">Mid-size provider, continuous batching, demand smoothing, 55% utilization. Break-even economics at current market pricing. Margin exists on premium/low-latency tier.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--green)">High Utilization Scenario</div>
+        <div class="dsub">Hyperscaler with global traffic shaping, 75–85% sustained utilization. Profitable at market rates. Further improved by custom silicon (TPUs) reducing cost 2–3× vs. NVIDIA.</div>
+      </div>
+    </div>
+
+    <div class="dbox">
+      <div class="dtit">Continuous Batching (PagedAttention / vLLM)</div>
+      <div class="dsub">Traditional static batching waits for a full batch before starting. Continuous batching (pioneered by vLLM/Orca) inserts new requests into active batches, dramatically improving throughput. Combined with PagedAttention's virtual memory management for KV-cache, vLLM achieves 2–4× higher GPU throughput vs. naive implementations — directly translating to 2–4× lower cost per token at the same hardware spend.</div>
+    </div>
+  </div>
+
+  <!-- Section 3: Price Collapse -->
+  <div class="sec" id="price-collapse">
+    <div class="sec-hd"><span class="sec-n">9.1.3</span><h2>The 98% Price Collapse</h2></div>
+    <p>AI API prices have fallen faster than almost any technology in history — roughly 10× per year for equivalent capability. Understanding the drivers of this deflation is critical for both operators and investors.</p>
+
+    <div class="flow-wrap" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:20px 0">
+      <svg viewBox="0 0 860 200" width="100%" style="display:block">
+        <!-- Timeline of pricing -->
+        <text x="20" y="24" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#aaff44">GPT-4 Class API Pricing ($/M tokens, input) — Log Scale</text>
+        <!-- Y axis labels -->
+        <text x="0" y="52" font-family="JetBrains Mono" font-size="10" fill="#6e6e88">$30</text>
+        <text x="0" y="82" font-family="JetBrains Mono" font-size="10" fill="#6e6e88">$3</text>
+        <text x="0" y="112" font-family="JetBrains Mono" font-size="10" fill="#6e6e88">$0.3</text>
+        <text x="0" y="142" font-family="JetBrains Mono" font-size="10" fill="#6e6e88">$0.03</text>
+        <!-- Data points: GPT-4 launch Apr23=$30, GPT-4 Nov23=$10, GPT-4o May24=$5, GPT-4o-mini Jul24=$0.15, GPT-4o Nov24=$2.50, mid-2025 competitors=$0.01-0.07 -->
+        <!-- Baseline prices on log scale: $30=y50, $3=y80, $0.3=y110, $0.03=y140 -->
+        <!-- Points -->
+        <!-- GPT-4 Apr 2023: $30 → y=50 -->
+        <circle cx="120" cy="50" r="5" fill="#ff4444"/>
+        <text x="120" y="42" text-anchor="middle" font-family="Inter" font-size="10" fill="#ff4444">GPT-4 launch</text>
+        <text x="120" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$30/M</text>
+        <!-- GPT-4 Nov 2023: $10 → y=65 -->
+        <circle cx="250" cy="65" r="4" fill="#ff7733"/>
+        <text x="250" y="57" text-anchor="middle" font-family="Inter" font-size="10" fill="#ff7733">GPT-4 Turbo</text>
+        <text x="250" y="83" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$10/M</text>
+        <!-- Claude Haiku Mar 2024: $0.25 → y=120 -->
+        <circle cx="370" cy="120" r="4" fill="#9966ff"/>
+        <text x="370" y="112" text-anchor="middle" font-family="Inter" font-size="10" fill="#9966ff">Claude Haiku</text>
+        <text x="370" y="138" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$0.25/M</text>
+        <!-- GPT-4o-mini Jul 2024: $0.15 → y=123 -->
+        <circle cx="490" cy="123" r="4" fill="#00d4ff"/>
+        <text x="490" y="115" text-anchor="middle" font-family="Inter" font-size="10" fill="#00d4ff">GPT-4o mini</text>
+        <text x="490" y="141" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$0.15/M</text>
+        <!-- DeepSeek V3 Dec 2024: $0.014 → y=143 -->
+        <circle cx="620" cy="143" r="5" fill="#aaff44"/>
+        <text x="620" y="135" text-anchor="middle" font-family="Inter" font-size="10" fill="#aaff44">DeepSeek V3</text>
+        <text x="620" y="161" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$0.014/M</text>
+        <!-- 2025 floor: $0.01 → y=148 -->
+        <circle cx="780" cy="148" r="5" fill="#00e87a"/>
+        <text x="780" y="140" text-anchor="middle" font-family="Inter" font-size="10" fill="#00e87a">2025 floor</text>
+        <text x="780" y="166" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b0b0c8">$0.007/M</text>
+        <!-- Connecting line -->
+        <polyline points="120,50 250,65 370,120 490,123 620,143 780,148"
+          fill="none" stroke="#aaff44" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.5"/>
+        <!-- Arrow for price decline -->
+        <text x="440" y="195" text-anchor="middle" font-family="Space Grotesk" font-size="11" font-weight="600" fill="#6e6e88">Apr 2023 → Mid 2025: ~4,000× price reduction for GPT-4 class capability</text>
+      </svg>
+    </div>
+
+    <div class="dbox">
+      <div class="dtit">Five Drivers of AI Price Deflation</div>
+      <div class="dsub">
+        <strong style="color:var(--lime)">1. Hardware efficiency gains (30–50% per year):</strong> Each GPU generation delivers ~2–3× more FLOPS per dollar. H100 → Blackwell → Vera Rubin compounds to ~10× more efficient inference per dollar over a 4-year cycle.<br><br>
+        <strong style="color:var(--lime)">2. Algorithmic efficiency (DeepSeek effect):</strong> DeepSeek-V3 achieved GPT-4 class performance at ~$6M training cost vs. $100M+ for GPT-4. FP8 training, MoE efficiency, and MLA attention collectively reduced compute requirements 5–10× for equivalent output quality.<br><br>
+        <strong style="color:var(--lime)">3. Operational optimization:</strong> Continuous batching (vLLM), speculative decoding, quantization (INT4/INT8), and FlashAttention collectively improve throughput 5–10× on the same hardware.<br><br>
+        <strong style="color:var(--lime)">4. Competition and open-source substitution:</strong> Meta Llama 3 / Mistral / DeepSeek running on self-hosted infrastructure create a permanent price ceiling. Any API priced above self-hosting cost faces competition from open-source deployment.<br><br>
+        <strong style="color:var(--lime)">5. Economies of scale:</strong> Fixed costs (salaries, DC buildout, tooling) amortize over exponentially growing token volumes. OpenAI's revenue grew ~3× YoY in 2024 while serving the same infrastructure.
+      </div>
+    </div>
+
+    <div class="callout callout-gold">
+      <strong>Jevons Paradox in Action:</strong> API prices fall → demand increases faster than prices fall → total revenue grows even as per-unit economics erode. OpenAI went from $1B ARR (early 2023) to $4B ARR (end 2024) to $12B ARR run-rate (early 2025) while token prices fell 100×. Volume growth overwhelmed price compression — so far.
+    </div>
+  </div>
+
+  <!-- Section 4: Margin Structure -->
+  <div class="sec" id="margins">
+    <div class="sec-hd"><span class="sec-n">9.1.4</span><h2>Margin Structure Across the Stack</h2></div>
+    <p>The AI stack has radically different margin profiles at each layer. Understanding this is the foundation of AI investing — you want to be in the layer with the best combination of margins, growth, and moats.</p>
+
+    <table class="tbl">
+      <thead><tr><th>Layer</th><th>Revenue Type</th><th>Gross Margin</th><th>Op. Margin</th><th>Moat</th><th>Trend</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="hl">NVIDIA (GPU)</td><td>Product hardware</td>
+          <td><span class="lbl lbl-g">~74–76%</span></td>
+          <td><span class="lbl lbl-g">~55%</span></td>
+          <td>CUDA platform lock-in</td>
+          <td style="color:var(--green)">Expanding (software mix)</td>
+        </tr>
+        <tr>
+          <td class="hl">TSMC (foundry)</td><td>Manufacturing services</td>
+          <td><span class="lbl lbl-y">~53–56%</span></td>
+          <td><span class="lbl lbl-y">~42%</span></td>
+          <td>Process technology, yield</td>
+          <td style="color:var(--gold)">Stable (pricing power vs. capex)</td>
+        </tr>
+        <tr>
+          <td class="hl">AWS/Azure/GCP</td><td>IaaS/PaaS cloud</td>
+          <td><span class="lbl lbl-y">~55–65%</span></td>
+          <td><span class="lbl lbl-y">~25–35%</span></td>
+          <td>Switching costs, ecosystem</td>
+          <td style="color:var(--gold)">Pressure from custom silicon</td>
+        </tr>
+        <tr>
+          <td class="hl">OpenAI / Anthropic</td><td>API + subscription</td>
+          <td><span class="lbl lbl-r">Unknown (likely −)</span></td>
+          <td><span class="lbl lbl-r">Deeply negative</span></td>
+          <td>Brand, quality leadership</td>
+          <td style="color:var(--red)">Improving but commoditizing</td>
+        </tr>
+        <tr>
+          <td class="hl">Microsoft (Copilot/Azure AI)</td><td>SaaS + cloud</td>
+          <td><span class="lbl lbl-g">~68–72%</span></td>
+          <td><span class="lbl lbl-g">~45%</span></td>
+          <td>Office 365 distribution</td>
+          <td style="color:var(--green)">Expanding (AI attach rate)</td>
+        </tr>
+        <tr>
+          <td class="hl">Salesforce (Einstein/Agentforce)</td><td>SaaS seat-based</td>
+          <td><span class="lbl lbl-g">~75–78%</span></td>
+          <td><span class="lbl lbl-y">~18–22%</span></td>
+          <td>CRM workflow lock-in</td>
+          <td style="color:var(--gold)">Uncertain (disruption risk)</td>
+        </tr>
+        <tr>
+          <td class="hl">Equinix (DC REIT)</td><td>Colocation leasing</td>
+          <td><span class="lbl lbl-y">~47–50%</span></td>
+          <td><span class="lbl lbl-y">~30–35%</span></td>
+          <td>Location, interconnection density</td>
+          <td style="color:var(--green)">Positive (AI demand)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-red">
+      <strong>The Model Lab Margin Problem:</strong> OpenAI spends an estimated $700M–$1B/year on compute alone for inference, plus ~$500M in training costs and $1B+ in payroll. With $4B ARR, gross margins are likely negative or breakeven. The business is viable only because Microsoft's $13B investment effectively subsidized infrastructure costs. Absent hyperscaler backstops, frontier model labs are structurally unprofitable at current scale.
+    </div>
+  </div>
+
+  <!-- Section 5: Batching Economics -->
+  <div class="sec" id="batch">
+    <div class="sec-hd"><span class="sec-n">9.1.5</span><h2>Batching, Latency, and Throughput Trade-offs</h2></div>
+    <p>The single most important lever in AI inference economics is batch size. Larger batches dramatically improve throughput (tokens/second/GPU), reducing cost per token — but at the expense of latency. Every AI deployment must navigate this trade-off.</p>
+
+    <div class="math">
+<span class="comment">// Memory-bound vs compute-bound inference</span>
+<span class="comment">// Arithmetic intensity = FLOPs / bytes of memory accessed</span>
+
+<span class="eq">Batch=1:  AI ≈ 1–5 FLOPs/byte  → deeply memory-bandwidth-bound</span>
+<span class="eq">Batch=32: AI ≈ 50–100 FLOPs/byte → approaching ridge point</span>
+<span class="eq">Batch=256: AI ≈ 200+ FLOPs/byte  → compute-bound (max throughput)</span>
+<span class="comment">// H100 ridge point: ~590 FLOPs/byte (1,979 TFLOPS FP16 / 3.35 TB/s)</span>
+<span class="comment">// Above ridge point: adding compute doesn't help; need more memory bandwidth</span>
+
+<span class="comment">// Throughput gain from batching (70B model, H100):</span>
+<span class="eq">Batch=1:   ~50 tokens/sec    →  $0.011/1K tokens at $2/hr</span>
+<span class="eq">Batch=16:  ~600 tokens/sec   →  $0.0009/1K tokens at $2/hr</span>
+<span class="eq">Batch=64:  ~2,000 tokens/sec →  $0.00028/1K tokens at $2/hr</span>
+<span class="comment">// ~40× cost reduction by going from batch=1 to batch=64</span>
+<span class="comment">// Trade-off: batch=64 requires 64 concurrent requests → higher queuing latency</span>
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit">Latency-Sensitive Deployments (Coding, Chat)</div>
+        <div class="dsub">Real-time coding assistants (Cursor, Copilot) need &lt;100ms time-to-first-token. This forces small effective batch sizes, limiting throughput. Providers charge premium prices ($20–40/month per user) to offset the higher per-token cost of low-latency serving. This is the only segment where unit economics are clearly favorable today.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit">Throughput-Sensitive Deployments (Batch Inference)</div>
+        <div class="dsub">Document processing, bulk classification, overnight report generation — latency doesn't matter. Batch inference on spot instances at 5–20% of on-demand price, with 100% GPU utilization, can achieve sub-$0.001/1K token costs. This is where cost collapse is fastest and where open-source models running on owned hardware increasingly displace paid APIs.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Investor Lens -->
+  <div class="sec" id="investment">
+    <div class="sec-hd"><span class="sec-n">9.1.6</span><h2>Investor Lens: Unit Economics Signals</h2></div>
+
+    <div class="g3">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Revenue per GPU-Hour</div>
+        <div class="dsub">The most direct measure of AI business efficiency. NVIDIA earns implicitly ~$1,200/GPU-year in software revenue (AI Enterprise). OpenAI needs ~$5–8/GPU-hour to break even. Track how this ratio evolves.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Token Volume CAGR</div>
+        <div class="dsub">Total tokens processed is the leading indicator for model API revenue. OpenAI processes an estimated 10–20 trillion tokens/month in 2025. Track growth rate — if it exceeds price deflation rate, revenue grows.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Price/Cost Spread</div>
+        <div class="dsub">The gap between API list price and estimated hardware cost. As this compresses to zero, model labs lose pricing power. Monitor benchmark performance vs. cost — when open-source achieves parity, the floor disappears.</div>
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Metric</th><th>Bearish Signal</th><th>Bullish Signal</th><th>Why It Matters</th></tr></thead>
+      <tbody>
+        <tr><td class="hl">API price trend</td><td>Falling faster than volume grows</td><td>Volume growing 10×+ as prices fall</td><td>Jevons paradox — only works if demand is elastic</td></tr>
+        <tr><td class="hl">Open-source parity</td><td>OSS matches frontier within 3 months</td><td>&gt;12 month capability gap maintained</td><td>Proxy for pricing power ceiling</td></tr>
+        <tr><td class="hl">GPU utilization</td><td>&lt;50% → burning capital</td><td>&gt;75% → efficient operations</td><td>Operating leverage — fixed GPU cost, variable revenue</td></tr>
+        <tr><td class="hl">Inference vs training cost mix</td><td>Training still &gt;50% of compute spend</td><td>Inference &gt;80% of spend (deployed product)</td><td>Product maturity — training is investment, inference is revenue</td></tr>
+        <tr><td class="hl">Hardware cost as % revenue</td><td>&gt;60% → no margin for R&amp;D, sales</td><td>&lt;20% → mature software economics</td><td>Structural profitability of the business model</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>The Long Game:</strong> At current price deflation rates (~10× per year), the cost of GPT-4 class intelligence will approach near-zero by 2027. The economic question then shifts from "who can afford AI?" to "who can build valuable products and workflows on top of essentially free inference?" — making the application and distribution layer the durable value capture zone.
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-09-economics.html">← Module 9 Hub</a>
+    <a href="module-9-2-competitive-dynamics.html">9.2 Competitive Dynamics →</a>
+  </div>
+</main>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

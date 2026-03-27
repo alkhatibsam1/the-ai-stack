@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9.2 Competitive Dynamics & Moats — The AI Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--bg2:#16161c;--bg3:#1c1c24;--border:#1e1e28;--border2:#2a2a38;
+  --t1:#f0f0f8;--t2:#b0b0c8;--t3:#6e6e88;--lime:#aaff44;--green:#00e87a;--gold:#f5c842;
+  --cyan:#00ffff;--red:#ff4444;--purple:#9966ff;--orange:#ff7733;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.7}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:20px;height:52px;font-size:13px}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--lime)}
+.nav-bc{display:flex;gap:8px;align-items:center;color:var(--t3);margin-left:8px}
+.nav-bc a:hover{color:var(--t1)}
+.nav-bc .sep{color:var(--border2)}
+.nav-sections{display:flex;gap:18px;margin-left:auto}
+.nav-sections a{color:var(--t3);font-size:12px;font-weight:500;transition:color .2s}
+.nav-sections a:hover{color:var(--lime)}
+.hero{padding:60px 40px 44px;max-width:1060px;margin:0 auto}
+.mod-badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;
+  background:rgba(170,255,68,.08);border:1px solid rgba(170,255,68,.2);color:var(--lime)}
+h1{font-family:var(--font-h);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-1px;
+  line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--lime)}
+.hero-sub{font-size:17px;color:var(--t2);max-width:600px;line-height:1.6}
+main{max-width:1060px;margin:0 auto;padding:0 40px 80px}
+.sec{margin-bottom:56px}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-n{font-family:var(--font-h);font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(170,255,68,.1);border:1px solid rgba(170,255,68,.2);padding:3px 10px;border-radius:12px}
+.sec-hd h2{font-family:var(--font-h);font-size:22px;font-weight:700}
+p{color:var(--t2);margin-bottom:16px;font-size:15px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.dtit{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.dsub{font-size:14px;color:var(--t2);line-height:1.6}
+.math{background:#0a0a10;border:1px solid var(--border2);border-left:3px solid var(--lime);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9}
+.math .eq{color:var(--lime)}
+.math .comment{color:var(--t3)}
+.callout{background:rgba(170,255,68,.04);border:1px solid rgba(170,255,68,.2);
+  border-radius:10px;padding:16px 20px;margin:20px 0;font-size:14px;color:var(--t2)}
+.callout strong{color:var(--lime)}
+.callout-gold{background:rgba(245,200,66,.04);border-color:rgba(245,200,66,.25)}
+.callout-gold strong{color:var(--gold)}
+.callout-red{background:rgba(255,68,68,.04);border-color:rgba(255,68,68,.25)}
+.callout-red strong{color:var(--red)}
+.callout-purple{background:rgba(153,102,255,.04);border-color:rgba(153,102,255,.25)}
+.callout-purple strong{color:var(--purple)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+.tbl th{text-align:left;padding:10px 14px;background:rgba(170,255,68,.06);color:var(--lime);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tbl .hl{color:var(--t1);font-weight:600}
+.tbl tr:hover td{background:rgba(170,255,68,.02)}
+/* Moat cards */
+.moat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.moat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.moat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.moat-name{font-family:var(--font-h);font-size:15px;font-weight:700}
+.strength{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px}
+.str-high{background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.str-med{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+.str-low{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2)}
+.moat-body{font-size:13px;color:var(--t2);line-height:1.5}
+/* Porter's 5 Forces */
+.force-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.force-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.force-name{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:6px}
+.force-rating{font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;display:inline-block;margin-bottom:10px}
+.fr-high{background:rgba(255,68,68,.1);color:var(--red)}
+.fr-med{background:rgba(245,200,66,.1);color:var(--gold)}
+.fr-low{background:rgba(0,232,122,.1);color:var(--green)}
+.page-nav{display:flex;justify-content:space-between;padding:24px 0;border-top:1px solid var(--border);margin-top:40px}
+.page-nav a{font-size:14px;font-weight:600;color:var(--t3);transition:color .2s}
+.page-nav a:hover{color:var(--lime)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">⚡ The AI Stack</a>
+  <div class="nav-bc">
+    <a href="module-09-economics.html">Module 9</a>
+    <span class="sep">›</span>
+    <span style="color:var(--lime)">9.2 Competitive Dynamics</span>
+  </div>
+  <div class="nav-sections">
+    <a href="#commoditization">Commoditization</a>
+    <a href="#moats">Moats</a>
+    <a href="#forces">5 Forces</a>
+    <a href="#layers">Layer Analysis</a>
+    <a href="#winners">Winners</a>
+    <a href="#investment">Investor Lens</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 9.2 · Competitive Dynamics</div>
+  <h1>Moats, Commoditization<br><span>& Who Wins</span></h1>
+  <p class="hero-sub">Why the model layer is getting commoditized, where durable competitive advantages actually exist in the AI stack, and the structural forces shaping long-term industry economics.</p>
+</div>
+
+<main>
+  <!-- Commoditization -->
+  <div class="sec" id="commoditization">
+    <div class="sec-hd"><span class="sec-n">9.2.1</span><h2>The Relentless Commoditization Engine</h2></div>
+    <p>AI is experiencing one of the fastest commoditization cycles in technology history. Capabilities that cost $100M to build last year can be replicated for $6M today (DeepSeek example). Understanding why this happens is essential for investment theses.</p>
+
+    <div class="dbox">
+      <div class="dtit">Why AI Commoditizes Faster Than Software</div>
+      <div class="dsub">
+        <strong style="color:var(--lime)">1. Open publication of research:</strong> Transformers, RLHF, DPO, Flash Attention, and most other architectural innovations are published openly by academic and industry researchers. There is no IP barrier to implementing the same architecture — only the data and compute to execute.<br><br>
+        <strong style="color:var(--lime)">2. Open-source model weights:</strong> Meta's decision to open-source Llama creates a permanent capability floor. Once a model is open-sourced, competitors can fine-tune, distill, and improve it at marginal cost. The frontier-open gap has compressed from ~2 years (2022) to ~3–6 months (2025).<br><br>
+        <strong style="color:var(--lime)">3. Training data availability:</strong> The internet's text is freely crawlable. While high-quality curation matters, the fundamental raw material is not proprietary for most domains.<br><br>
+        <strong style="color:var(--lime)">4. No distribution advantage for model inference:</strong> Unlike SaaS (where switching costs accumulate via workflow integration), model APIs can be switched in a single configuration change. The API is a commodity interface.<br><br>
+        <strong style="color:var(--lime)">5. Capital availability:</strong> $100B+ has been invested in AI startups. Any capability that exists can be replicated with sufficient capital. The bottleneck is talent and compute, not ideas or IP.
+      </div>
+    </div>
+
+    <div class="callout callout-red">
+      <strong>The 6-Month Capability Lead:</strong> Historically, frontier model labs have maintained a leading position for approximately 6–12 months before competitors achieve parity. GPT-4 dominated from March 2023 until Claude 3 Opus and Gemini 1.5 Pro appeared in early 2024. This leadership window is shortening as the ecosystem matures.
+    </div>
+
+    <div class="math">
+<span class="comment">// The Commoditization Equation</span>
+<span class="comment">// Value of frontier position = Quality_premium × Time_window × Customer_willingness_to_pay_premium</span>
+
+<span class="eq">2023: Quality_premium ≈ 3× (GPT-4 vs GPT-3.5), Window ≈ 18 months, WTP ≈ HIGH</span>
+<span class="eq">2024: Quality_premium ≈ 1.5× (GPT-4o vs Claude 3 Haiku), Window ≈ 9 months, WTP ≈ MEDIUM</span>
+<span class="eq">2025: Quality_premium ≈ 1.1× (frontier vs open-source), Window ≈ 3–6 months, WTP ≈ LOW</span>
+<span class="comment">// Implication: Model API revenue concentration at frontier labs → diminishing</span>
+<span class="comment">// The moat must be built above or below the model layer, not within it</span>
+    </div>
+  </div>
+
+  <!-- Moats -->
+  <div class="sec" id="moats">
+    <div class="sec-hd"><span class="sec-n">9.2.2</span><h2>Durable AI Moats — Where They Actually Exist</h2></div>
+    <p>Not all moats are equal. In AI, the strongest moats tend to accumulate over time rather than exist from day one — they require data, distribution, or deep workflow integration.</p>
+
+    <div class="moat-grid">
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Data Flywheel</span>
+          <span class="strength str-high">Very Strong</span>
+        </div>
+        <div class="moat-body">Proprietary interaction data fed back into model improvement. Google Search (10B+ queries/day), GitHub Copilot (5M+ developers), Duolingo language learners. Each user interaction generates labeled training data competitors can't buy. The longer the product runs, the wider the quality gap becomes. <strong>Best examples: Google, GitHub/MSFT, Duolingo, Harvey (legal AI).</strong></div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Distribution / Integration</span>
+          <span class="strength str-high">Strong</span>
+        </div>
+        <div class="moat-body">Embedded in workflows where switching costs are high. Microsoft's 345M M365 seats provide direct distribution for Copilot — no sales motion required. Salesforce's CRM workflows, SAP's ERP integrations, ServiceNow's IT workflows. Users don't switch because the AI is good — they stay because the surrounding workflow is sticky. <strong>Switching cost = AI capability + data migration + retraining cost.</strong></div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Custom Silicon</span>
+          <span class="strength str-high">Strong (hardware only)</span>
+        </div>
+        <div class="moat-body">Google TPUs provide 2–3× cost advantage on its own workloads. AWS Trainium/Inferentia give 30–50% cheaper inference for supported models. This is a classic make-vs-buy moat — hyperscalers that vertically integrate silicon can undercut GPU cloud providers on cost. Available only to companies with $10B+ capex capacity. <strong>NVIDIA moat: CUDA ecosystem, not just hardware.</strong></div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Regulatory / Compliance</span>
+          <span class="strength str-med">Medium</span>
+        </div>
+        <div class="moat-body">FDA 510(k) clearances for medical AI, HIPAA BAAs, FedRAMP for government AI, financial services model risk management (SR 11-7). These create years-long certification moats that new entrants must replicate. <strong>Best in: healthcare AI, defense AI, financial services AI.</strong> Regulatory hurdles increase with model capability (EU AI Act risk tiers).</div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Network Effects</span>
+          <span class="strength str-med">Medium (context-dependent)</span>
+        </div>
+        <div class="moat-body">Direct network effects rare in AI (one user's queries don't help others). But indirect network effects exist: more users → more fine-tuning data → better model → attracts more users. Marketplace AI platforms (Runway for creatives, Hugging Face for developers) have two-sided network effects between model creators and consumers.</div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-head">
+          <span class="moat-name">Model Capability Lead</span>
+          <span class="strength str-low">Weak (fading fast)</span>
+        </div>
+        <div class="moat-body">Being the best model is a moat that lasts 3–12 months. GPT-4, Claude 3 Opus, and Gemini Ultra each held SOTA briefly before being matched. Open-source models (DeepSeek R1, Llama 3) now compete within 3–6 months of frontier releases. Capability alone is a race condition, not a durable moat. <strong>Exception:</strong> Reasoning models (o1/o3) may maintain longer lead if RL scaling is harder to replicate.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Porter's 5 Forces -->
+  <div class="sec" id="forces">
+    <div class="sec-hd"><span class="sec-n">9.2.3</span><h2>Porter's 5 Forces Applied to AI</h2></div>
+    <p>Porter's framework reveals why the AI industry structure is so challenging for model labs specifically, and why the infrastructure and application layers have better structural economics.</p>
+
+    <div class="force-grid">
+      <div class="force-card">
+        <div class="force-name">Threat of New Entrants</div>
+        <div class="force-rating fr-high">HIGH</div>
+        <div class="dsub">Capital barriers are high (~$1B+) but venture capital and corporate investment are filling this gap. DeepSeek proved frontier-class models can be trained for $6M with algorithmic efficiency. The talent pool is expanding globally. National AI programs (UAE, Saudi, India, France) are creating state-backed competitors. <strong>Implication: No incumbent is safe from well-funded new entrants.</strong></div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">Bargaining Power of Suppliers</div>
+        <div class="force-rating fr-high">HIGH (NVIDIA / TSMC)</div>
+        <div class="dsub">NVIDIA captures ~74% gross margin on AI GPUs with near-monopoly pricing power. TSMC controls advanced manufacturing with no credible alternative at N3 and below. These two suppliers extract enormous value from the entire AI industry. Mitigation: hyperscalers building custom silicon, but NVIDIA's CUDA moat prevents full substitution. <strong>Supplier power is the defining feature of AI stack economics.</strong></div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">Bargaining Power of Buyers</div>
+        <div class="force-rating fr-high">HIGH (growing)</div>
+        <div class="dsub">Enterprise buyers have increasing leverage: multiple capable model APIs, open-source alternatives, and ability to fine-tune smaller models to match larger ones on specific tasks. The standardization of OpenAI-compatible APIs means switching costs approach zero for pure API consumers. <strong>Only buyers locked into proprietary integrations (Copilot/Office, Azure OpenAI) have low bargaining power.</strong></div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">Threat of Substitutes</div>
+        <div class="force-rating fr-high">VERY HIGH</div>
+        <div class="dsub">Open-source models are direct substitutes for paid APIs. Self-hosting Llama 3 70B on owned hardware or spot cloud can achieve &lt;$0.001/1K tokens — 20–100× cheaper than premium APIs. For non-latency-sensitive workloads, this is already the dominant choice. Quantized models (GGUF) running on consumer hardware represent a zero-cost substitute for many use cases.</div>
+      </div>
+      <div class="force-card" style="grid-column:1/-1">
+        <div class="force-name">Competitive Rivalry</div>
+        <div class="force-rating fr-high">EXTREME</div>
+        <div class="dsub">OpenAI, Anthropic, Google DeepMind, Meta AI, xAI, DeepSeek, Cohere, Mistral, Aleph Alpha, and dozens of others compete on capability, price, and differentiated features. The industry has all characteristics of hypercompetitive rivalry: standardized products, excess capacity, falling prices, and no clear differentiation. The only escape is vertical integration (into applications) or horizontal lock-in (distribution partnerships with Microsoft, Amazon, Google).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer-by-layer analysis -->
+  <div class="sec" id="layers">
+    <div class="sec-hd"><span class="sec-n">9.2.4</span><h2>Competitive Position: Layer by Layer</h2></div>
+
+    <table class="tbl">
+      <thead><tr><th>Layer</th><th>Competitive Structure</th><th>Moat Durability</th><th>Strategic Position</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="hl">Energy / Data Center Real Estate</td>
+          <td>Oligopoly (Equinix, DLR, IronMountain + hyperscalers own-build)</td>
+          <td>High — location and power cannot be replicated quickly</td>
+          <td>Constrained supply meeting explosive demand. 90-month grid queues in top markets. Pricing power is strong but capex intensity is high.</td>
+        </tr>
+        <tr>
+          <td class="hl">AI Silicon (GPUs, TPUs)</td>
+          <td>NVIDIA near-monopoly (~85% training share), challengers gaining in inference</td>
+          <td>Very High — CUDA ecosystem is 18+ years of accumulated developer infrastructure</td>
+          <td>NVIDIA extracting supernormal profits. Vulnerability: custom silicon by hyperscalers and algorithmic efficiency (DeepSeek). Long-term threat but 3–5 year runway of dominance.</td>
+        </tr>
+        <tr>
+          <td class="hl">Cloud Infrastructure</td>
+          <td>Oligopoly — AWS (~32%), Azure (~22%), GCP (~12%) with high switching costs</td>
+          <td>High — data gravity, IAM, network effects across services</td>
+          <td>AI supercharges cloud growth. Every AI workload runs on cloud. Risk: on-prem AI appliances for regulated industries, sovereign AI.</td>
+        </tr>
+        <tr>
+          <td class="hl">Foundation Model APIs</td>
+          <td>Highly competitive — 10+ capable providers with near-identical APIs</td>
+          <td>Low — capability parity within months, OSS substitutes at 1/100th the cost</td>
+          <td>Squeezed between hyperscaler distribution above and hardware cost below. Viable only with hyperscaler backstop or unique differentiated capability (reasoning, long-context, safety).</td>
+        </tr>
+        <tr>
+          <td class="hl">AI Applications / SaaS</td>
+          <td>Fragmented — thousands of AI-native startups + incumbent re-rating</td>
+          <td>Medium-High — workflow integration, data flywheels, switching costs</td>
+          <td>Most durable value capture zone. Winner-take-most within verticals (Harvey in legal, Tempus in oncology). Risk: platform incumbents (MSFT, Google) absorbing point solutions.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Structural Winners -->
+  <div class="sec" id="winners">
+    <div class="sec-hd"><span class="sec-n">9.2.5</span><h2>Structural Long-Term Winners</h2></div>
+    <p>Structural winners are companies whose competitive position improves as AI scales — not just beneficiaries of the current wave, but companies whose moats widen as AI adoption grows.</p>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Category 1: Platform Tollbooths</div>
+        <div class="dsub"><strong>Examples: NVIDIA, TSMC, Microsoft Azure, AWS</strong><br><br>These companies sit at chokepoints in the AI value chain that every other player must pass through. NVIDIA's CUDA platform means every AI model trained uses NVIDIA infrastructure. TSMC's advanced nodes mean every cutting-edge chip is manufactured there. Microsoft's 345M seat distribution means every enterprise Copilot deployment goes through Azure. Tollbooths don't need the best product — they need to be unavoidable.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Category 2: Data Flywheel Champions</div>
+        <div class="dsub"><strong>Examples: Google (Search), GitHub (coding), Duolingo (language), Harvey (legal)</strong><br><br>Companies whose product generates valuable labeled training data at scale. Google processes 10B+ searches/day — every click is a relevance signal. GitHub Copilot serves 5M+ developers — every accepted/rejected suggestion is quality signal. The data flywheel means: more users → better model → more users. This compounds indefinitely and is impossible to replicate from scratch.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Category 3: Vertical Integrators</div>
+        <div class="dsub"><strong>Examples: Apple (M-series + iOS), Tesla (FSD), Bloomberg Terminal</strong><br><br>Companies that own the silicon, software, data, and distribution in a vertically integrated stack. Apple's M4 chip running on-device inference in iOS with exclusive app distribution creates a closed loop no competitor can match. Each layer of vertical integration multiplies the switching cost and moat durability.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Category 4: Workflow Lock-in Specialists</div>
+        <div class="dsub"><strong>Examples: Salesforce, ServiceNow, SAP, Workday</strong><br><br>SaaS companies where AI augments an already-sticky workflow. Finance teams won't switch from Workday's AI because leaving Workday means losing 10 years of headcount data. These companies face risk from AI-native entrants, but their distribution and data accumulation give them a multi-year runway to re-rate as AI companies.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>"Commoditize Your Complement" Strategy:</strong> Meta open-sources Llama 3 not from altruism — but to commoditize OpenAI's moat. If foundation models become free, Meta doesn't need to pay OpenAI/Anthropic for AI capabilities (lowering costs), and its own AI-native products compete on equal footing. Amazon subsidizes Anthropic to commoditize OpenAI's Azure advantage. Intel open-sources software to commoditize NVIDIA's CUDA. This meta-game of strategic commoditization is as important as the underlying technology competition.
+    </div>
+  </div>
+
+  <!-- Investor Lens -->
+  <div class="sec" id="investment">
+    <div class="sec-hd"><span class="sec-n">9.2.6</span><h2>Investor Lens: Competitive Analysis Framework</h2></div>
+
+    <div class="math">
+<span class="comment">// Four Questions for Any AI Company Analysis</span>
+
+<span class="eq">Q1: Does this company have a self-reinforcing advantage?</span>
+<span class="comment">   → Data flywheel, switching costs, network effects, or regulatory moat</span>
+<span class="comment">   → If "no" on all four: this is a feature, not a company</span>
+
+<span class="eq">Q2: Who are the suppliers and can they extract the margin?</span>
+<span class="comment">   → NVIDIA GPU costs, OpenAI API costs, cloud compute costs</span>
+<span class="comment">   → If suppliers have pricing power, beware of margin compression regardless of revenue growth</span>
+
+<span class="eq">Q3: What is the open-source substitution threat?</span>
+<span class="comment">   → Can a well-resourced team replicate this for $10M in 18 months?</span>
+<span class="comment">   → If yes: defensibility is near zero, and pricing power approaches zero</span>
+
+<span class="eq">Q4: What happens to this company if NVIDIA falls 50%?</span>
+<span class="comment">   → GPU cost is 20–60% of inference cost for AI companies</span>
+<span class="comment">   → Lower GPU prices → lower barriers → more competition → compressed margins</span>
+<span class="comment">   → Counterintuitively, NVIDIA success is important for AI company stability</span>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Company Type</th><th>Competitive Position</th><th>Main Risk</th><th>Investment Stance</th></tr></thead>
+      <tbody>
+        <tr><td class="hl">NVIDIA</td><td>Monopolist with CUDA moat</td><td>Custom silicon long-term, algorithmic efficiency</td><td style="color:var(--green)">Strong — 3–5yr runway minimum</td></tr>
+        <tr><td class="hl">Microsoft</td><td>Distribution incumbent + OpenAI proxy</td><td>Google antitrust risk, Copilot adoption pace</td><td style="color:var(--green)">Strong — multiple AI revenue vectors</td></tr>
+        <tr><td class="hl">Frontier Model Labs</td><td>Capability leader but commoditizing</td><td>Open-source parity, no distribution moat</td><td style="color:var(--gold)">Cautious — hyperscaler backstop required</td></tr>
+        <tr><td class="hl">AI-Native SaaS (Harvey, Glean)</td><td>Early mover in vertical with data flywheel</td><td>Platform incumbents absorbing point solutions</td><td style="color:var(--gold)">Selective — only companies with clear data moat</td></tr>
+        <tr><td class="hl">Legacy SaaS (CRM, ERP)</td><td>Distribution + workflow lock-in, AI is add-on</td><td>AI-native disruption from below</td><td style="color:var(--gold)">Re-rating thesis — if AI attach works</td></tr>
+        <tr><td class="hl">Pure AI Tools (no moat)</td><td>Feature, not company — easily replicated</td><td>Direct GPT/Anthropic competition, OSS</td><td style="color:var(--red)">Avoid — zero sustainable advantage</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-9-1-unit-economics.html">← 9.1 Unit Economics</a>
+    <a href="module-9-3-business-models.html">9.3 Business Models →</a>
+  </div>
+</main>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

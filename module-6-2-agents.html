@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.2 AI Agents & Agentic Frameworks — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --amber:#ffaa00;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--amber);}
+  .nav-back{font-size:14px;color:var(--t2);}.nav-back:hover{color:var(--amber);}
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--amber);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--amber);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:13px;color:var(--t1);overflow-x:auto;line-height:1.9;}
+  .math-block .comment{color:var(--t3);}
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--amber);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:700px){.three-col{grid-template-columns:1fr;}}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--amber);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+  .callout{background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);}
+  .page-nav a:hover{color:var(--amber);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-06-applications.html" class="nav-back">← Module 6: Applications & Agents</a>
+</nav>
+<div class="hero">
+  <div class="mod-badge">🚀 Module 6.2</div>
+  <h1>AI Agents &amp; Agentic <span class="accent">Frameworks</span></h1>
+  <p>The architecture of autonomous AI systems that plan, use tools, and take multi-step actions — and why agents represent the most transformative and risky frontier in applied AI.</p>
+</div>
+<div class="main">
+
+  <h2>What Is an AI Agent?</h2>
+  <p>An AI agent is an LLM that can take <strong>actions</strong> — not just generate text, but execute code, browse the web, call APIs, read/write files, and interact with software — in a loop until a goal is achieved. The shift from "AI as answer generator" to "AI as autonomous worker" is the central thesis of the agent paradigm.</p>
+  <p>The minimal agent loop: <strong>Observe → Think → Act → Observe</strong>. At each step, the agent perceives its environment (tool outputs, memory), reasons about what to do next, selects and executes a tool, and repeats. The number of steps before human intervention is the key capability metric — and reliability degrades roughly exponentially with task length.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Central LLM box -->
+      <rect x="290" y="70" width="180" height="60" rx="10" fill="#1e1e28" stroke="rgba(255,170,0,.5)" stroke-width="2"/>
+      <text x="380" y="97" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="13" font-weight="700">LLM AGENT</text>
+      <text x="380" y="115" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="11">Reason · Plan · Decide</text>
+
+      <!-- Memory (top) -->
+      <rect x="310" y="10" width="140" height="40" rx="8" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="380" y="34" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">MEMORY</text>
+      <path d="M380 70 L380 50" stroke="#ffaa00" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#am5)"/>
+      <path d="M380 50 L380 70" stroke="#2a2a38" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+      <!-- Tools (right) -->
+      <rect x="530" y="50" width="110" height="30" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="585" y="70" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Web Search</text>
+      <rect x="530" y="88" width="110" height="30" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="585" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Code Executor</text>
+      <rect x="530" y="126" width="110" height="30" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="585" y="146" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">File System</text>
+      <text x="645" y="100" fill="#ffaa00" font-family="Space Grotesk" font-size="11" font-weight="600">TOOLS</text>
+      <path d="M470 100 L530 100" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#am5)"/>
+      <path d="M530 88 L480 88 L480 100" stroke="#2a2a38" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#am6)"/>
+
+      <!-- User / Environment (left) -->
+      <rect x="120" y="70" width="130" height="60" rx="8" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="185" y="95" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">USER / ENV</text>
+      <text x="185" y="113" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">Goal + Feedback</text>
+      <path d="M250 100 L290 100" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#am5)"/>
+      <path d="M290 110 L250 110 L250 100" stroke="#2a2a38" stroke-width="1" fill="none" stroke-dasharray="3,2"/>
+
+      <!-- Output (bottom) -->
+      <rect x="310" y="150" width="140" height="40" rx="8" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="380" y="175" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="11" font-weight="600">ACTIONS / OUTPUT</text>
+      <path d="M380 130 L380 150" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#am5)"/>
+
+      <text x="380" y="196" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">Loop repeats until task complete or human interrupt</text>
+
+      <defs>
+        <marker id="am5" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ffaa00"/></marker>
+        <marker id="am6" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#606078"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h2>ReAct: The Standard Agent Pattern</h2>
+  <p>The <strong>ReAct</strong> (Reasoning + Acting) framework interleaves chain-of-thought reasoning with action execution. The model alternates between "Thought" steps (reasoning about what to do) and "Action" steps (calling a tool), then observes the result and continues.</p>
+
+  <div class="math-block">
+<span class="comment">// ReAct agent loop (pseudocode)</span>
+System: "You have access to tools: [search, calculator, python_repl]
+         Use Thought/Action/Observation format."
+
+User: "What is the market cap of NVIDIA as a multiple of AMD's?"
+
+Thought: I need the current market caps of NVIDIA and AMD.
+Action: search("NVIDIA market cap 2025")
+Observation: NVIDIA market cap is approximately $3.3 trillion.
+
+Thought: Now I need AMD's market cap.
+Action: search("AMD market cap 2025")
+Observation: AMD market cap is approximately $210 billion.
+
+Thought: I can now calculate the multiple.
+Action: calculator("3300 / 210")
+Observation: 15.71
+
+Answer: NVIDIA's market cap is approximately 15.7× AMD's market cap.
+
+<span class="comment">// Key properties:</span>
+- Each action result feeds into the next reasoning step
+- Model can recover from wrong tool choices
+- Trace is fully interpretable / auditable
+  </div>
+
+  <h2>Tool Use & Function Calling</h2>
+  <p>Modern LLM APIs have standardized tool use through <strong>function calling</strong> — the model outputs structured JSON describing which function to call and with what arguments. The application executes the function and returns the result.</p>
+
+  <div class="math-block">
+<span class="comment">// OpenAI function calling format</span>
+Tools defined as JSON schemas:
+{
+  "name": "get_stock_price",
+  "description": "Get the current stock price for a ticker symbol",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {"type": "string", "description": "Stock ticker (e.g. NVDA)"}
+    },
+    "required": ["ticker"]
+  }
+}
+
+Model output when tool needed:
+{
+  "tool_calls": [{
+    "function": {"name": "get_stock_price", "arguments": "{\"ticker\": \"NVDA\"}"}
+  }]
+}
+
+Application executes → returns result → model continues generation
+  </div>
+
+  <h2>Agent Memory Systems</h2>
+  <table>
+    <tr><th>Memory Type</th><th>What It Stores</th><th>Implementation</th><th>Analogy</th></tr>
+    <tr><td>In-context (Working)</td><td>Current conversation, tool results, immediate context</td><td>System prompt + message history (bounded by context window)</td><td>Working memory / RAM</td></tr>
+    <tr><td>Episodic</td><td>Records of past interactions; what happened in previous sessions</td><td>Vector DB lookup of past conversations by semantic similarity</td><td>Personal diary</td></tr>
+    <tr><td>Semantic</td><td>Factual knowledge about the world and domain</td><td>RAG over knowledge base; fine-tuned knowledge in weights</td><td>Encyclopedia</td></tr>
+    <tr><td>Procedural</td><td>How to do things; step-by-step workflows</td><td>System prompt instructions; fine-tuned behavior patterns</td><td>Muscle memory / skills</td></tr>
+  </table>
+
+  <h2>Multi-Agent Systems</h2>
+  <p>Complex tasks exceed the capability of a single agent or context window. <strong>Multi-agent architectures</strong> decompose tasks across specialized sub-agents coordinated by an orchestrator.</p>
+
+  <div class="three-col">
+    <div class="info-card">
+      <h4>Orchestrator-Subagent</h4>
+      <p>A planning agent decomposes a task and delegates subtasks to specialized agents (researcher, coder, critic). The orchestrator synthesizes results. OpenAI's Deep Research, Anthropic's computer use, and most enterprise AI workflow tools use this pattern.</p>
+    </div>
+    <div class="info-card">
+      <h4>Peer-to-Peer / Debate</h4>
+      <p>Multiple agents generate independent outputs that are cross-validated or voted on. "Mixture of Agents" (MoA) uses multiple LLMs to generate candidate answers, then a synthesizer combines the best elements. Shown to outperform single-model outputs on complex reasoning tasks.</p>
+    </div>
+    <div class="info-card">
+      <h4>Supervisor-Critic Loops</h4>
+      <p>One agent generates a response; another critiques it; the first revises. Constitutional AI's self-critique pipeline is this pattern. "Reflexion" extends it: agents store critique-reflection pairs in memory to improve future attempts on similar tasks.</p>
+    </div>
+  </div>
+
+  <h2>Computer Use: The New Frontier</h2>
+  <p>Anthropic's Claude computer use (October 2024) enabled AI to directly operate computer interfaces — clicking buttons, typing text, navigating websites, using desktop applications — by processing screenshots and outputting mouse/keyboard actions. This is qualitatively different from tool calling: the agent can operate <strong>any software</strong> without custom API integration.</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>How Computer Use Works</h4>
+      <p>The model receives a screenshot (vision input), reasons about what's visible, outputs an action: {"action": "left_click", "coordinate": [756, 423]}. The action executes, a new screenshot is taken, and the loop continues. No special software integration needed — any GUI-based workflow becomes automatable.</p>
+    </div>
+    <div class="info-card">
+      <h4>Commercial Implications</h4>
+      <p>Computer use unlocks automation of legacy software (enterprise ERP, healthcare EMR) that has no modern API. This directly threatens RPA vendors (UiPath, Automation Anywhere) whose rule-based bots are brittle and expensive to maintain. AI computer use can handle variability and edge cases that broke traditional RPA.</p>
+    </div>
+  </div>
+
+  <h2>Agent Reliability: The Key Challenge</h2>
+  <p>Agents fail. The longer the task, the higher the failure probability — errors compound over multi-step sequences. This is the primary barrier to widespread agent deployment beyond toy demos.</p>
+
+  <div class="math-block">
+<span class="comment">// Error compounding in agent tasks</span>
+Single step success rate: p = 0.95  (95% — sounds good)
+
+10-step task: p^10 = 0.95^10 ≈ 0.60  (40% failure rate)
+20-step task: p^20 = 0.95^20 ≈ 0.36  (64% failure rate)
+50-step task: p^50 = 0.95^50 ≈ 0.08  (92% failure rate)
+
+<span class="comment">// To achieve 95% success on 20-step task:</span>
+Required per-step reliability: p = 0.95^(1/20) ≈ 0.9974  (99.74% per step)
+
+→ Current frontier models achieve ~95-97% per step on well-defined tasks
+→ Long-horizon tasks (50+ steps) remain unreliable without human checkpoints
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">💡 The "Jagged Frontier" of Agent Capability</div>
+    <p>Agents are startlingly capable at some tasks and bizarrely bad at others. A coding agent can write a 200-line function from a vague description but fail to click the right button in a UI. An agent that books flights can be derailed by an unexpected CAPTCHA. This "jagged frontier" — superhuman in some areas, subhuman in others — means agent deployment requires careful scoping. The safest early deployments are narrow, high-value, reversible workflows with clear success criteria and human review at key checkpoints. For investors: agent companies with specific, well-scoped workflows (legal contract review, medical coding, financial data extraction) are more investable near-term than general-purpose "do anything" agent platforms.</p>
+  </div>
+
+  <h2>Key Agent Frameworks & Companies</h2>
+
+  <table>
+    <tr><th>Company/Framework</th><th>Approach</th><th>Status</th></tr>
+    <tr><td>Cognition (Devin)</td><td>End-to-end software engineering agent; own cloud IDE</td><td>Private; $2B valuation; limited access</td></tr>
+    <tr><td>LangGraph (LangChain)</td><td>State machine framework for multi-step agent graphs</td><td>Open-source; widely adopted</td></tr>
+    <tr><td>AutoGen (Microsoft)</td><td>Multi-agent conversation framework; Python-native</td><td>Open-source; strong research community</td></tr>
+    <tr><td>CrewAI</td><td>Role-based multi-agent crews; high-level abstractions</td><td>Open-source; 30K+ GitHub stars</td></tr>
+    <tr><td>Composio</td><td>Tool integrations as a service for agents (250+ tools)</td><td>Private; fast growth</td></tr>
+    <tr><td>OpenAI Assistants API</td><td>Hosted agent infrastructure with tools, memory, threads</td><td>GA; large developer adoption</td></tr>
+    <tr><td>Anthropic (Claude agents)</td><td>Computer use, tool calling, MCP protocol for tool integration</td><td>GA; model context protocol open standard</td></tr>
+  </table>
+
+  <div class="page-nav">
+    <a href="module-6-1-llm-applications.html">← 6.1: LLM Applications & RAG</a>
+    <a href="module-6-3-multimodal.html">6.3: Multimodal AI →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

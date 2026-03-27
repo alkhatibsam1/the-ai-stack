@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.3 Enterprise AI Platform Landscape — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}.nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-teal{background:rgba(0,204,170,.1);color:var(--teal);border:1px solid rgba(0,204,170,.2)}
+  .platform-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;margin:28px 0}
+  .platform-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;transition:border-color .2s}
+  .platform-card:hover{border-color:var(--teal-border)}
+  .platform-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .platform-name{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text)}
+  .platform-co{font-size:.78rem;color:var(--muted)}
+  .platform-arpu{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--teal);text-align:right}
+  .platform-card p{font-size:.87rem;color:var(--muted);margin-bottom:12px}
+  .platform-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .ptag{font-size:.68rem;padding:3px 8px;border-radius:5px;background:rgba(0,204,170,.06);border:1px solid rgba(0,204,170,.15);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .diagram-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:10px;padding:24px;margin:24px 0;overflow-x:auto}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.platform-grid{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a><a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a><a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a><a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.3 · Enterprise AI Platform Landscape</div>
+  <h1>The Incumbent<br><em>AI Land Grab</em></h1>
+  <p class="hero-sub">How Microsoft, Google, Salesforce, ServiceNow, and SAP are embedding AI across their $500B+ enterprise software installed base — and what it means for both their own valuations and the pure-play AI vendors trying to compete.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$500B</div><div class="kpi-label">Microsoft Copilot TAM estimate</div></div>
+    <div class="kpi"><div class="kpi-val">345M</div><div class="kpi-label">Microsoft 365 commercial seats</div></div>
+    <div class="kpi"><div class="kpi-val">$30/mo</div><div class="kpi-label">Microsoft Copilot M365 add-on price</div></div>
+    <div class="kpi"><div class="kpi-val">2.4×</div><div class="kpi-label">Salesforce stock re-rating after Einstein launch</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Incumbents' Structural Advantage</h2>
+  <p>The most important strategic dynamic in enterprise AI is not which foundation model is best — it is which incumbent software platform controls the workflow. Microsoft, Google, Salesforce, ServiceNow, and SAP sit at the center of how enterprises get work done. Adding AI capabilities to these platforms does not require enterprises to change their purchasing process, security review, or compliance approvals. AI is a feature update, not a new vendor relationship.</p>
+
+  <div class="math-block">
+<span class="comment">// Why Incumbents Win Enterprise AI Distribution</span>
+
+<span class="highlight">Enterprise Software Procurement Reality:</span>
+  New vendor security review:     3–9 months (CISO, CLO, privacy team)
+  New vendor procurement:         3–6 months (legal, finance, procurement)
+  New vendor integration:         6–18 months (IT, engineering)
+  Total time-to-value (new):      12–33 months
+
+  Incumbent platform AI add-on:
+  Security review:                Already approved (existing vendor)
+  Procurement:                    License amendment (days–weeks)
+  Integration:                    Native — data already in-platform
+  Total time-to-value:            Weeks–3 months
+
+<span class="good">Structural advantage: Incumbent time-to-value is 10–50× faster</span>
+
+<span class="highlight">Why this matters for investment:</span>
+  → Pure-play AI vendors must overcome this procurement friction
+  → Best path: sell through incumbent marketplaces (Azure, Salesforce AppExchange)
+    or own a workflow category that incumbents haven't prioritized
+  → Incumbents can re-rate meaningfully just from AI attach rate on existing base
+    Microsoft: 345M seats × $30/mo Copilot = $124B ARR potential if 100% attached
+    Current Copilot attach: ~5–8% = $6–10B ARR (still the largest AI product by ARR)
+  </div>
+
+  <h2>Major Platform Deep Dives</h2>
+
+  <div class="platform-grid">
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">Microsoft Copilot</div>
+          <div class="platform-co">Microsoft — $3T market cap</div>
+        </div>
+        <div class="platform-arpu">$30/seat/mo<br>M365 add-on</div>
+      </div>
+      <p>The most widely deployed enterprise AI product. Copilot integrates GPT-4 into Word, Excel, PowerPoint, Outlook, Teams, and the entire Microsoft 365 suite. GitHub Copilot ($19/seat) is the #1 coding AI by revenue. Azure OpenAI Service gives enterprises private GPT-4/GPT-4o access.</p>
+      <div class="platform-tags">
+        <span class="ptag">Word/Excel/PPT</span><span class="ptag">Teams AI</span>
+        <span class="ptag">GitHub Copilot</span><span class="ptag">Azure OpenAI</span>
+        <span class="ptag">Copilot Studio</span>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">Google Workspace AI + Gemini</div>
+          <div class="platform-co">Google / Alphabet — $2T market cap</div>
+        </div>
+        <div class="platform-arpu">$30/user/mo<br>Business AI add-on</div>
+      </div>
+      <p>Gemini for Workspace integrates AI into Gmail, Docs, Sheets, Slides, and Meet. Duet AI rebranded to Gemini for Google Workspace in 2024. Google Cloud Vertex AI provides enterprise-grade foundation model access. Strong in organizations already on Google Workspace (mostly SMB/tech).</p>
+      <div class="platform-tags">
+        <span class="ptag">Gmail AI</span><span class="ptag">Docs/Sheets</span>
+        <span class="ptag">Vertex AI</span><span class="ptag">NotebookLM</span>
+        <span class="ptag">Gemini Ultra</span>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">Salesforce Einstein + Agentforce</div>
+          <div class="platform-co">Salesforce — $270B market cap</div>
+        </div>
+        <div class="platform-arpu">$75/agent/mo<br>Agentforce pricing</div>
+      </div>
+      <p>Einstein GPT integrates AI into Sales Cloud, Service Cloud, Marketing Cloud, and Slack. Agentforce (2024) launches autonomous agents that can respond to customer inquiries, close routine cases, and update CRM records without human intervention. Data Cloud provides unified customer data for AI context.</p>
+      <div class="platform-tags">
+        <span class="ptag">Sales Cloud AI</span><span class="ptag">Service Cloud AI</span>
+        <span class="ptag">Agentforce</span><span class="ptag">Data Cloud</span>
+        <span class="ptag">Slack AI</span>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">ServiceNow Now Assist</div>
+          <div class="platform-co">ServiceNow — $200B market cap</div>
+        </div>
+        <div class="platform-arpu">Bundled in<br>Pro/Enterprise+</div>
+      </div>
+      <p>Now Assist embeds generative AI into IT Service Management (ITSM), HR, legal, and customer workflows. Case summarization, knowledge generation, code generation for workflow automation. ServiceNow's workflow automation focus makes AI naturally agentic — AI resolves tickets autonomously within defined process boundaries.</p>
+      <div class="platform-tags">
+        <span class="ptag">ITSM AI</span><span class="ptag">HR Service AI</span>
+        <span class="ptag">Workflow AI</span><span class="ptag">Now Assist</span>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">SAP Joule</div>
+          <div class="platform-co">SAP — $280B market cap</div>
+        </div>
+        <div class="platform-arpu">Included in<br>RISE with SAP</div>
+      </div>
+      <p>Joule is SAP's AI copilot embedded across S/4HANA, SuccessFactors, Ariba, and Business Technology Platform. Processes 80%+ of SAP's 400M+ business documents with AI context. Unique position: SAP touches every major ERP transaction for 300M+ users globally — largest structured business data moat in enterprise software.</p>
+      <div class="platform-tags">
+        <span class="ptag">S/4HANA AI</span><span class="ptag">SuccessFactors</span>
+        <span class="ptag">Ariba AI</span><span class="ptag">BTP</span>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-header">
+        <div>
+          <div class="platform-name">Oracle AI & Fusion Cloud</div>
+          <div class="platform-co">Oracle — $450B market cap</div>
+        </div>
+        <div class="platform-arpu">Bundled in<br>Fusion Cloud</div>
+      </div>
+      <p>Oracle embeds AI across its Fusion Cloud ERP, HCM, and CX suites. OCI Generative AI Service provides enterprise Llama and Cohere model access within Oracle Cloud. Healthcare focus: Oracle Health (Cerner acquisition) positions Oracle for clinical AI at 1,000+ hospital systems.</p>
+      <div class="platform-tags">
+        <span class="ptag">Fusion ERP AI</span><span class="ptag">OCI Gen AI</span>
+        <span class="ptag">Oracle Health</span><span class="ptag">NetSuite AI</span>
+      </div>
+    </div>
+
+  </div>
+
+  <h2>The AI Attach Rate Model — Revenue Math</h2>
+  <p>The critical metric for incumbent AI revenue is "attach rate" — the percentage of existing seats that upgrade to the AI-enabled tier. Early attach rates are 5–10%, but the trajectory matters most. Attach rate expansion over 3–5 years drives the majority of enterprise AI software revenue growth.</p>
+
+  <div class="math-block">
+<span class="comment">// Microsoft Copilot Revenue Model — Scenario Analysis</span>
+
+<span class="highlight">Installed base:</span>
+  Microsoft 365 Commercial seats:     345M
+  Average M365 revenue/seat/month:    ~$28 (E3 avg.)
+  Copilot add-on price:               $30/seat/month
+  Copilot price as % of base:         ~107% (roughly doubles ARPU)
+
+<span class="highlight">Attach rate scenarios (2026 estimate):</span>
+
+  Bear (5% attach):    345M × 5% × $30 × 12  =  <span class="bad">$6.2B ARR</span>
+  Base (12% attach):   345M × 12% × $30 × 12 =  <span class="warn">$14.9B ARR</span>
+  Bull (20% attach):   345M × 20% × $30 × 12 =  <span class="good">$24.8B ARR</span>
+
+<span class="comment">// For comparison: Salesforce total FY24 revenue = $34.9B</span>
+<span class="comment">// Microsoft Copilot at 12% attach = an entirely new Salesforce-scale revenue stream</span>
+
+<span class="highlight">GitHub Copilot (separate product):</span>
+  Developers using GitHub:           100M+
+  Copilot seats (est. 2025):         ~1.8–2M paying seats
+  Revenue:                           ~$500M ARR (est.)
+  Growth rate:                       ~80% YoY
+  <span class="good">Path to $2B ARR at ~10M seats (10% of GitHub base)</span>
+  </div>
+
+  <h2>The Pure-Play Competitive Response</h2>
+  <p>Incumbent bundling is the existential threat for AI point solutions. When Microsoft includes Copilot in M365, customers ask "why pay separately for an AI writing tool?" The winning pure-play response is to go deeper on a specific workflow than the incumbents can — or to build in categories the incumbents are explicitly avoiding.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Strategy</th><th>Logic</th><th>Examples</th><th>Risk</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Out-specialize the incumbent</strong></td>
+          <td>Go 10× deeper on one workflow. Incumbents can't match domain depth in regulated verticals.</td>
+          <td>Harvey (legal), Nuance DAX (healthcare documentation), Cohere (enterprise RAG)</td>
+          <td><span class="badge badge-amber">MEDIUM</span> — incumbent eventually builds competing feature</td>
+        </tr>
+        <tr>
+          <td><strong>Sell through incumbents</strong></td>
+          <td>List on Azure Marketplace, Salesforce AppExchange, AWS Marketplace. Use their distribution.</td>
+          <td>Most vertical AI vendors now list on Azure Marketplace as primary channel</td>
+          <td><span class="badge badge-amber">MEDIUM</span> — platform capture up to 20–30% revenue share</td>
+        </tr>
+        <tr>
+          <td><strong>Win the data layer first</strong></td>
+          <td>Become the system of record for a domain. Incumbents then must integrate with you.</td>
+          <td>Tempus AI (genomics data), AlphaSense (financial data), Procore (construction data)</td>
+          <td><span class="badge badge-green">LOW</span> — data moats are durable against software feature bundling</td>
+        </tr>
+        <tr>
+          <td><strong>AI-native re-architecture</strong></td>
+          <td>Build entirely new workflows that incumbents can't retrofit into legacy architectures.</td>
+          <td>Glean (enterprise search), Moveworks (IT automation), Cognition/Devin (software engineering)</td>
+          <td><span class="badge badge-green">LOW</span> — greenfield; incumbents slow to cannibalize existing products</td>
+        </tr>
+        <tr>
+          <td><strong>Open-source community moat</strong></td>
+          <td>Build developer mindshare via open-source. Community generates proprietary data.</td>
+          <td>Hugging Face ($4.5B val), LangChain, Mistral AI</td>
+          <td><span class="badge badge-amber">MEDIUM</span> — monetization path unclear; Google/Microsoft can replicate OSS</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The AI Platform Stack — Layer by Layer</h2>
+
+  <div class="diagram-wrap">
+    <svg width="720" height="270" viewBox="0 0 720 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="360" y="18" text-anchor="middle" fill="#666680" font-family="Space Grotesk" font-size="11" font-weight="600" letter-spacing="1">ENTERPRISE AI PLATFORM ARCHITECTURE</text>
+
+      <!-- Layer 5: End User -->
+      <rect x="30" y="30" width="660" height="42" rx="6" fill="rgba(0,204,170,.08)" stroke="rgba(0,204,170,.25)" stroke-width="1.5"/>
+      <text x="360" y="48" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="11" font-weight="700">USER INTERFACE LAYER</text>
+      <text x="360" y="63" text-anchor="middle" fill="#00aa88" font-family="Inter" font-size="10">Copilot for M365 · Slack AI · Salesforce Agentforce · ServiceNow Now Assist · SAP Joule</text>
+
+      <!-- Layer 4: Application -->
+      <rect x="30" y="82" width="660" height="42" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="360" y="100" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">APPLICATION / WORKFLOW LAYER</text>
+      <text x="360" y="115" text-anchor="middle" fill="#666680" font-family="Inter" font-size="10">RAG pipelines · Prompt orchestration · Agent logic · Tool integrations · Output validation</text>
+
+      <!-- Layer 3: Model -->
+      <rect x="30" y="134" width="660" height="42" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="360" y="152" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">FOUNDATION MODEL LAYER</text>
+      <text x="360" y="167" text-anchor="middle" fill="#666680" font-family="Inter" font-size="10">GPT-4o · Gemini 1.5 Pro · Claude 3.5 · Llama 3 · Command R+ · Custom fine-tuned models</text>
+
+      <!-- Layer 2: Data -->
+      <rect x="30" y="186" width="660" height="42" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="360" y="204" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">ENTERPRISE DATA LAYER</text>
+      <text x="360" y="219" text-anchor="middle" fill="#666680" font-family="Inter" font-size="10">Vector DB · Data lake · CRM/ERP data · Document store · Knowledge graph · Data governance</text>
+
+      <!-- Layer 1: Infrastructure -->
+      <rect x="30" y="238" width="660" height="26" rx="6" fill="#141418" stroke="#222230" stroke-width="1"/>
+      <text x="360" y="255" text-anchor="middle" fill="#555568" font-family="Space Grotesk" font-size="10" font-weight="600">CLOUD INFRASTRUCTURE (Azure · AWS · GCP · On-prem GPU clusters)</text>
+    </svg>
+  </div>
+
+  <h2>Emerging Platform Challengers</h2>
+  <p>Beyond the hyperscaler incumbents, a second tier of AI platform challengers is emerging — companies building the "AI operating system" that spans multiple enterprise applications, or companies building entirely new workflow categories that incumbents are slow to address.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Glean — Enterprise Search</h4>
+      <p>Universal AI search across Slack, Google Drive, Confluence, GitHub, Jira. $4.6B valuation. Customers: Duolingo, Palo Alto Networks, Databricks. The "Perplexity for enterprise knowledge" — incumbents haven't solved cross-app search.</p>
+    </div>
+    <div class="info-card">
+      <h4>Moveworks — IT Automation</h4>
+      <p>Autonomous IT service management agent. Resolves 40–60% of IT tickets without human intervention. Acquired by ServiceNow for $2.85B (2025). Classic exit: built a category, then acquired by the incumbent who couldn't replicate it fast enough.</p>
+    </div>
+    <div class="info-card">
+      <h4>Writer — Enterprise GenAI</h4>
+      <p>Full-stack enterprise GenAI platform with custom LLMs, knowledge graph, and governance built in. Targeting Fortune 500 who want AI without sending data to OpenAI/Anthropic. $200M ARR (est.), $1.9B valuation.</p>
+    </div>
+    <div class="info-card">
+      <h4>Cohere — Private Enterprise LLMs</h4>
+      <p>Command R+ and Embed models designed for enterprise RAG + private deployment. Key differentiator: models run in enterprise's own VPC (Azure, AWS, GCP). Targeting financial services and healthcare who can't use public APIs.</p>
+    </div>
+    <div class="info-card">
+      <h4>Workato / Make — AI Workflow Automation</h4>
+      <p>iPaaS (Integration Platform as a Service) adding AI layers. AI can now build automations from natural language descriptions. Competing with Power Automate (Microsoft). Large SMB market not well-served by enterprise incumbents.</p>
+    </div>
+    <div class="info-card">
+      <h4>Anthropic Claude for Enterprise</h4>
+      <p>Claude.ai Teams/Enterprise offering with 200k context window, SSO, admin controls. Competing directly with Microsoft Copilot and Google Gemini for Workspace on workflow AI. Differentiated on safety, reasoning quality, and long-document analysis.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Investment Framework: Incumbent Re-rating vs. Pure-Play</div>
+    <p>The most risk-adjusted enterprise AI trade in 2025–2027 is <strong>incumbent re-rating</strong>: Microsoft, Salesforce, ServiceNow, and SAP all have existing enterprise relationships where AI dramatically expands ARPU without new customer acquisition. The asymmetric upside trade is pure-play AI companies that have built data moats or workflow depth incumbents cannot replicate — the classic M&A targets of the next five years. The losers are AI wrapper apps with no data or workflow differentiation, which get competed away by Copilot feature updates.</p>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-7-2-security-governance.html">← 7.2 Security & Governance</a>
+  <a href="module-7-4-build-vs-buy.html">7.4 Build vs. Buy →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

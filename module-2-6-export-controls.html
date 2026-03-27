@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.6 Export Controls & Chip Geopolitics | The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#13131a;--bg3:#1a1a25;
+    --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--purple:#9966ff;
+    --accent:var(--purple);
+    --text:#e8e8f0;--muted:#7070a0;--border:rgba(153,102,255,.18);
+    --font-head:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;border-bottom:1px solid var(--border);background:rgba(12,12,15,.92);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+  .topnav .logo{font-family:var(--font-head);font-weight:700;font-size:18px;color:#fff}
+  .topnav .logo span{color:var(--accent)}
+  .breadcrumb{font-size:13px;color:var(--muted)}
+  .breadcrumb a{color:var(--muted)}
+  .hero{padding:64px 40px 48px;max-width:1100px;margin:0 auto}
+  .mod-tag{display:inline-block;font-family:var(--font-mono);font-size:12px;color:var(--accent);background:rgba(153,102,255,.1);border:1px solid rgba(153,102,255,.3);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+  .hero h1{font-family:var(--font-head);font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.1;margin-bottom:16px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .lead{font-size:18px;color:var(--muted);max-width:700px;line-height:1.6}
+  .hero-meta{display:flex;gap:24px;margin-top:28px;flex-wrap:wrap}
+  .hero-meta span{font-size:13px;color:var(--muted);font-family:var(--font-mono)}
+  .hero-meta strong{color:var(--text)}
+  .main{max-width:1100px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:start}
+  .sidebar{position:sticky;top:88px}
+  .section{margin-bottom:56px}
+  .sec-num{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+  .section h2{font-family:var(--font-head);font-size:28px;font-weight:700;margin-bottom:20px;line-height:1.2}
+  .section h3{font-family:var(--font-head);font-size:19px;font-weight:600;margin:28px 0 12px;color:var(--text)}
+  .section p{margin-bottom:16px;color:#c8c8d8}
+  .section ul,ol{margin:12px 0 16px 20px;color:#c8c8d8}
+  .section li{margin-bottom:8px}
+  .callout{background:rgba(153,102,255,.07);border:1px solid rgba(153,102,255,.25);border-left:3px solid var(--purple);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-label{font-family:var(--font-mono);font-size:11px;color:var(--purple);letter-spacing:.1em;margin-bottom:6px}
+  .callout p{margin:0;color:var(--text)}
+  .callout-red{background:rgba(255,80,80,.05);border:1px solid rgba(255,80,80,.2);border-left:3px solid #ff8080;border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-red .callout-label{color:#ff8080}
+  .callout-red p{margin:0;color:var(--text)}
+  .callout-gold{background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-left:3px solid var(--gold);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-gold .callout-label{color:var(--gold)}
+  .callout-gold p{margin:0;color:var(--text)}
+  .callout-green{background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.2);border-left:3px solid var(--green);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-green .callout-label{color:var(--green)}
+  .callout-green p{margin:0;color:var(--text)}
+  .math-block{background:var(--bg3);border:1px solid rgba(153,102,255,.2);border-radius:10px;padding:24px 28px;margin:24px 0;font-family:var(--font-mono);font-size:13px;line-height:2}
+  .math-block .math-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--accent);margin-bottom:12px}
+  .math-line{color:#c8c8d8}
+  .math-line .lhs{color:var(--cyan)}
+  .math-line .result{color:var(--green);font-weight:600}
+  .math-line .comment{color:var(--muted);font-style:italic;margin-left:8px}
+  .tbl-wrap{overflow-x:auto;margin:24px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--bg3);color:var(--text);font-family:var(--font-head);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:10px 14px;border-bottom:1px solid rgba(153,102,255,.08);color:#c8c8d8;vertical-align:top}
+  tr:hover td{background:rgba(153,102,255,.03)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:var(--font-mono)}
+  .badge-green{background:rgba(0,232,122,.12);color:var(--green)}
+  .badge-blue{background:rgba(0,102,255,.12);color:#4d9fff}
+  .badge-gold{background:rgba(245,200,66,.12);color:var(--gold)}
+  .badge-purple{background:rgba(153,102,255,.15);color:var(--purple)}
+  .badge-red{background:rgba(255,80,80,.12);color:#ff8080}
+  .diagram{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin:28px 0;overflow:hidden}
+  .diagram-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:.06em}
+  .toc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .toc h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{border-bottom:1px solid rgba(153,102,255,.07);padding:7px 0;font-size:13px}
+  .toc li:last-child{border-bottom:none}
+  .toc a{color:var(--muted)}
+  .toc a:hover{color:var(--text);text-decoration:none}
+  .key-facts{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .key-facts h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .fact-item{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(153,102,255,.07);font-size:13px}
+  .fact-item:last-child{border-bottom:none}
+  .fact-label{color:var(--muted)}
+  .fact-val{color:var(--text);font-family:var(--font-mono);font-weight:600;font-size:12px;text-align:right}
+  .lesson-nav{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:32px;border-top:1px solid var(--border)}
+  .lesson-nav a{flex:1;display:block;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;font-size:14px;color:var(--muted);transition:border-color .2s}
+  .lesson-nav a:hover{border-color:var(--accent);color:var(--text);text-decoration:none}
+  .nav-dir{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:4px;letter-spacing:.05em}
+  .nav-title{font-family:var(--font-head);font-size:15px;font-weight:600;color:var(--text)}
+  .lesson-nav .next-link{text-align:right}
+  .mod-nav{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap}
+  .mod-nav a{font-family:var(--font-mono);font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.1);color:var(--muted);background:var(--bg2)}
+  .mod-nav a.current{color:var(--purple);border-color:rgba(153,102,255,.3);background:rgba(153,102,255,.08)}
+  .mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.25)}
+  .mod-nav a:hover{text-decoration:none;border-color:var(--accent);color:var(--text)}
+  /* Timeline */
+  .timeline{position:relative;margin:28px 0;padding-left:24px}
+  .timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--purple),rgba(153,102,255,.1))}
+  .tl-item{position:relative;margin-bottom:28px}
+  .tl-dot{position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--purple);border:2px solid var(--bg)}
+  .tl-dot.red{background:#ff8080}
+  .tl-year{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+  .tl-title{font-family:var(--font-head);font-size:17px;font-weight:600;margin-bottom:6px}
+  .tl-desc{font-size:14px;color:#b8b8cc;line-height:1.55}
+  .tl-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .tl-tag{font-family:var(--font-mono);font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid}
+  .tl-tag-red{background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.3);color:#ff8080}
+  .tl-tag-gold{background:rgba(245,200,66,.1);border-color:rgba(245,200,66,.3);color:var(--gold)}
+  .tl-tag-purple{background:rgba(153,102,255,.1);border-color:rgba(153,102,255,.3);color:var(--purple)}
+  @media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{display:none}}
+  @media(max-width:600px){.topnav{padding:12px 20px}.hero{padding:40px 20px 32px}.main{padding:0 20px 60px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">The AI <span>Stack</span></div>
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="module-02-semiconductors.html">Module 2</a> / 2.6 Export Controls
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1: Energy</a>
+    <a href="module-02-semiconductors.html" class="current">M2: Semiconductors</a>
+    <a href="#">M3: Cloud</a>
+    <a href="#">M4: Frameworks</a>
+    <a href="#">M5: Models</a>
+  </div>
+  <div class="mod-tag">Module 2.6 — Semiconductors &amp; Hardware</div>
+  <h1>Export Controls<br>&amp; <em>Chip Geopolitics</em></h1>
+  <p class="lead">How US technology policy is reshaping global AI competition — from the BIS export control regimes of 2022–2025, to China's domestic chip response, the diffusion of AI capability to middle powers, and the emerging semiconductor cold war that will define the AI decade.</p>
+  <div class="hero-meta">
+    <span>⏱ <strong>Reading time:</strong> ~22 min</span>
+    <span>📊 <strong>Level:</strong> Intermediate</span>
+    <span>🏷 <strong>Tags:</strong> BIS · Export Controls · China · Huawei · CHIPS Act · AI Diffusion Rule</span>
+  </div>
+</div>
+
+<div class="main">
+<div class="content">
+
+<!-- SECTION 1: WHY CHIPS = NATIONAL SECURITY -->
+<div class="section" id="s1">
+  <div class="sec-num">01 — STRATEGIC CONTEXT</div>
+  <h2>Why Semiconductors Became a Geopolitical Weapon</h2>
+  <p>The conceptual shift that drove US export control policy from 2019 onward was the recognition that advanced semiconductors are <strong>dual-use technologies with existential military implications</strong>. A GPU that trains a large language model also trains the autonomous targeting system of an unmanned drone. A high-bandwidth memory chip that accelerates AI research also accelerates cryptanalysis and signals intelligence.</p>
+  <p>The US government's thesis — articulated explicitly in a 2020 Commerce Department report — is that maintaining a <strong>generational technology lead</strong> in advanced semiconductors over strategic adversaries (primarily China) is as strategically important as nuclear superiority was during the Cold War. The policy conclusion: use US control over ASML, TSMC, Cadence/Synopsys EDA tools, and US-origin technology in foreign-made chips to restrict China's access to leading-edge semiconductor capability.</p>
+
+  <div class="callout-red">
+    <div class="callout-label">THE FOREIGN DIRECT PRODUCT RULE (FDPR)</div>
+    <p>The most powerful tool in the US export control arsenal is the Foreign Direct Product Rule, which states that any semiconductor containing US-origin equipment, software, or design inputs is subject to US export controls — even if manufactured entirely outside the US. Because ASML EUV machines use US-origin components, and TSMC's fabs use Applied Materials and Lam Research equipment, virtually every advanced chip manufactured anywhere in the world requires US government approval for export to restricted parties. This transforms bilateral US-China tech competition into a multilateral chokepoint.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: EXPORT CONTROL TIMELINE -->
+<div class="section" id="s2">
+  <div class="sec-num">02 — THE BIS CONTROL REGIME</div>
+  <h2>Three Waves of AI Chip Export Controls (2022–2025)</h2>
+  <p>The US Bureau of Industry and Security (BIS) has issued three major rounds of export control rules targeting AI semiconductors, each more comprehensive than the last. Understanding this timeline reveals both the escalating scope of controls and the ongoing cat-and-mouse dynamic between policy and industry.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-year">October 2022 — First Major AI Chip Controls</div>
+      <div class="tl-title">A100 / H100 Banned from China & Russia</div>
+      <div class="tl-desc">BIS imposed controls on chips with performance above a "threshold" defined by compute density (FLOPS) and performance-per-bandwidth. The A100 and H100 were explicitly restricted from export to China and Russia without a license. The controls defined a "red line" at approximately 600 TOPS (FP32 basis) with interconnect bandwidth thresholds, intended to allow training-class AI accelerators to be caught while permitting lower-end chips to flow freely.</div>
+      <div class="tl-tags">
+        <span class="tl-tag tl-tag-red">A100 banned</span>
+        <span class="tl-tag tl-tag-red">H100 banned</span>
+        <span class="tl-tag tl-tag-gold">China + Russia</span>
+        <span class="tl-tag tl-tag-purple">NVIDIA responds: A800/H800</span>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-year">October 2023 — Expanded Controls + Circuit-Breaker Rules</div>
+      <div class="tl-title">H800 / A800 Closed; 40+ Countries Added</div>
+      <div class="tl-desc">After NVIDIA introduced the A800/H800 (chips with slowed NVLink interconnect to fall below the 2022 threshold while maintaining near-identical compute), BIS closed the loophole in October 2023. The revised rule added performance density thresholds that captured the A800/H800 and most other "export-edition" workarounds. Additionally, controls were extended to 40+ countries, creating "tier 2" countries requiring individual licenses. The "circuit-breaker" provision allowed BIS to automatically tighten controls if total AI compute exports to any country exceeded specified thresholds.</div>
+      <div class="tl-tags">
+        <span class="tl-tag tl-tag-red">H800/A800 banned</span>
+        <span class="tl-tag tl-tag-red">40+ countries expanded</span>
+        <span class="tl-tag tl-tag-gold">Circuit-breaker mechanism added</span>
+        <span class="tl-tag tl-tag-purple">NVIDIA: H20/L20 designed</span>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-year">January 2025 — "AI Diffusion Rule"</div>
+      <div class="tl-title">Global Tiered System; B200 / MI300X / TPU Controlled</div>
+      <div class="tl-desc">The Biden administration's final major export control rule — published January 13, 2025, just before the administration transition — created a tiered global system for AI chip exports. The rule divided the world into three tiers: Tier 1 (US and close allies: unrestricted), Tier 2 (most of the world: caps on compute allowed without licensing), and Tier 3 (China, Russia, arms embargo countries: near-total restriction). The rule established a global "compute cap" — no country outside Tier 1 can receive AI compute above a specified threshold (measured in total performance TOPS) without individual licensing. This was the most sweeping AI export control action ever taken, affecting not just NVIDIA but AMD MI300X, Google TPU, AWS Trainium, and virtually all high-performance AI chips. The Trump administration announced it would review the rule; implementation status remained uncertain as of early 2025.</div>
+      <div class="tl-tags">
+        <span class="tl-tag tl-tag-red">Three-tier global system</span>
+        <span class="tl-tag tl-tag-red">B200 controlled globally</span>
+        <span class="tl-tag tl-tag-gold">AMD/TPU/Trainium included</span>
+        <span class="tl-tag tl-tag-purple">Compute caps per country</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">US AI Chip Export Control Tiers (AI Diffusion Rule, 2025)</div>
+    <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Tier 1 box -->
+      <rect x="20" y="20" width="200" height="240" fill="rgba(0,232,122,.05)" stroke="rgba(0,232,122,.3)" stroke-width="1.5" rx="8"/>
+      <text x="120" y="44" fill="#00e87a" font-size="12" text-anchor="middle" font-weight="700">TIER 1</text>
+      <text x="120" y="58" fill="#00e87a" font-size="10" text-anchor="middle">Unrestricted Access</text>
+      <line x1="40" y1="65" x2="200" y2="65" stroke="rgba(0,232,122,.2)"/>
+      <text x="120" y="84" fill="#b8b8cc" font-size="10" text-anchor="middle">United States</text>
+      <text x="120" y="98" fill="#b8b8cc" font-size="10" text-anchor="middle">United Kingdom</text>
+      <text x="120" y="112" fill="#b8b8cc" font-size="10" text-anchor="middle">European Union</text>
+      <text x="120" y="126" fill="#b8b8cc" font-size="10" text-anchor="middle">Japan, South Korea</text>
+      <text x="120" y="140" fill="#b8b8cc" font-size="10" text-anchor="middle">Australia, Canada</text>
+      <text x="120" y="154" fill="#b8b8cc" font-size="10" text-anchor="middle">Israel, Taiwan</text>
+      <text x="120" y="175" fill="#00e87a" font-size="10" text-anchor="middle" font-style="italic">No limits on GPU</text>
+      <text x="120" y="188" fill="#00e87a" font-size="10" text-anchor="middle" font-style="italic">exports or deployment</text>
+
+      <!-- Tier 2 box -->
+      <rect x="250" y="20" width="200" height="240" fill="rgba(245,200,66,.05)" stroke="rgba(245,200,66,.25)" stroke-width="1.5" rx="8"/>
+      <text x="350" y="44" fill="#f5c842" font-size="12" text-anchor="middle" font-weight="700">TIER 2</text>
+      <text x="350" y="58" fill="#f5c842" font-size="10" text-anchor="middle">Capped Access</text>
+      <line x1="270" y1="65" x2="430" y2="65" stroke="rgba(245,200,66,.2)"/>
+      <text x="350" y="84" fill="#b8b8cc" font-size="10" text-anchor="middle">India, UAE</text>
+      <text x="350" y="98" fill="#b8b8cc" font-size="10" text-anchor="middle">Saudi Arabia</text>
+      <text x="350" y="112" fill="#b8b8cc" font-size="10" text-anchor="middle">Singapore, Mexico</text>
+      <text x="350" y="126" fill="#b8b8cc" font-size="10" text-anchor="middle">Most of Asia (ex-CN)</text>
+      <text x="350" y="140" fill="#b8b8cc" font-size="10" text-anchor="middle">Latin America, Africa</text>
+      <text x="350" y="175" fill="#f5c842" font-size="10" text-anchor="middle" font-style="italic">Compute caps apply;</text>
+      <text x="350" y="188" fill="#f5c842" font-size="10" text-anchor="middle" font-style="italic">licensing for large orders</text>
+      <text x="350" y="201" fill="#f5c842" font-size="10" text-anchor="middle" font-style="italic">~790 TOPS threshold</text>
+
+      <!-- Tier 3 box -->
+      <rect x="480" y="20" width="200" height="240" fill="rgba(255,80,80,.05)" stroke="rgba(255,80,80,.3)" stroke-width="1.5" rx="8"/>
+      <text x="580" y="44" fill="#ff8080" font-size="12" text-anchor="middle" font-weight="700">TIER 3</text>
+      <text x="580" y="58" fill="#ff8080" font-size="10" text-anchor="middle">Near-Total Block</text>
+      <line x1="500" y1="65" x2="660" y2="65" stroke="rgba(255,80,80,.2)"/>
+      <text x="580" y="84" fill="#b8b8cc" font-size="10" text-anchor="middle">China (incl. Hong Kong)</text>
+      <text x="580" y="98" fill="#b8b8cc" font-size="10" text-anchor="middle">Russia</text>
+      <text x="580" y="112" fill="#b8b8cc" font-size="10" text-anchor="middle">Iran, North Korea</text>
+      <text x="580" y="126" fill="#b8b8cc" font-size="10" text-anchor="middle">Belarus, Syria</text>
+      <text x="580" y="140" fill="#b8b8cc" font-size="10" text-anchor="middle">Arms embargo countries</text>
+      <text x="580" y="175" fill="#ff8080" font-size="10" text-anchor="middle" font-style="italic">All AI chips &gt;H20</text>
+      <text x="580" y="188" fill="#ff8080" font-size="10" text-anchor="middle" font-style="italic">effectively banned;</text>
+      <text x="580" y="201" fill="#ff8080" font-size="10" text-anchor="middle" font-style="italic">individual licenses rare</text>
+    </svg>
+  </div>
+</div>
+
+<!-- SECTION 3: NVIDIA'S CHINA REVENUE IMPACT -->
+<div class="section" id="s3">
+  <div class="sec-num">03 — REVENUE IMPACT ON NVIDIA</div>
+  <h2>Quantifying the China Revenue Ceiling</h2>
+  <p>The export controls created a permanent structural change in NVIDIA's addressable market. China was NVIDIA's largest single regional market in fiscal years 2021–2022, contributing approximately 25–26% of data center revenue before the October 2022 controls. The subsequent restrictions have created a tiered revenue picture:</p>
+
+  <div class="math-block">
+    <div class="math-title">NVIDIA China Revenue Impact Analysis</div>
+    <div class="math-line"><span class="lhs">China % of DC revenue (FY2022)</span>  = <span class="result">~25–26%</span><span class="comment">// pre-control peak</span></div>
+    <div class="math-line"><span class="lhs">China % of DC revenue (FY2024)</span>  = <span class="result">~12–14%</span><span class="comment">// H20/L20 + some legacy chips</span></div>
+    <div class="math-line"><span class="lhs">China % of DC revenue (FY2025E)</span> = <span class="result">~8–10%</span><span class="comment">// further restricted by 2025 rules</span></div>
+    <div class="math-line"><span class="lhs">H20 revenue run-rate (FY2025)</span>   = <span class="result">~$1.5–2.5B/yr</span><span class="comment">// downgraded China-compliant chip</span></div>
+    <div class="math-line"><span class="lhs">Revenue vs. unconstrained China</span> = <span class="result">~80% lost</span><span class="comment">// vs. where China revenue would be</span></div>
+    <div class="math-line"><span class="lhs">Mitigant: row growth replaces China</span>= <span class="result">3–4× offset</span><span class="comment">// US/EU/Japan spending far exceeds loss</span></div>
+  </div>
+
+  <h3>The H20: A Deliberate Downgrade</h3>
+  <p>NVIDIA's H20 is the BIS-compliant China-market chip: a modified H100 with interconnect performance reduced below the restricted threshold (NVLink bandwidth throttled significantly) but with H100-level HBM memory and memory bandwidth maintained. The H20 cannot be effectively used for large-scale distributed training — the slow interconnect makes multi-GPU synchronization prohibitively slow — but it serves inference workloads tolerably.</p>
+  <p>The H20 represents a deliberate business decision: give China customers something to buy legally (preserving some revenue), while ensuring the hardware cannot meaningfully advance frontier AI training in China (satisfying the policy intent). However, the January 2025 AI Diffusion Rule proposed further restricting even the H20 to China, which would eliminate the last legal revenue stream from the world's second-largest AI market.</p>
+
+  <div class="callout-gold">
+    <div class="callout-label">GREY MARKET & ENFORCEMENT</div>
+    <p>Despite controls, a meaningful quantity of H100/H200 chips reached China through third-country intermediaries — Singapore, Malaysia, and UAE companies that purchased chips and re-exported them to Chinese end-users in violation of export controls. The BIS has pursued enforcement actions, but the scale of grey-market flows suggests billions of dollars of illicit chip trade occurred in 2023–24. This grey market ultimately reduces the strategic effectiveness of the controls, as Chinese AI labs gained access to at least some H100 capacity even without official export licenses.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: CHINA'S DOMESTIC RESPONSE -->
+<div class="section" id="s4">
+  <div class="sec-num">04 — CHINA'S DOMESTIC RESPONSE</div>
+  <h2>The "Technology Self-Sufficiency" Buildout</h2>
+  <p>China's government response to US chip controls has been massive, sustained, and partially effective. The "Big Fund" (National Integrated Circuit Industry Investment Fund) has deployed hundreds of billions of yuan in subsidies and investments across the semiconductor value chain. The strategic objective: achieve independence from US-controlled technology at every layer of the stack by 2030.</p>
+
+  <h3>Huawei Ascend: The Flagship Response</h3>
+  <p>Huawei's Ascend 910B and 910C chips are the most public demonstration of China's AI chip progress. Manufactured by SMIC on a 7nm-class process (without EUV — using DUV multi-patterning instead), the Ascend 910C reportedly delivers approximately 80% of H100 benchmark performance on standard AI training tests. This is a remarkable achievement given the process node disadvantage.</p>
+  <p>SMIC's "7nm" is not equivalent to TSMC's N7: SMIC uses a complex multi-exposure DUV (deep ultraviolet) technique that achieves 7nm feature sizes at much lower yield rates than TSMC's EUV-enabled process. Yield rates are estimated at 20–40% vs. TSMC's 70–80%+ for comparable complexity dies. This means each functioning Ascend 910C costs 2–4× more to manufacture than an H100 die — a disadvantage that scales with volume.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>NVIDIA H100 SXM5</th>
+          <th>Huawei Ascend 910C</th>
+          <th>Gap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Process</strong></td>
+          <td>TSMC N4 (EUV)</td>
+          <td>SMIC 7nm (DUV multi-patterning)</td>
+          <td>1–2 gen behind</td>
+        </tr>
+        <tr>
+          <td><strong>FP16 performance</strong></td>
+          <td>989 TFLOPS</td>
+          <td>~800 TFLOPS (est.)</td>
+          <td>~80% of H100</td>
+        </tr>
+        <tr>
+          <td><strong>Memory bandwidth</strong></td>
+          <td>3.35 TB/s (HBM3)</td>
+          <td>~2.4 TB/s (HBM2e est.)</td>
+          <td>~70% of H100</td>
+        </tr>
+        <tr>
+          <td><strong>Interconnect</strong></td>
+          <td>NVLink 4.0 (900 GB/s)</td>
+          <td>HCCS (~400–600 GB/s est.)</td>
+          <td>Significant gap</td>
+        </tr>
+        <tr>
+          <td><strong>Manufacturing yield</strong></td>
+          <td>~70–80% (TSMC)</td>
+          <td>~20–40% est. (SMIC)</td>
+          <td>2–3× cost disadvantage</td>
+        </tr>
+        <tr>
+          <td><strong>Software ecosystem</strong></td>
+          <td>CUDA (18 years)</td>
+          <td>MindSpore / CANN (5 years)</td>
+          <td>Major gap</td>
+        </tr>
+        <tr>
+          <td><strong>Volume (annual, est.)</strong></td>
+          <td>3–4M units (global)</td>
+          <td>~200–500K units (China)</td>
+          <td>10× volume gap</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Beyond Huawei: The Broader Chinese AI Chip Ecosystem</h3>
+  <p>While Huawei Ascend gets the most attention, China has invested in dozens of AI chip companies targeting different layers of the stack:</p>
+  <ul>
+    <li><strong>Cambricon:</strong> AI inference chips deployed in cameras, smartphones, and edge devices. Listed on Shanghai Stock Exchange; profitable on edge inference.</li>
+    <li><strong>Biren Technology:</strong> Targeting training workloads with BR100 chip; specifications near H100 but limited by manufacturing access and software ecosystem.</li>
+    <li><strong>Moore Threads:</strong> GPU architecture startup targeting both gaming and AI; has deployed in domestic Chinese enterprises but unknown at scale.</li>
+    <li><strong>Enflame:</strong> Backed by Tencent; targets inference at scale for internet company workloads.</li>
+    <li><strong>Horizon Robotics:</strong> Edge AI chips for autonomous vehicles; a genuine world-class edge AI chip company, but not relevant for datacenter training.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-label">STRATEGIC ASSESSMENT</div>
+    <p>China will not achieve parity with US AI chip capability by 2028 — the EUV gap, yield gap, and software ecosystem gap are too wide to close in that timeframe. However, China will develop "good enough" capability for domestic AI research, inference at scale, and military AI applications. The US export control strategy has not stopped Chinese AI progress — it has slowed it and increased its cost, while ensuring the US and its allies maintain a generational lead on frontier capability. Whether that lead is strategically sufficient depends on the specific military and economic applications that emerge from frontier AI, which is fundamentally uncertain.</p>
+  </div>
+</div>
+
+<!-- SECTION 5: MIDDLE POWERS & AI SOVEREIGNTY -->
+<div class="section" id="s5">
+  <div class="sec-num">05 — MIDDLE POWERS & AI SOVEREIGNTY</div>
+  <h2>The Geopolitics of AI Compute Access</h2>
+  <p>The AI Diffusion Rule's Tier 2 structure created a new geopolitical dynamic: countries with significant economic or strategic importance to the US but not in Tier 1 — including India, Saudi Arabia, UAE, and most Southeast Asian nations — now face compute caps that limit their ability to build AI infrastructure independently. This creates leverage for both the US (which controls access) and for those countries (which can threaten to develop Chinese relationships as leverage).</p>
+
+  <h3>The Gulf States' AI Ambitions</h3>
+  <p>Saudi Arabia (Aramco, NEOM), UAE (G42, ADX), and Qatar have announced billions of dollars in AI infrastructure investments. These investments face a structural problem: the Tier 2 compute cap limits how much NVIDIA hardware they can import without individual licenses. The Gulf states have used this as negotiating leverage with the US, seeking Tier 1 or near-Tier 1 status in exchange for security cooperation, technology investment in US companies, and commitments not to transfer compute to China.</p>
+  <p>NVIDIA has been deeply engaged in Middle East diplomacy — Jensen Huang personally attended the Saudi Future Investment Initiative and UAE's GITEX multiple years in a row, signing partnership agreements worth $50B+ across the Gulf. From NVIDIA's perspective, the Middle East represents a massive underpenetrated AI compute market that export controls are artificially suppressing; from the US government's perspective, that same market is a potential backdoor for Chinese AI access to NVIDIA hardware.</p>
+
+  <h3>India's Strategic Position</h3>
+  <p>India occupies a uniquely favorable position: as a strategic partner of the US, it has received signals that Tier 1 treatment is accessible, which would allow unlimited AI chip imports. The combination of India's large software engineering talent base, cost-competitive data center infrastructure, and government AI ambitions (IndiaAI Mission: $1.25B) makes it a potentially significant AI compute destination over the 2025–2028 period. For NVIDIA, India's Tier 1 status (if confirmed) would represent a new growth market partially offsetting the China revenue loss.</p>
+
+  <div class="callout-green">
+    <div class="callout-label">INVESTOR ANGLE: GEOGRAPHIC DIVERSIFICATION</div>
+    <p>Export control dynamics are reshaping AI compute geography. The most investable angle for non-US/Europe AI infrastructure is the Gulf states (Tier 2 transitioning to Tier 1-like status), India (Tier 1 candidate), and Japan/South Korea (Tier 1 with existing strong semiconductor industries). AI-focused data center REITs and infrastructure plays in these geographies benefit from: (1) lower existing compute penetration, (2) government AI investment mandates, and (3) diversification away from US concentration risk.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: SECOND-ORDER EFFECTS -->
+<div class="section" id="s6">
+  <div class="sec-num">06 — SECOND-ORDER EFFECTS</div>
+  <h2>How Export Controls Are Reshaping the AI Stack</h2>
+  <p>The direct revenue impact on NVIDIA from losing China access has been partially offset by demand growth elsewhere. But the second-order effects of export controls are more complex and still unfolding:</p>
+
+  <h3>Effect 1: Accelerating Domestic Compute Investment</h3>
+  <p>Export controls accelerated Chinese AI labs' transition from "buy NVIDIA" to "buy Huawei/domestic and develop workarounds." This has spurred a generation of Chinese AI researchers to become deeply familiar with Ascend-based computing, MindSpore, and alternative frameworks. If and when domestic Chinese chips reach sufficient capability, the ecosystem switching costs from NVIDIA to domestic will be lower than they would have been absent the controls.</p>
+
+  <h3>Effect 2: Algorithmic Efficiency Competition</h3>
+  <p>Unable to scale compute freely, Chinese AI labs have had stronger incentives to develop compute-efficient training techniques. This is arguably the context behind DeepSeek-R1 (early 2025), which achieved near-GPT-4 performance using significantly less compute than comparable US models — trained under constraints that made computational efficiency a survival skill. This "constraint-driven innovation" may ultimately benefit the global AI ecosystem by proving that frontier capability doesn't require maximum compute.</p>
+
+  <h3>Effect 3: Fragmentation of the AI Standards Landscape</h3>
+  <p>As China builds a domestic AI stack on Ascend + MindSpore + domestic cloud, the global AI ecosystem is fragmenting. The days of "one CUDA stack runs everywhere" are ending: Chinese AI infrastructure runs on a different hardware and software foundation from US AI infrastructure. This has implications for international AI research collaboration, open-source model sharing, and ultimately the pace of global AI capability development.</p>
+
+  <div class="callout-red">
+    <div class="callout-label">SYSTEMIC RISK: ESCALATION SCENARIOS</div>
+    <p>The escalatory pathway of export controls carries its own risks. Each tightening of controls accelerates Chinese investment in domestic alternatives. If China achieves viable EUV-free advanced lithography (an extremely difficult technical challenge, but SMIC is researching advanced DUV techniques), or if Chinese DRAM manufacturers achieve HBM-quality stacking, the export control strategy loses effectiveness while having permanently damaged US-China commercial technology relationships. The optimal policy tradeoff — how much to restrict today vs. risking permanent decoupling — remains actively debated among US national security and technology policy communities.</p>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section" id="s7">
+  <div class="sec-num">07 — INVESTOR FRAMEWORK</div>
+  <h2>Monitoring Export Controls as an Investment Variable</h2>
+
+  <h3>Key Things to Track</h3>
+  <p>Export control policy is dynamic and can change within quarters, creating sharp positive or negative surprises for semiconductor stocks. The following signals are worth monitoring:</p>
+  <ul>
+    <li><strong>BIS rulemaking:</strong> The Federal Register publishes proposed and final rules. BIS advance notice of proposed rulemaking (ANPRM) telegraphs upcoming controls 6–18 months before implementation. Sophisticated investors monitor the Federal Register for AI-semiconductor-adjacent ANPRM activity.</li>
+    <li><strong>Entity List additions:</strong> BIS's Entity List bars US-origin technology exports to specific companies. Additions of major Chinese AI labs or chip companies are the most direct negative catalyst for NVIDIA/AMD China revenue.</li>
+    <li><strong>H20 fate:</strong> Whether the January 2025 AI Diffusion Rule's H20 restriction is implemented, modified, or rolled back by the Trump administration is a $1–2B/year NVIDIA revenue swing factor.</li>
+    <li><strong>Tier 2 country negotiations:</strong> Any announcement of a Tier 1 upgrade for India, UAE, or Saudi Arabia represents a multi-billion dollar market opening for NVIDIA. Monitor US State Department and Commerce Department foreign technology agreements.</li>
+    <li><strong>Allied coordination:</strong> Japan and Netherlands (home of ASML and Tokyo Electron) have increasingly coordinated with US controls. Weakening of allied coordination — particularly if Japan or Netherlands softens restrictions under export pressure — would reduce the effectiveness of controls and potentially allow Chinese chip production to accelerate.</li>
+  </ul>
+
+  <div class="math-block">
+    <div class="math-title">Export Control Revenue Sensitivity Model</div>
+    <div class="math-line"><span class="lhs">NVIDIA FY2025 DC revenue (est)</span>    = <span class="result">~$110B</span><span class="comment">// record year</span></div>
+    <div class="math-line"><span class="lhs">China restricted revenue (lost)</span>    = <span class="result">~$15–20B/yr</span><span class="comment">// vs. unconstrained scenario</span></div>
+    <div class="math-line"><span class="lhs">H20 revenue (China-compliant)</span>     = <span class="result">~$1.5–2.5B/yr</span><span class="comment">// partial offset</span></div>
+    <div class="math-line"><span class="lhs">Gulf state upside (Tier 1 scenario)</span>= <span class="result">~$3–6B/yr</span><span class="comment">// if UAE/SA get full access</span></div>
+    <div class="math-line"><span class="lhs">India upside (5yr scenario)</span>       = <span class="result">~$5–10B/yr</span><span class="comment">// if IndiaAI mission scales</span></div>
+    <div class="math-line"><span class="lhs">Net geopolitical drag on NVIDIA</span>   = <span class="result">~$5–15B/yr</span><span class="comment">// vs. fully open world</span></div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">MODULE 2 CONCLUSION</div>
+    <p>Export controls represent the intersection of geopolitics and semiconductor economics — a domain that will influence AI chip company fundamentals for the entire decade. The investor who understands BIS rules, ASML's chokepoint role, and China's domestic response trajectory has an edge in estimating NVIDIA's long-term TAM, AMD's China opportunity, and TSMC's geopolitical premium. For the AI hardware investment thesis broadly, export controls create both ceiling (China market inaccessibility) and floor (US-allied demand accelerated by the need to build domestic AI capability before adversaries do). The net effect for the decade: structurally higher AI infrastructure spending across the US, Europe, Japan, and allied markets, with China building a parallel stack at significant economic cost.</p>
+  </div>
+</div>
+
+<div class="lesson-nav">
+  <a href="module-2-5-supply-chain.html">
+    <div class="nav-dir">← PREVIOUS</div>
+    <div class="nav-title">2.5 Semiconductor Supply Chain</div>
+  </a>
+  <a href="module-02-semiconductors.html" class="next-link">
+    <div class="nav-dir">NEXT →</div>
+    <div class="nav-title">Module 2 Hub — Review All Sub-Modules</div>
+  </a>
+</div>
+
+</div><!-- /content -->
+
+<div class="sidebar">
+  <div class="toc">
+    <h4>In This Module</h4>
+    <ol>
+      <li><a href="#s1">Strategic Context</a></li>
+      <li><a href="#s2">The BIS Control Regime</a></li>
+      <li><a href="#s3">NVIDIA's Revenue Impact</a></li>
+      <li><a href="#s4">China's Domestic Response</a></li>
+      <li><a href="#s5">Middle Powers & AI Sovereignty</a></li>
+      <li><a href="#s6">Second-Order Effects</a></li>
+      <li><a href="#s7">Investor Framework</a></li>
+    </ol>
+  </div>
+
+  <div class="key-facts">
+    <h4>Key Numbers</h4>
+    <div class="fact-item"><span class="fact-label">China DC revenue (FY22)</span><span class="fact-val">~25–26%</span></div>
+    <div class="fact-item"><span class="fact-label">China DC revenue (FY25E)</span><span class="fact-val">~8–10%</span></div>
+    <div class="fact-item"><span class="fact-label">H20 revenue run-rate</span><span class="fact-val">~$1.5–2.5B/yr</span></div>
+    <div class="fact-item"><span class="fact-label">Ascend 910C vs H100</span><span class="fact-val">~80% perf</span></div>
+    <div class="fact-item"><span class="fact-label">SMIC yield vs TSMC</span><span class="fact-val">~3× cost disadv.</span></div>
+    <div class="fact-item"><span class="fact-label">FDPR scope</span><span class="fact-val">All chips w/ US IP</span></div>
+    <div class="fact-item"><span class="fact-label">China Big Fund total</span><span class="fact-val">~$100B+ invested</span></div>
+  </div>
+
+  <div class="key-facts">
+    <h4>Control Regime Timeline</h4>
+    <div class="fact-item"><span class="fact-label">Oct 2022</span><span class="fact-val badge badge-red">A100/H100 banned</span></div>
+    <div class="fact-item"><span class="fact-label">Oct 2023</span><span class="fact-val badge badge-red">H800/A800 closed</span></div>
+    <div class="fact-item"><span class="fact-label">Jan 2025</span><span class="fact-val badge badge-red">AI Diffusion Rule</span></div>
+    <div class="fact-item"><span class="fact-label">Ongoing</span><span class="fact-val badge badge-gold">H20 fate TBD</span></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

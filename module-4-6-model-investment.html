@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.6 Foundation Model Investment Framework | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--sky);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--sky);background:rgba(0,212,255,.1);}
+.hero{padding:64px 24px 48px;max-width:900px;margin:0 auto;}
+.sm-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 14px;
+  font-size:11px;font-family:var(--font-h);font-weight:600;color:var(--sky);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;}
+.hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,48px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{color:var(--sky);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;}
+.content{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.section{margin-bottom:56px;}
+h2{font-family:var(--font-h);font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+h2 span{color:var(--sky);}
+h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:24px 0 10px;}
+p{color:var(--t2);margin-bottom:16px;line-height:1.75;font-size:15px;}
+strong{color:var(--t1);}
+.callout{background:var(--card);border-left:3px solid var(--sky);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:20px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;font-weight:500;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-purple{border-left-color:var(--purple);}
+.callout-purple .callout-label{color:var(--purple);}
+.callout-orange{border-left-color:var(--orange);}
+.callout-orange .callout-label{color:var(--orange);}
+.callout-red{border-left-color:var(--red);}
+.callout-red .callout-label{color:var(--red);}
+.math-block{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;}
+.math-block .math-label{font-size:11px;color:var(--t3);margin-bottom:12px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.05em;}
+.math-block .eq{color:var(--sky);font-size:15px;margin-bottom:8px;}
+.math-block p{font-family:var(--font-b);font-size:13px;color:var(--t3);margin:6px 0 0;font-style:italic;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+th{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;
+  background:rgba(0,212,255,.06);border-bottom:1px solid var(--border);text-align:left;}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,30,40,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+/* SCORECARD */
+.scorecard{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin:24px 0;}
+.score-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.score-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.score-name{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.score-type{font-family:var(--font-m);font-size:10px;color:var(--t3);margin-top:2px;}
+.score-rating{font-family:var(--font-h);font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;}
+.rating-strong{background:rgba(0,232,122,.12);color:var(--green);border:1px solid rgba(0,232,122,.2);}
+.rating-moderate{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.rating-indirect{background:rgba(0,212,255,.12);color:var(--sky);border:1px solid rgba(0,212,255,.2);}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.score-lbl{font-size:12px;color:var(--t3);width:110px;flex-shrink:0;}
+.score-bar-bg{flex:1;background:rgba(255,255,255,.06);border-radius:4px;height:6px;}
+.score-bar{height:6px;border-radius:4px;}
+.bar-green{background:var(--green);}
+.bar-gold{background:var(--gold);}
+.bar-sky{background:var(--sky);}
+.bar-orange{background:var(--orange);}
+.score-body{font-size:12px;color:var(--t2);line-height:1.55;margin-top:12px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.info-card h3{font-size:15px;margin-top:0;margin-bottom:8px;}
+.info-card p{font-size:13px;margin-bottom:0;}
+.sky-card{border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.04);}
+.gold-card{border-color:rgba(245,200,66,.2);background:rgba(245,200,66,.04);}
+.green-card{border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.04);}
+.red-card{border-color:rgba(255,68,68,.2);background:rgba(255,68,68,.04);}
+.purple-card{border-color:rgba(153,102,255,.2);background:rgba(153,102,255,.04);}
+.invest-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(12,12,15,0));
+  border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:28px;margin-top:20px;}
+.invest-card h3{color:var(--sky);font-size:16px;margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--sky);font-size:9px;top:5px;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);padding-top:28px;margin-top:16px;}
+.page-nav a{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t3);
+  padding:10px 18px;border:1px solid var(--border);border-radius:8px;transition:all .2s;}
+.page-nav a:hover{color:var(--sky);border-color:rgba(0,212,255,.3);}
+.page-nav .next{color:var(--sky);border-color:rgba(0,212,255,.25);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span></div>
+  <div class="nav-links">
+    <a href="module-04-foundation-models.html">M4: Models</a>
+    <a href="module-4-4-frontier-labs.html">4.4 Labs</a>
+    <a href="module-4-5-open-source.html">4.5 Open Source</a>
+    <a href="module-4-6-model-investment.html" class="active">4.6 Investment</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sm-badge">Sub-Module 4.6 · Foundation Models</div>
+  <h1>Foundation Model<br><em>Investment Framework</em></h1>
+  <p class="hero-sub">How to size the model layer market, evaluate moats in a rapidly commoditizing landscape, identify the investable public proxies, and construct a portfolio around AI's most contested value chain layer.</p>
+</div>
+
+<div class="content">
+
+<!-- SECTION 1: MARKET SIZING -->
+<div class="section">
+  <h2><span>01 /</span> Market Sizing the Model Layer</h2>
+
+  <p>The foundation model layer sits in an unusual position: it creates enormous economic value for downstream applications while facing persistent commoditization pressure. Sizing the addressable market requires separating what models enable (trillions in software value) from what model providers can capture (a much smaller share, constrained by competition).</p>
+
+  <div class="math-block">
+    <div class="math-label">Foundation Model API Market Sizing (2025E–2027E)</div>
+    <div class="eq">Total Enterprise AI Spend 2025E: ~$300B (cloud + software + services)</div>
+    <div class="eq">Model API/Access Layer: ~15–25% = ~$45–75B (2025E)</div>
+    <div class="eq">→ Growing at ~60–80% CAGR: ~$130–200B by 2027E</div>
+    <p>OpenAI revenue 2024: ~$3.7B | 2025 guidance: ~$11.6B (3× growth)</p>
+    <p>Anthropic 2024: ~$1.5B | Consensus 2025E: ~$3.5–4B</p>
+    <p>Combined top-2 labs: ~$5.2B 2024, ~$15B 2025E — ~11% of total model market estimate</p>
+    <p>Remainder: Google (integrated), Microsoft (Azure OpenAI), AWS (Bedrock), commodity providers</p>
+  </div>
+
+  <p>The key insight from this sizing: even as total AI spend grows dramatically, the model API layer captures a relatively small share because (1) many models are consumed via integrated cloud products where margins accrue to the cloud provider, not the model lab, and (2) open-source alternatives constrain pricing on the lower end of the capability spectrum.</p>
+
+  <!-- SVG: Model layer value chain -->
+  <svg viewBox="0 0 860 200" style="width:100%;max-width:860px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="430" y="24" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">AI Value Chain: Where the Money Flows</text>
+
+    <!-- Layer bars -->
+    <!-- Applications layer (widest - most value) -->
+    <rect x="30" y="40" width="800" height="28" rx="5" fill="rgba(0,232,122,.12)" stroke="#00e87a" stroke-width="1.5"/>
+    <text x="430" y="59" text-anchor="middle" fill="#00e87a" font-family="Space Grotesk" font-size="12" font-weight="700">Applications Layer — Massive TAM, Most Value Captured Here</text>
+    <text x="800" y="59" text-anchor="end" fill="#00e87a" font-family="JetBrains Mono" font-size="9">$500B+ TAM</text>
+
+    <!-- Platforms layer -->
+    <rect x="80" y="78" width="700" height="28" rx="5" fill="rgba(245,200,66,.12)" stroke="#f5c842" stroke-width="1.5"/>
+    <text x="430" y="97" text-anchor="middle" fill="#f5c842" font-family="Space Grotesk" font-size="12" font-weight="700">Cloud Platforms (AWS / Azure / GCP) — Infrastructure & Distribution</text>
+    <text x="750" y="97" text-anchor="end" fill="#f5c842" font-family="JetBrains Mono" font-size="9">$300B+</text>
+
+    <!-- Model layer -->
+    <rect x="180" y="116" width="500" height="28" rx="5" fill="rgba(0,212,255,.15)" stroke="#00d4ff" stroke-width="2"/>
+    <text x="430" y="135" text-anchor="middle" fill="#00d4ff" font-family="Space Grotesk" font-size="12" font-weight="700">Foundation Model APIs (OpenAI / Anthropic / Google) — Squeezed Middle</text>
+    <text x="655" y="135" text-anchor="end" fill="#00d4ff" font-family="JetBrains Mono" font-size="9">~$50–75B</text>
+
+    <!-- Hardware layer (narrowest visible, but deep) -->
+    <rect x="280" y="154" width="300" height="28" rx="5" fill="rgba(153,102,255,.15)" stroke="#9966ff" stroke-width="1.5"/>
+    <text x="430" y="173" text-anchor="middle" fill="#9966ff" font-family="Space Grotesk" font-size="12" font-weight="700">Hardware (NVIDIA + Networking + Storage)</text>
+    <text x="555" y="173" text-anchor="end" fill="#9966ff" font-family="JetBrains Mono" font-size="9">$300B+ demand</text>
+  </svg>
+
+  <div class="callout callout-orange">
+    <div class="callout-label">The "Squeezed Middle" Dynamic</div>
+    <p>Foundation model labs occupy a challenging structural position: squeezed between the cloud providers above (who control distribution and often take a revenue share) and the hardware layer below (which captures margin at every model training run). OpenAI pays Microsoft compute costs, Anthropic pays Amazon, and Google DeepMind's models cost Alphabet the same infrastructure regardless of output. The true winner of the AI era may be the hardware and cloud layers, with model labs capturing a minority of the value they create — similar to how app developers capture far less value than Apple App Store or Google Play.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: MOAT ANALYSIS -->
+<div class="section">
+  <h2><span>02 /</span> Moat Analysis: What Actually Creates Durable Advantage</h2>
+
+  <div class="three-col">
+    <div class="info-card sky-card">
+      <h3>🔄 Data Flywheel (Strong)</h3>
+      <p>100M+ daily users provide implicit and explicit preference data that compound over time. OpenAI's ChatGPT usage generates preference signals at a rate that smaller labs cannot match. This is the most durable AI moat — hard to replicate, grows with scale.</p>
+    </div>
+    <div class="info-card purple-card">
+      <h3>🧠 Alignment Research (Moderate)</h3>
+      <p>Proprietary alignment techniques (Constitutional AI, RLHF pipelines, red-teaming infrastructure) create behavioral differentiation. Hard to copy without experienced safety researchers. Correlates with enterprise trust and premium pricing. Anthropic's CAI framework is a meaningful moat.</p>
+    </div>
+    <div class="info-card gold-card">
+      <h3>💰 Compute Access (Moderate, Fading)</h3>
+      <p>Exclusive agreements with hyperscalers (MSFT-OpenAI, Amazon-Anthropic) provide preferential compute access. But as cloud capacity expands and export controls potentially constrain NVIDIA supply, this moat weakens. DeepSeek showed compute efficiency can partially substitute for raw access.</p>
+    </div>
+    <div class="info-card red-card">
+      <h3>⚡ Model Capability (Weak, Fast-Moving)</h3>
+      <p>Current capability leadership lasts 3–6 months before competitors release comparable models. GPT-4 was unmatched for ~18 months — unusually long. GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro are all competitive within months of each release. Capability alone is not a durable moat.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>🔗 Distribution & Integration (Strong)</h3>
+      <p>Models embedded in widely-used products (GitHub Copilot, Microsoft Office, Google Workspace) gain from switching cost and habitual usage. Distribution via enterprise CRM/ERP integrations creates stickiness that pure API access cannot. This is why hyperscaler AI products may outperform standalone APIs long-term.</p>
+    </div>
+    <div class="info-card sky-card">
+      <h3>🏷️ Brand/Trust (Real but Fragile)</h3>
+      <p>In regulated industries (healthcare, legal, finance), brand trust and compliance documentation create pricing power. Anthropic's safety brand commands a premium in enterprises with regulatory exposure. But a single high-profile failure can erode years of brand investment — this moat requires continuous maintenance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: SCORECARD -->
+<div class="section">
+  <h2><span>03 /</span> Investment Opportunity Scorecard</h2>
+
+  <p>Most frontier labs are private — the investable opportunity is primarily through public-market proxies. These scorecards rate the quality of model-layer AI exposure for publicly traded companies.</p>
+
+  <div class="scorecard">
+
+    <div class="score-card" style="border-color:rgba(0,102,255,.25);">
+      <div class="score-head">
+        <div><div class="score-name">Microsoft (MSFT)</div><div class="score-type">Public · $3T+ market cap</div></div>
+        <span class="score-rating rating-strong">Strong</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">Model access</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:95%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Distribution</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:90%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Revenue capture</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:80%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Valuation risk</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:65%"></div></div></div>
+      <div class="score-body">~49% economic stake in OpenAI + Azure OpenAI Service + Copilot across Office/Teams. Largest public AI model beneficiary. Risk: Azure market share vs. AWS; OpenAI relationship terms remain opaque.</div>
+    </div>
+
+    <div class="score-card" style="border-color:rgba(0,212,255,.25);">
+      <div class="score-head">
+        <div><div class="score-name">Alphabet (GOOGL)</div><div class="score-type">Public · $2T+ market cap</div></div>
+        <span class="score-rating rating-strong">Strong / Complex</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">Model quality</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:88%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Distribution</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:92%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Search risk</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:70%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">TPU advantage</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:90%"></div></div></div>
+      <div class="score-body">DeepMind + Google Brain merged into one org. Gemini 2.0 competitive. TPU efficiency advantage is real. But Search revenue cannibalization risk creates incentive problems. GCP AI API revenue growing rapidly — $12B+ run rate est. Most complex risk/reward in public AI.</div>
+    </div>
+
+    <div class="score-card" style="border-color:rgba(255,153,0,.25);">
+      <div class="score-head">
+        <div><div class="score-name">Amazon (AMZN)</div><div class="score-type">Public · $2T+ market cap</div></div>
+        <span class="score-rating rating-moderate">Indirect / Moderate</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">Anthropic stake</div><div class="score-bar-bg"><div class="score-bar bar-sky" style="width:60%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">AWS Bedrock dist.</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:78%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Own model quality</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:50%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Overall AI exposure</div><div class="score-bar-bg"><div class="score-bar bar-sky" style="width:65%"></div></div></div>
+      <div class="score-body">$4B+ Anthropic investment is primary model exposure. Amazon Bedrock multi-model marketplace benefits from Anthropic quality. Amazon Titan proprietary models are competitive with Tier-2, not frontier. AWS infrastructure AI capex is the largest incremental investment driver.</div>
+    </div>
+
+    <div class="score-card" style="border-color:rgba(245,200,66,.25);">
+      <div class="score-head">
+        <div><div class="score-name">Meta Platforms (META)</div><div class="score-type">Public · $1.5T+ market cap</div></div>
+        <span class="score-rating rating-moderate">Indirect / High Potential</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">Llama quality</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:85%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Direct API revenue</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:15%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Internal AI ROI</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:82%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Capex commitment</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:95%"></div></div></div>
+      <div class="score-body">$65B capex 2025 commitment. AI value captured via ad targeting improvement and platform engagement, not API revenue. Llama 3 is frontier-class. Risk: massive capex with indirect/delayed revenue recognition. But Meta generates $50B+ FCF — this is a sustainable bet even if AI takes years to monetize directly.</div>
+    </div>
+
+    <div class="score-card" style="border-color:rgba(0,212,255,.25);">
+      <div class="score-head">
+        <div><div class="score-name">Palantir (PLTR)</div><div class="score-type">Public · $150B+ market cap</div></div>
+        <span class="score-rating rating-moderate">Application Layer Proxy</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">Enterprise AI traction</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:80%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Model independence</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:78%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Revenue growth</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:75%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Valuation</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:30%"></div></div></div>
+      <div class="score-body">AIP platform sits above model layer — model-agnostic, enterprise focused. Growing rapidly in commercial segment. US government contracts provide durable base. Primary risk: premium valuation leaves no margin for execution error. True application layer AI winner, not model layer.</div>
+    </div>
+
+    <div class="score-card" style="border-color:rgba(153,102,255,.25);">
+      <div class="score-head">
+        <div><div class="score-name">ServiceNow / Salesforce</div><div class="score-type">Public · Enterprise SaaS</div></div>
+        <span class="score-rating rating-indirect">Horizontal SaaS Proxy</span>
+      </div>
+      <div class="score-row"><div class="score-lbl">AI integration</div><div class="score-bar-bg"><div class="score-bar bar-sky" style="width:72%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Model dependency risk</div><div class="score-bar-bg"><div class="score-bar bar-gold" style="width:55%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Revenue uplift from AI</div><div class="score-bar-bg"><div class="score-bar bar-sky" style="width:65%"></div></div></div>
+      <div class="score-row"><div class="score-lbl">Defensible moat</div><div class="score-bar-bg"><div class="score-bar bar-green" style="width:80%"></div></div></div>
+      <div class="score-body">Enterprise SaaS companies with deep workflow integration are AI distribution channels. Now AI (ServiceNow) and Salesforce Einstein take large language model capability and embed it in workflows customers can't easily replace. Strong incumbency moat — risk is becoming a commodity orchestration layer if models commoditize the value they deliver.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 4: LEADING INDICATORS -->
+<div class="section">
+  <h2><span>04 /</span> Leading Indicators to Monitor</h2>
+
+  <table>
+    <thead>
+      <tr><th>Indicator</th><th>Signal</th><th>Bullish Reading</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>OpenAI Monthly Revenue Growth</strong></td>
+        <td>API + ChatGPT subscriber growth</td>
+        <td>&gt;15% MoM, enterprise ACV growing faster than consumer</td>
+        <td>OpenAI blog, leaked financials, analyst estimates</td>
+      </tr>
+      <tr>
+        <td><strong>Benchmark Gap: Closed vs. Open</strong></td>
+        <td>MMLU, HumanEval, GPQA, ARC-AGI delta</td>
+        <td>Gap stable or growing → closed moat intact</td>
+        <td>LMSYS Chatbot Arena, PaperWithCode leaderboards</td>
+      </tr>
+      <tr>
+        <td><strong>API Price Trajectories</strong></td>
+        <td>$/1M input tokens for frontier models</td>
+        <td>Stable or rising prices → pricing power; rapid cuts → competition</td>
+        <td>OpenAI/Anthropic/Google pricing pages</td>
+      </tr>
+      <tr>
+        <td><strong>Hyperscaler AI Capex Guidance</strong></td>
+        <td>MSFT / AMZN / GOOGL / META capex</td>
+        <td>Continued acceleration → AI ROI thesis intact</td>
+        <td>Quarterly earnings calls</td>
+      </tr>
+      <tr>
+        <td><strong>Enterprise AI Contract Sizes</strong></td>
+        <td>Reported deal values: OpenAI, Anthropic</td>
+        <td>ACV growing, multi-year commitments → enterprise stickiness</td>
+        <td>Press releases, CIO surveys</td>
+      </tr>
+      <tr>
+        <td><strong>Reasoning Model Performance</strong></td>
+        <td>ARC-AGI v2, FrontierMath, competition programming</td>
+        <td>Continued improvement → test-time scaling works, high-value tasks unlocking</td>
+        <td>ARC Prize, Codeforces, EpochAI</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 5: PORTFOLIO CONSTRUCTION -->
+<div class="section">
+  <h2><span>05 /</span> Portfolio Construction: Module 4 Synthesis</h2>
+
+  <div class="callout callout-green">
+    <div class="callout-label">The Core Investment Thesis for the Model Layer</div>
+    <p>Foundation models are simultaneously the most important technology development of our era and one of the hardest direct investment opportunities in public markets. The model labs themselves are private. The value capture dynamics favor hardware (NVIDIA) and cloud (MSFT/GOOGL/AMZN) over the model labs. Open-source systematically compresses the monetizable capability gap. Yet the aggregate economic value created by models — measured by AI-driven revenue growth across every sector — will likely exceed $1 trillion annually within this decade. The investment question is whether to play the infrastructure layer (certain beneficiary) or the application layer (high-variance, high-upside) rather than the model layer itself.</p>
+  </div>
+
+  <div class="invest-card">
+    <h3>🔑 Module 4 Investment Framework Summary</h3>
+    <ul class="invest-list">
+      <li><strong>Model layer ≠ direct investment for most public market investors:</strong> OpenAI, Anthropic, xAI, Mistral are private. Public exposure is indirect through strategic backers (MSFT, AMZN, GOOGL) or downstream application companies. This changes the risk/return calculation significantly — you're betting on the cloud provider's ability to monetize AI, not just on model quality.</li>
+      <li><strong>Microsoft has the most direct public-market model layer exposure:</strong> ~49% economic interest in OpenAI profits, Azure OpenAI Service revenue, Copilot premium ($30/seat/month) embedded in 300M+ Microsoft 365 seats. This is the closest a public investor can get to a direct model layer bet without accessing primary markets.</li>
+      <li><strong>Google is the highest-risk/highest-reward play on model capability:</strong> DeepMind has the deepest research pipeline (AlphaFold, AlphaCode, Gemini). TPU infrastructure gives genuine cost advantages. But Google's incentive structure (protecting $175B Search revenue) creates strategic hesitation. If Google resolves this tension and deploys AI aggressively in Search, the stock has enormous upside.</li>
+      <li><strong>The open-source compression is bullish for applications, bearish for model APIs:</strong> As Llama 3 and DeepSeek make capable models free to run, the cost of building AI applications falls. This expands the total market for AI software (applications layer) while compressing margins for pure model API providers. The net effect is net-positive for the AI ecosystem but redistributes value from model labs to application developers and infrastructure.</li>
+      <li><strong>Reasoning models create a new premium segment:</strong> o1/o3/R1-style reasoning models that can tackle genuinely hard problems (legal analysis, drug discovery, advanced engineering) will be priced on value delivered, not tokens consumed. This "enterprise AGI" segment — where a model provides a professional-quality analysis worth hundreds or thousands of dollars per query — may be where model labs successfully monetize without being commoditized.</li>
+      <li><strong>Watch synthetic data as the key constraint resolution:</strong> The "data wall" — the limit of high-quality human-generated training data — is one of the primary bearish arguments for continued frontier scaling. If synthetic data generation (models training models) proves effective at scale, this constraint disappears and the capex supercycle extends significantly. The quality of synthetic data in upcoming frontier model technical reports is a leading indicator worth tracking closely.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-4-5-open-source.html">← 4.5 Open Source</a>
+    <a href="module-04-foundation-models.html" class="next">Module 4 Hub →</a>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

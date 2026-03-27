@@ -1,0 +1,14 @@
+{
+  "name": "The AI Stack",
+  "short_name": "AI Stack",
+  "description": "Complete AI curriculum — from silicon to society",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0c0c0f",
+  "theme_color": "#0c0c0f",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

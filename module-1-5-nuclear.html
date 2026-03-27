@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.5 The Nuclear Renaissance | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--surface:#13131a;--card:#16161f;--border:#1e1e2e;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4466;--orange:#ff8c42;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);font-size:16px;line-height:1.7;}
+a{color:var(--blue);text-decoration:none;}
+a:hover{color:var(--cyan);}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:56px;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1);}
+.nav-brand span{color:var(--blue);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--t1);background:rgba(0,102,255,.15);}
+
+/* BREADCRUMB */
+.bc{padding:16px 40px;font-size:13px;color:var(--t3);border-bottom:1px solid var(--border);}
+.bc a{color:var(--t3);}
+.bc a:hover{color:var(--t1);}
+.bc span{margin:0 8px;}
+
+/* HERO */
+.hero{padding:60px 40px 48px;max-width:1100px;margin:0 auto;}
+.hero-tag{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.hero h1{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1.15;margin-bottom:18px;}
+.hero h1 em{font-style:normal;color:var(--gold);}
+.hero-sub{font-size:17px;color:var(--t2);max-width:700px;line-height:1.65;margin-bottom:36px;}
+.kpi-row{display:flex;gap:16px;flex-wrap:wrap;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 22px;min-width:140px;}
+.kpi-val{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--gold);}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.2px;margin-top:3px;}
+
+/* LAYOUT */
+.content-wrap{max-width:1100px;margin:0 auto;padding:0 40px 80px;}
+.section{margin-bottom:72px;}
+.section-hd{display:flex;align-items:center;gap:12px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.section-num{font-family:var(--font-m);font-size:12px;color:var(--gold);background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.18);padding:4px 10px;border-radius:6px;}
+.section-hd h2{font-family:var(--font-h);font-size:26px;font-weight:700;}
+
+/* TWO-COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:28px;}
+
+/* INFO CARDS */
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.info-card h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin-bottom:10px;color:var(--t1);}
+.info-card p{font-size:14px;color:var(--t2);line-height:1.65;}
+.info-card.gold-card{border-color:rgba(245,200,66,.25);background:linear-gradient(135deg,var(--card),rgba(245,200,66,.03));}
+.info-card.blue-card{border-color:rgba(0,102,255,.25);background:linear-gradient(135deg,var(--card),rgba(0,102,255,.03));}
+.info-card.green-card{border-color:rgba(0,232,122,.25);background:linear-gradient(135deg,var(--card),rgba(0,232,122,.03));}
+.info-card.red-card{border-color:rgba(255,68,102,.25);background:linear-gradient(135deg,var(--card),rgba(255,68,102,.03));}
+
+/* CALLOUT */
+.callout{background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--t2);line-height:1.65;}
+.callout strong{color:var(--gold);}
+.callout.blue{background:rgba(0,102,255,.06);border-color:rgba(0,102,255,.2);border-left-color:var(--blue);}
+.callout.blue strong{color:var(--cyan);}
+.callout.green{background:rgba(0,232,122,.06);border-color:rgba(0,232,122,.2);border-left-color:var(--green);}
+.callout.green strong{color:var(--green);}
+.callout.red{background:rgba(255,68,102,.06);border-color:rgba(255,68,102,.2);border-left-color:var(--red);}
+.callout.red strong{color:var(--red);}
+
+/* MATH */
+.math-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9;color:var(--cyan);}
+.math-block .comment{color:var(--t3);}
+.math-block .val{color:var(--gold);}
+.math-block .result{color:var(--green);font-weight:500;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:20px 0;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{background:rgba(245,200,66,.08);color:var(--gold);font-family:var(--font-h);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:11px 16px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 16px;border-bottom:1px solid rgba(30,30,46,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;}
+.tag-green{background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.2);}
+.tag-gold{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.tag-blue{background:rgba(0,102,255,.1);color:#6699ff;border:1px solid rgba(0,102,255,.2);}
+.tag-red{background:rgba(255,68,102,.1);color:#ff8899;border:1px solid rgba(255,68,102,.2);}
+.tag-gray{background:rgba(255,255,255,.06);color:var(--t3);border:1px solid var(--border);}
+
+/* SVG */
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin:24px 0;}
+.diagram h4{font-family:var(--font-h);font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+
+/* KEY TAKEAWAYS */
+.takeaways{background:linear-gradient(135deg,rgba(245,200,66,.06),rgba(0,102,255,.04));border:1px solid rgba(245,200,66,.2);border-radius:14px;padding:32px;margin-top:16px;}
+.takeaways h3{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--gold);margin-bottom:20px;}
+.tk-item{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.tk-icon{font-size:16px;flex-shrink:0;margin-top:2px;}
+.tk-text{font-size:14px;color:var(--t2);line-height:1.6;}
+.tk-text strong{color:var(--t1);}
+
+/* PREV/NEXT */
+.pn-bar{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;}
+.pn-link{display:flex;flex-direction:column;gap:4px;padding:14px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .2s;}
+.pn-link:hover{border-color:var(--gold);}
+.pn-dir{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;}
+.pn-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t1);}
+
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:28px 40px;text-align:center;font-size:13px;color:var(--t3);}
+
+p{margin-bottom:14px;color:var(--t2);}
+h3{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);margin:24px 0 12px;}
+ul,ol{padding-left:22px;margin-bottom:16px;}
+li{margin-bottom:6px;color:var(--t2);font-size:15px;line-height:1.65;}
+li strong{color:var(--t1);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span> — Module 1</div>
+  <div class="nav-links">
+    <a href="module-01-energy.html">Overview</a>
+    <a href="module-1-4-cooling.html">← 1.4</a>
+    <a href="#s1" class="active">Nuclear</a>
+    <a href="#s2">Reactors</a>
+    <a href="#s3">SMRs</a>
+    <a href="#s4">Deals</a>
+    <a href="#s5">Uranium</a>
+    <a href="#s6">Fusion</a>
+    <a href="#s7">Investing</a>
+    <a href="module-1-6-renewables.html">1.6 →</a>
+  </div>
+</nav>
+
+<div class="bc">
+  <a href="module-01-energy.html">Module 1: Energy Infrastructure</a>
+  <span>›</span>
+  Sub-Module 1.5: The Nuclear Renaissance
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Sub-Module 1.5 · Energy Infrastructure</div>
+  <h1>The <em>Nuclear Renaissance</em></h1>
+  <p class="hero-sub">Why AI data centers are reviving nuclear power — from Three Mile Island to SMRs. The physics, economics, and deal structures behind a decade of 24/7 carbon-free baseload contracts.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">~20%</div><div class="kpi-lbl">US Grid Nuclear Share</div></div>
+    <div class="kpi"><div class="kpi-val">$12–18/MWh</div><div class="kpi-lbl">Existing Nuclear LCOE</div></div>
+    <div class="kpi"><div class="kpi-val">90%+</div><div class="kpi-lbl">Nuclear Capacity Factor</div></div>
+    <div class="kpi"><div class="kpi-val">2030–35</div><div class="kpi-lbl">SMR Commercial Timeline</div></div>
+    <div class="kpi"><div class="kpi-val">$20B+</div><div class="kpi-lbl">AI Nuclear PPA Value (2024–25)</div></div>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+<!-- SECTION 1: WHY NUCLEAR -->
+<div class="section" id="s1">
+  <div class="section-hd">
+    <span class="section-num">1.5.1</span>
+    <h2>Why AI Needs Nuclear</h2>
+  </div>
+
+  <p>The marriage of AI and nuclear power is one of the defining infrastructure stories of the 2020s. It is not driven by ideology or sustainability marketing — it is driven by physics, economics, and grid reality. Understanding why requires grasping three constraints simultaneously.</p>
+
+  <div class="three-col">
+    <div class="info-card gold-card">
+      <h3>⚡ The Load Profile Problem</h3>
+      <p>AI training clusters run 24/7 at near-100% utilization for weeks or months. Unlike office buildings or factories, they have no diurnal pattern. Renewable energy (solar, wind) is inherently intermittent — it produces when the sun shines or wind blows, not when AI workloads demand it. Nuclear produces at ~92% capacity factor, year-round, day and night, matching AI's appetite perfectly.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>📐 The Density Problem</h3>
+      <p>A single 500 MW nuclear plant occupies ~1–3 km². To generate equivalent annual energy from solar, you'd need ~80–150 km² of panels. Next to a data center cluster consuming 500–1,000+ MW in places like Northern Virginia, there is simply no land for that. Nuclear provides massive power in a tiny footprint — a requirement that only becomes more critical as AI clusters scale.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>🌿 The Carbon Commitment Problem</h3>
+      <p>Hyperscalers (Google, Microsoft, Amazon) have made binding 24/7 carbon-free energy (24/7 CFE) commitments — not annual net-zero, but hourly matching of consumption with clean generation. On overcast winter nights, wind and solar produce nothing. Only nuclear (and hydro, geothermal) provide clean energy continuously. Scope 2 emissions accounting increasingly requires genuine 24/7 CFE, not RECs.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h4>Figure 1.5.1 — Capacity Factor Comparison: Why Nuclear Wins for AI</h4>
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <!-- Background -->
+      <rect width="900" height="300" fill="#13131a" rx="8"/>
+      <!-- Grid lines -->
+      <line x1="60" y1="30" x2="60" y2="250" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="60" y1="50" x2="860" y2="50" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="100" x2="860" y2="100" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="150" x2="860" y2="150" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="200" x2="860" y2="200" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="250" x2="860" y2="250" stroke="#1e1e2e" stroke-width="1"/>
+      <!-- Y axis labels -->
+      <text x="50" y="54" fill="#606078" font-size="10" text-anchor="end">100%</text>
+      <text x="50" y="104" fill="#606078" font-size="10" text-anchor="end">75%</text>
+      <text x="50" y="154" fill="#606078" font-size="10" text-anchor="end">50%</text>
+      <text x="50" y="204" fill="#606078" font-size="10" text-anchor="end">25%</text>
+      <text x="50" y="254" fill="#606078" font-size="10" text-anchor="end">0%</text>
+      <!-- Nuclear bar -->
+      <rect x="90" y="59" width="100" height="191" fill="rgba(245,200,66,.8)" rx="3"/>
+      <text x="140" y="55" fill="#f5c842" font-size="11" text-anchor="middle" font-weight="700">92–95%</text>
+      <text x="140" y="268" fill="#f5c842" font-size="12" text-anchor="middle" font-weight="700">Nuclear</text>
+      <!-- Natural Gas bar -->
+      <rect x="230" y="115" width="100" height="135" fill="rgba(160,160,184,.5)" rx="3"/>
+      <text x="280" y="111" fill="#a0a0b8" font-size="11" text-anchor="middle">57%</text>
+      <text x="280" y="268" fill="#a0a0b8" font-size="12" text-anchor="middle">Nat. Gas</text>
+      <!-- Wind bar -->
+      <rect x="370" y="175" width="100" height="75" fill="rgba(0,102,255,.7)" rx="3"/>
+      <text x="420" y="171" fill="#6699ff" font-size="11" text-anchor="middle">30%</text>
+      <text x="420" y="268" fill="#6699ff" font-size="12" text-anchor="middle">Wind</text>
+      <!-- Solar bar -->
+      <rect x="510" y="185" width="100" height="65" fill="rgba(255,140,66,.7)" rx="3"/>
+      <text x="560" y="181" fill="#ff8c42" font-size="11" text-anchor="middle">26%</text>
+      <text x="560" y="268" fill="#ff8c42" font-size="12" text-anchor="middle">Solar PV</text>
+      <!-- Hydro bar -->
+      <rect x="650" y="125" width="100" height="125" fill="rgba(0,232,122,.5)" rx="3"/>
+      <text x="700" y="121" fill="#00e87a" font-size="11" text-anchor="middle">52%</text>
+      <text x="700" y="268" fill="#00e87a" font-size="12" text-anchor="middle">Hydro</text>
+      <!-- AI Load line -->
+      <line x1="60" y1="64" x2="860" y2="64" stroke="#00ffff" stroke-width="2" stroke-dasharray="8,4"/>
+      <text x="870" y="68" fill="#00ffff" font-size="11" font-weight="700">AI Load</text>
+      <!-- Title -->
+      <text x="460" y="16" fill="#606078" font-size="11" text-anchor="middle">Capacity Factor (% of time generating at rated output) — US averages 2018–2023</text>
+      <!-- Annotation -->
+      <rect x="88" y="72" width="104" height="20" fill="none" rx="3"/>
+      <text x="140" y="84" fill="#0c0c0f" font-size="9" font-weight="700" text-anchor="middle">Only nuclear matches AI</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <strong>The 24/7 CFE Gap:</strong> Google's 2023 Environmental Report disclosed that only 64% of its global electricity consumption was matched on an hourly basis with clean energy — despite annual net-zero claims. The gap between annual matching and hourly matching is enormous, and nuclear is the primary tool to close it for always-on AI workloads.
+  </div>
+</div>
+
+<!-- SECTION 2: FISSION BASICS -->
+<div class="section" id="s2">
+  <div class="section-hd">
+    <span class="section-num">1.5.2</span>
+    <h2>Fission Physics & Reactor Fundamentals</h2>
+  </div>
+
+  <p>To evaluate nuclear deals, investments, or risks, you need a working physics framework. The key insight: nuclear's energy density is extraordinary — 1 kg of U-235 produces energy equivalent to ~3,000 tonnes of coal. This massive ratio is why nuclear's fuel cost is nearly irrelevant relative to capital cost.</p>
+
+  <div class="math-block">
+    <span class="comment">// Nuclear energy density comparison</span><br>
+    <span class="val">U-235 fission energy</span>: 83.6 TJ/kg (terajoules per kilogram)<br>
+    <span class="val">Coal combustion</span>:   0.0294 TJ/kg<br>
+    <span class="result">Ratio</span>: 83.6 / 0.0294 ≈ 2,844× — uranium is 2,844× denser in energy than coal<br><br>
+    <span class="comment">// Fuel cost impact on LCOE</span><br>
+    Typical nuclear fuel cost: $5–8/MWh (of total ~$60–90/MWh new build LCOE)<br>
+    <span class="result">Fuel fraction ≈ 7–11%</span> — vs. natural gas where fuel = 70–80% of LCOE<br><br>
+    <span class="comment">// This inversion means nuclear's economics are CAPITAL-dominated, not fuel-dominated</span><br>
+    <span class="comment">// Interest rates matter far more than uranium prices for new nuclear economics</span>
+  </div>
+
+  <h3>The Fission Chain Reaction</h3>
+  <p>Nuclear fission splits heavy atomic nuclei (U-235 or Pu-239) when struck by a neutron, releasing 2–3 new neutrons plus ~200 MeV of energy per fission event. These neutrons can trigger further fissions, creating a chain reaction. The key control variable is the <strong>neutron multiplication factor k</strong>: k=1 is criticality (steady state), k&lt;1 is sub-critical (reaction dies), k&gt;1 is super-critical (runaway — weapons territory).</p>
+
+  <div class="diagram">
+    <h4>Figure 1.5.2 — Light Water Reactor Architecture (LWR — 70% of World Fleet)</h4>
+    <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="380" fill="#13131a" rx="8"/>
+      <!-- Reactor pressure vessel -->
+      <rect x="60" y="60" width="200" height="260" fill="rgba(245,200,66,.08)" stroke="#f5c842" stroke-width="2" rx="8"/>
+      <text x="160" y="50" fill="#f5c842" font-size="12" font-weight="700" text-anchor="middle">REACTOR VESSEL</text>
+      <!-- Fuel rods -->
+      <rect x="90" y="90" width="18" height="160" fill="rgba(245,200,66,.5)" rx="2"/>
+      <rect x="118" y="90" width="18" height="160" fill="rgba(245,200,66,.5)" rx="2"/>
+      <rect x="146" y="90" width="18" height="160" fill="rgba(245,200,66,.5)" rx="2"/>
+      <rect x="174" y="90" width="18" height="160" fill="rgba(245,200,66,.5)" rx="2"/>
+      <rect x="202" y="90" width="18" height="160" fill="rgba(245,200,66,.5)" rx="2"/>
+      <text x="160" y="268" fill="#f5c842" font-size="10" text-anchor="middle">Fuel Assemblies (UO₂)</text>
+      <!-- Control rods -->
+      <rect x="104" y="80" width="6" height="120" fill="#ff4466" rx="1"/>
+      <rect x="132" y="80" width="6" height="120" fill="#ff4466" rx="1"/>
+      <rect x="160" y="80" width="6" height="120" fill="#ff4466" rx="1"/>
+      <rect x="188" y="80" width="6" height="120" fill="#ff4466" rx="1"/>
+      <text x="160" y="220" fill="#ff4466" font-size="9" text-anchor="middle">Control Rods (B4C)</text>
+      <!-- Coolant in/out arrows -->
+      <path d="M260 170 L310 170" fill="none" stroke="#00ffff" stroke-width="2" marker-end="url(#arr-c)"/>
+      <defs><marker id="arr-c" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#00ffff"/></marker></defs>
+      <path d="M260 230 L310 230" fill="none" stroke="#00ffff" stroke-width="2" stroke-dasharray="4,2"/>
+      <text x="268" y="163" fill="#00ffff" font-size="9">Hot coolant out</text>
+      <text x="264" y="250" fill="#00ffff" font-size="9">Cold coolant in</text>
+      <!-- Steam generator (PWR) -->
+      <rect x="310" y="120" width="120" height="140" fill="rgba(0,102,255,.08)" stroke="#0066ff" stroke-width="1.5" rx="6"/>
+      <text x="370" y="145" fill="#6699ff" font-size="10" text-anchor="middle" font-weight="700">STEAM</text>
+      <text x="370" y="158" fill="#6699ff" font-size="10" text-anchor="middle" font-weight="700">GENERATOR</text>
+      <text x="370" y="175" fill="#a0a0b8" font-size="9" text-anchor="middle">(Heat exchanger)</text>
+      <text x="370" y="195" fill="#606078" font-size="9" text-anchor="middle">Primary→Secondary</text>
+      <text x="370" y="210" fill="#606078" font-size="9" text-anchor="middle">loop separation</text>
+      <!-- Turbine -->
+      <ellipse cx="540" cy="190" rx="60" ry="45" fill="rgba(0,232,122,.06)" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="540" y="185" fill="#00e87a" font-size="10" text-anchor="middle" font-weight="700">TURBINE</text>
+      <text x="540" y="200" fill="#00e87a" font-size="9" text-anchor="middle">~1,500 RPM</text>
+      <!-- Generator -->
+      <rect x="630" y="160" width="90" height="60" fill="rgba(0,232,122,.08)" stroke="#00e87a" stroke-width="1.5" rx="6"/>
+      <text x="675" y="187" fill="#00e87a" font-size="10" text-anchor="middle" font-weight="700">GENERATOR</text>
+      <text x="675" y="200" fill="#606078" font-size="9" text-anchor="middle">~1 GW output</text>
+      <!-- Grid out -->
+      <path d="M720 190 L790 190" fill="none" stroke="#00ffff" stroke-width="2.5"/>
+      <text x="800" y="186" fill="#00ffff" font-size="11" font-weight="700">⚡ Grid</text>
+      <!-- Condenser -->
+      <rect x="490" y="268" width="120" height="40" fill="rgba(160,160,184,.06)" stroke="#a0a0b8" stroke-width="1" rx="4"/>
+      <text x="550" y="291" fill="#a0a0b8" font-size="9" text-anchor="middle">Condenser (steam→water)</text>
+      <!-- Cooling tower -->
+      <path d="M650 308 L680 308 L680 340 L650 340 L650 308" fill="rgba(0,102,255,.08)" stroke="#0066ff" stroke-width="1"/>
+      <text x="665" y="326" fill="#6699ff" font-size="9" text-anchor="middle">Cooling</text>
+      <text x="665" y="337" fill="#6699ff" font-size="9" text-anchor="middle">Tower</text>
+      <!-- Efficiency label -->
+      <text x="160" y="345" fill="#606078" font-size="10" text-anchor="middle">Typical thermal efficiency: 33–36%</text>
+      <text x="160" y="360" fill="#f5c842" font-size="9" text-anchor="middle">(Carnot limit ~47% at typical ΔT)</text>
+      <!-- Flow arrows steam -->
+      <path d="M430 170 L480 170" fill="none" stroke="#aaa" stroke-width="1.5" marker-end="url(#arr-s)"/>
+      <defs><marker id="arr-s" markerWidth="6" markerHeight="4" refX="4" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#aaa"/></marker></defs>
+      <text x="455" y="164" fill="#a0a0b8" font-size="9" text-anchor="middle">Steam</text>
+    </svg>
+  </div>
+
+  <h3>Reactor Types in Global Fleet</h3>
+  <p>Understanding reactor types matters for evaluating safety profiles, fuel requirements, and the SMR designs being pitched to hyperscalers.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Coolant/Moderator</th><th>% World Fleet</th><th>Key Examples</th><th>Key Characteristic</th></tr></thead>
+      <tbody>
+        <tr><td>Pressurized Water Reactor (PWR)</td><td>Light water (both)</td><td>~70%</td><td>Westinghouse AP1000, VVER</td><td>Dominant design; two coolant loops; 315°C outlet</td></tr>
+        <tr><td>Boiling Water Reactor (BWR)</td><td>Light water (both)</td><td>~15%</td><td>GE-Hitachi ESBWR</td><td>Single loop; steam directly to turbine; simpler</td></tr>
+        <tr><td>CANDU (Heavy Water)</td><td>Heavy water (D₂O)</td><td>~7%</td><td>OPG Darlington</td><td>Refuel online; natural uranium fuel; high complexity</td></tr>
+        <tr><td>Gas-Cooled (AGR/HTGR)</td><td>CO₂ or He gas</td><td>~3%</td><td>UK Magnox fleet</td><td>High outlet temp; possible industrial heat use</td></tr>
+        <tr><td>Fast Neutron Reactor</td><td>Sodium or lead</td><td>&lt;1%</td><td>Russia BN-800</td><td>Breeds fuel; burns waste; not yet commercial-scale</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Thermal Efficiency Note:</strong> Nuclear plants convert ~33–36% of thermal energy to electricity — lower than modern gas turbines (60% combined cycle) due to lower steam temperatures. This is a fundamental thermodynamic constraint, not a failure of engineering. The waste heat (64–67% of thermal output) goes to cooling water — an area where data center waste heat integration is being explored for district heating.
+  </div>
+</div>
+
+<!-- SECTION 3: SMRs -->
+<div class="section" id="s3">
+  <div class="section-hd">
+    <span class="section-num">1.5.3</span>
+    <h2>Small Modular Reactors (SMRs): The Promise & Reality</h2>
+  </div>
+
+  <p>SMRs — generally defined as reactors below 300 MWe output — represent a fundamental rethinking of nuclear economics. The premise: factory-build modular components, reduce on-site construction complexity, and achieve economies of series production rather than economies of scale. Whether this premise translates into competitive LCOE remains the central unresolved question.</p>
+
+  <div class="two-col">
+    <div class="info-card gold-card">
+      <h3>The Traditional Nuclear Cost Problem</h3>
+      <p>Large nuclear (1+ GW) has seen cost <em>escalation</em> rather than learning curves. Georgia's Vogtle Units 3&4 — the last US nuclear build — came in at $35B+ vs. original $14B estimate; a 2.5× overrun. South Korean and Chinese builds fare better due to standardization and serial construction, but Western one-off builds are economically challenged. SMRs attempt to break this pattern.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>The SMR Promise: Modular Economics</h3>
+      <p>SMR thesis: build reactor modules in controlled factory environments (like aircraft engines), ship to site, assemble. After the first 10–20 units, learning-curve cost reductions of 10–15% per doubling of units should apply. Target LCOE: $50–80/MWh for first commercial units, declining to $40–60/MWh at scale. Compare: existing nuclear at $12–18/MWh, new large nuclear $60–150/MWh.</p>
+    </div>
+  </div>
+
+  <h3>The SMR Landscape (Key Players for AI Contracts)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Company</th><th>Reactor Type</th><th>Size (MWe)</th><th>Status</th><th>AI Contracts</th><th>Key Risk</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>NuScale Power</strong><br><span style="font-size:12px;color:var(--t3)">NYSE: SMR</span></td>
+          <td>LWR (iPWR), light water</td>
+          <td>77 MWe/module (×12 = 924)</td>
+          <td><span class="tag tag-red">Challenged</span></td>
+          <td>Cancelled UAMPS Carbon Free Power Project (2023)</td>
+          <td>First-of-a-kind cost overruns; $89/MWh estimate deemed uncompetitive vs. Inflation Reduction Act wind/solar</td>
+        </tr>
+        <tr>
+          <td><strong>TerraPower</strong><br><span style="font-size:12px;color:var(--t3)">Private (Gates-backed)</span></td>
+          <td>Natrium™ — sodium fast reactor + molten salt thermal storage</td>
+          <td>345 MWe base (+500 MWh thermal storage)</td>
+          <td><span class="tag tag-gold">Permitted</span></td>
+          <td>DOE Advanced Reactor Demonstration; Wyoming Kemmerer site breaking ground 2024</td>
+          <td>Fuel supply issues (HALEU requires Russian enrichment alternative); first of kind</td>
+        </tr>
+        <tr>
+          <td><strong>X-energy</strong><br><span style="font-size:12px;color:var(--t3)">Private (Amazon-backed)</span></td>
+          <td>Xe-100 — pebble bed HTGR</td>
+          <td>80 MWe/module (×4 = 320)</td>
+          <td><span class="tag tag-gold">Pre-licensing</span></td>
+          <td>Amazon $500M investment; DOE ARDP recipient</td>
+          <td>Novel fuel form (TRISO pebbles); no commercial precedent in US; 2029 target ambitious</td>
+        </tr>
+        <tr>
+          <td><strong>Kairos Power</strong><br><span style="font-size:12px;color:var(--t3)">Private (Google-backed)</span></td>
+          <td>Fluoride salt-cooled HTGR (KP-FHR)</td>
+          <td>140 MWe/module</td>
+          <td><span class="tag tag-green">Demonstration Licensed</span></td>
+          <td>Google PPA for 500 MWe by 2030 (7 reactors); first advanced reactor NRC construction permit (Hermes)</td>
+          <td>Fluoride salt cooling unproven at scale; TRISO fuel supply; timeline risk</td>
+        </tr>
+        <tr>
+          <td><strong>Oklo</strong><br><span style="font-size:12px;color:var(--t3)">NYSE: OKLO (SPAC)</span></td>
+          <td>Aurora — microreactor, sodium fast</td>
+          <td>15–50 MWe (very small)</td>
+          <td><span class="tag tag-red">NRC License Denied (2022)</span></td>
+          <td>Signed LOIs with data center operators; relaunched application 2023; OpenAI CEO Sam Altman is Chairman</td>
+          <td>License denied on safety analysis gaps; reapplication; HALEU fuel dependency; microreactor economics unclear</td>
+        </tr>
+        <tr>
+          <td><strong>Westinghouse AP300</strong><br><span style="font-size:12px;color:var(--t3)">Private (Brookfield-owned)</span></td>
+          <td>Light water PWR (scaled AP1000)</td>
+          <td>300 MWe</td>
+          <td><span class="tag tag-blue">Design Phase</span></td>
+          <td>Multiple utility LOIs; leverages proven AP1000 design/NRC approval</td>
+          <td>Not truly modular factory-built; most likely to achieve early commercial success due to LWR heritage</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>HALEU Problem:</strong> Many advanced SMR designs require High-Assay Low-Enriched Uranium (HALEU) — enriched to 5–20% U-235 vs. standard 3–5%. Currently, only Russia's Rosatom enriches HALEU at commercial scale. Post-Ukraine sanctions, a Western HALEU supply chain must be built from scratch — a multi-billion dollar infrastructure gap that the DOE is funding but that represents a critical timeline risk for all HALEU-dependent SMRs.
+  </div>
+
+  <div class="math-block">
+    <span class="comment">// SMR cost per MWe: key comparison</span><br>
+    Large nuclear (Vogtle 3&amp;4):   <span class="val">~$18,000/kWe</span> installed (worst case US)<br>
+    Korean APR-1400 (UAE):         <span class="val">~$5,500/kWe</span> installed<br>
+    NuScale first-of-kind:         <span class="val">~$8,000–12,000/kWe</span> estimated<br>
+    NuScale at 10th unit:          <span class="val">~$5,000–7,000/kWe</span> target<br>
+    Gas CCGT (combined cycle):     <span class="val">~$1,000–1,200/kWe</span><br><br>
+    <span class="comment">// Capital cost per MWe × capacity factor → LCOE (simplified)</span><br>
+    At 10% WACC, 60-yr life, 92% CF:<br>
+    <span class="val">$8,000/kWe</span> → ~<span class="result">$75–90/MWh LCOE</span> (FOAK SMR target)<br>
+    <span class="val">$5,000/kWe</span> → ~<span class="result">$45–55/MWh LCOE</span> (at scale target)
+  </div>
+</div>
+
+<!-- SECTION 4: DEALS & PPAs -->
+<div class="section" id="s4">
+  <div class="section-hd">
+    <span class="section-num">1.5.4</span>
+    <h2>Hyperscaler Nuclear Deals: Structures & Economics</h2>
+  </div>
+
+  <p>Since 2023, hyperscalers have signed nuclear deals totaling tens of billions of dollars in committed spend. Understanding their structure reveals why these deals are economically rational — and what risks the buyers are accepting.</p>
+
+  <h3>The Three Mile Island Restart: A Template</h3>
+  <p>In September 2023, Microsoft signed a 20-year Power Purchase Agreement with Constellation Energy to restart Unit 1 of Three Mile Island (TMI) — which had been shut down for economic reasons in 2019, not safety reasons. This was the first major AI-nuclear deal and set the template for subsequent transactions.</p>
+
+  <div class="diagram">
+    <h4>Figure 1.5.3 — Nuclear PPA Structure: Microsoft / Constellation TMI Deal</h4>
+    <svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="280" fill="#13131a" rx="8"/>
+      <!-- Constellation box -->
+      <rect x="30" y="80" width="160" height="120" fill="rgba(245,200,66,.08)" stroke="#f5c842" stroke-width="1.5" rx="8"/>
+      <text x="110" y="105" fill="#f5c842" font-size="12" font-weight="700" text-anchor="middle">CONSTELLATION</text>
+      <text x="110" y="120" fill="#606078" font-size="10" text-anchor="middle">Plant Operator</text>
+      <text x="110" y="140" fill="#a0a0b8" font-size="10" text-anchor="middle">TMI Unit 1</text>
+      <text x="110" y="155" fill="#a0a0b8" font-size="10" text-anchor="middle">~835 MWe</text>
+      <text x="110" y="170" fill="#00e87a" font-size="10" text-anchor="middle">~$250M restart capex</text>
+      <text x="110" y="185" fill="#a0a0b8" font-size="10" text-anchor="middle">Online Sept 2028</text>
+      <!-- Microsoft box -->
+      <rect x="360" y="80" width="160" height="120" fill="rgba(0,102,255,.08)" stroke="#0066ff" stroke-width="1.5" rx="8"/>
+      <text x="440" y="105" fill="#6699ff" font-size="12" font-weight="700" text-anchor="middle">MICROSOFT</text>
+      <text x="440" y="120" fill="#606078" font-size="10" text-anchor="middle">PPA Buyer</text>
+      <text x="440" y="140" fill="#a0a0b8" font-size="10" text-anchor="middle">20-year contract</text>
+      <text x="440" y="155" fill="#a0a0b8" font-size="10" text-anchor="middle">Fixed price + escalator</text>
+      <text x="440" y="170" fill="#a0a0b8" font-size="10" text-anchor="middle">~$80–100/MWh est.</text>
+      <text x="440" y="185" fill="#00e87a" font-size="10" text-anchor="middle">24/7 CFE credits</text>
+      <!-- PJM Grid box -->
+      <rect x="700" y="80" width="160" height="120" fill="rgba(255,255,255,.04)" stroke="#1e1e2e" stroke-width="1.5" rx="8"/>
+      <text x="780" y="105" fill="#a0a0b8" font-size="12" font-weight="700" text-anchor="middle">PJM GRID</text>
+      <text x="780" y="120" fill="#606078" font-size="10" text-anchor="middle">Transmission</text>
+      <text x="780" y="140" fill="#a0a0b8" font-size="10" text-anchor="middle">Power flows to</text>
+      <text x="780" y="155" fill="#a0a0b8" font-size="10" text-anchor="middle">Microsoft data</text>
+      <text x="780" y="170" fill="#a0a0b8" font-size="10" text-anchor="middle">centers in PJM</text>
+      <text x="780" y="185" fill="#606078" font-size="10" text-anchor="middle">region (NVA, etc.)</text>
+      <!-- Arrows -->
+      <path d="M190 140 L360 140" fill="none" stroke="#00ffff" stroke-width="1.5" marker-end="url(#arr-ppa)"/>
+      <defs><marker id="arr-ppa" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#00ffff"/></marker></defs>
+      <text x="275" y="133" fill="#00ffff" font-size="10" text-anchor="middle">Power +</text>
+      <text x="275" y="145" fill="#00ffff" font-size="10" text-anchor="middle">EACs (RECs equiv.)</text>
+      <path d="M520 140 L700 140" fill="none" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arr-ppa2)"/>
+      <defs><marker id="arr-ppa2" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#f5c842"/></marker></defs>
+      <text x="610" y="133" fill="#f5c842" font-size="10" text-anchor="middle">Cash payment</text>
+      <text x="610" y="145" fill="#f5c842" font-size="10" text-anchor="middle">to Constellation</text>
+      <!-- Return arrow -->
+      <path d="M520 155 L360 155" fill="none" stroke="#a0a0b8" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr-ppa3)"/>
+      <defs><marker id="arr-ppa3" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#a0a0b8"/></marker></defs>
+      <text x="275" y="175" fill="#606078" font-size="9" text-anchor="middle">Note: power physically flows</text>
+      <text x="275" y="186" fill="#606078" font-size="9" text-anchor="middle">through grid, not directly</text>
+      <text x="275" y="197" fill="#606078" font-size="9" text-anchor="middle">to MSFT's buildings</text>
+      <!-- IRA context -->
+      <rect x="30" y="220" width="840" height="40" fill="rgba(0,232,122,.06)" rx="6"/>
+      <text x="450" y="238" fill="#00e87a" font-size="11" text-anchor="middle" font-weight="600">Key context: Inflation Reduction Act (2022) adds $15/MWh Production Tax Credit for existing nuclear → makes restart economics viable</text>
+      <text x="450" y="252" fill="#606078" font-size="10" text-anchor="middle">Without IRA nuclear PTC, TMI restart likely uneconomic. The PPA + IRA PTC together create a bankable revenue stack for Constellation.</text>
+    </svg>
+  </div>
+
+  <h3>Major AI Nuclear Deals (2023–2025)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Buyer</th><th>Counterparty</th><th>Capacity</th><th>Term</th><th>Type</th><th>Announced</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Microsoft</strong></td><td>Constellation Energy (TMI restart)</td><td>835 MWe</td><td>20 yr</td><td>Existing nuclear restart PPA</td><td>Sept 2023</td></tr>
+        <tr><td><strong>Google</strong></td><td>Kairos Power (KP-FHR SMR)</td><td>500 MWe (7 reactors)</td><td>Long-term</td><td>SMR PPA — first ever</td><td>Oct 2024</td></tr>
+        <tr><td><strong>Amazon</strong></td><td>Talen Energy (Susquehanna nuclear campus)</td><td>960 MWe</td><td>Long-term</td><td>Direct campus colocation PPA</td><td>Mar 2023</td></tr>
+        <tr><td><strong>Amazon</strong></td><td>X-energy (Xe-100 SMR)</td><td>~5 GW long-term</td><td>Open-ended</td><td>Investment + offtake commitment</td><td>Dec 2023</td></tr>
+        <tr><td><strong>Microsoft</strong></td><td>Multiple utilities (reactivated/new)</td><td>Various</td><td>Various</td><td>Portfolio approach; 24/7 CFE compliance</td><td>2024–25</td></tr>
+        <tr><td><strong>Oracle</strong></td><td>SMR developers (undisclosed)</td><td>1+ GW</td><td>TBD</td><td>Planning 3 SMR campus</td><td>2024</td></tr>
+        <tr><td><strong>Meta</strong></td><td>Nuclear (RFP issued)</td><td>1–4 GW sought</td><td>TBD</td><td>Open RFP for nuclear capacity anywhere in US</td><td>2024</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout blue">
+    <strong>The Talen/Amazon FERC Controversy:</strong> Amazon's deal to buy power directly from Talen Energy's Susquehanna nuclear plant via a dedicated interconnection — bypassing the PJM grid — was initially approved then overturned by FERC. The regulator ruled it violated tariff rules requiring nuclear plants to sell power through the grid. This highlights a key structural barrier: US transmission rules were designed for grid-injected power, not direct plant-to-facility sales. The Talen deal had to be restructured as a standard grid PPA.
+  </div>
+
+  <h3>PPA vs. Direct Ownership: Trade-offs</h3>
+  <div class="two-col">
+    <div class="info-card">
+      <h3>Power Purchase Agreement (PPA)</h3>
+      <p><strong>Structure:</strong> Long-term contract (10–25 yr) to buy power at fixed price + escalator from a utility or operator. Hyperscaler doesn't own the plant.</p>
+      <p style="margin-top:8px;"><strong>Pros:</strong> Off-balance-sheet; operator bears construction/regulatory risk; immediate credit toward 24/7 CFE.</p>
+      <p style="margin-top:8px;"><strong>Cons:</strong> Price exposure if market power falls; no control over operations; PPA counterparty credit risk; limited supply available.</p>
+    </div>
+    <div class="info-card">
+      <h3>Direct Ownership / Equity Investment</h3>
+      <p><strong>Structure:</strong> Hyperscaler invests equity in reactor developer; may receive equity in project company. Amazon/X-energy is the archetype.</p>
+      <p style="margin-top:8px;"><strong>Pros:</strong> Control over fuel source; competitive advantage if SMRs succeed; potential upside if technology proves out; dedicated power.</p>
+      <p style="margin-top:8px;"><strong>Cons:</strong> Balance sheet capital at risk; regulatory complexity; technology risk; illiquid investment; many years to first electron.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: URANIUM -->
+<div class="section" id="s5">
+  <div class="section-hd">
+    <span class="section-num">1.5.5</span>
+    <h2>The Uranium Supply Chain</h2>
+  </div>
+
+  <p>The AI nuclear boom is fundamentally a uranium bull thesis. Understanding the uranium supply chain — from mine to reactor — is essential for investors evaluating nuclear energy plays, because the fuel economics are quite different from any other energy sector.</p>
+
+  <div class="diagram">
+    <h4>Figure 1.5.4 — Uranium Supply Chain: Mine to Reactor</h4>
+    <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="200" fill="#13131a" rx="8"/>
+      <!-- Step 1: Mining -->
+      <rect x="20" y="60" width="130" height="80" fill="rgba(245,200,66,.08)" stroke="#f5c842" stroke-width="1.5" rx="6"/>
+      <text x="85" y="88" fill="#f5c842" font-size="11" font-weight="700" text-anchor="middle">MINING</text>
+      <text x="85" y="103" fill="#a0a0b8" font-size="10" text-anchor="middle">U₃O₈ ore</text>
+      <text x="85" y="116" fill="#606078" font-size="9" text-anchor="middle">KAZ, Canada,</text>
+      <text x="85" y="128" fill="#606078" font-size="9" text-anchor="middle">Australia, Namibia</text>
+      <!-- Arrow -->
+      <path d="M150 100 L190 100" fill="none" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arru)"/>
+      <defs><marker id="arru" markerWidth="6" markerHeight="4" refX="4" refY="2" orient="auto"><polygon points="0 0,6 2,0 4" fill="#f5c842"/></marker></defs>
+      <text x="170" y="94" fill="#606078" font-size="9" text-anchor="middle">"yellowcake"</text>
+      <!-- Step 2: Conversion -->
+      <rect x="190" y="60" width="120" height="80" fill="rgba(245,200,66,.06)" stroke="#f5c842" stroke-width="1" rx="6"/>
+      <text x="250" y="88" fill="#f5c842" font-size="11" font-weight="700" text-anchor="middle">CONVERSION</text>
+      <text x="250" y="103" fill="#a0a0b8" font-size="10" text-anchor="middle">U₃O₈ → UF₆</text>
+      <text x="250" y="116" fill="#606078" font-size="9" text-anchor="middle">Cameco, Orano,</text>
+      <text x="250" y="128" fill="#606078" font-size="9" text-anchor="middle">ConverDyn</text>
+      <path d="M310 100 L350 100" fill="none" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arru)"/>
+      <text x="330" y="94" fill="#606078" font-size="9" text-anchor="middle">UF₆ gas</text>
+      <!-- Step 3: Enrichment -->
+      <rect x="350" y="60" width="130" height="80" fill="rgba(255,68,102,.08)" stroke="#ff4466" stroke-width="1.5" rx="6"/>
+      <text x="415" y="88" fill="#ff8899" font-size="11" font-weight="700" text-anchor="middle">ENRICHMENT</text>
+      <text x="415" y="103" fill="#a0a0b8" font-size="10" text-anchor="middle">0.7% → 3–5% U-235</text>
+      <text x="415" y="116" fill="#ff8899" font-size="9" text-anchor="middle">Urenco, Orano, USEC</text>
+      <text x="415" y="128" fill="#ff4466" font-size="9" text-anchor="middle">⚠ Rosatom ~35%</text>
+      <path d="M480 100 L520 100" fill="none" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arru)"/>
+      <text x="500" y="94" fill="#606078" font-size="9" text-anchor="middle">LEU</text>
+      <!-- Step 4: Fabrication -->
+      <rect x="520" y="60" width="130" height="80" fill="rgba(245,200,66,.06)" stroke="#f5c842" stroke-width="1" rx="6"/>
+      <text x="585" y="88" fill="#f5c842" font-size="11" font-weight="700" text-anchor="middle">FABRICATION</text>
+      <text x="585" y="103" fill="#a0a0b8" font-size="10" text-anchor="middle">UO₂ fuel pellets</text>
+      <text x="585" y="116" fill="#606078" font-size="9" text-anchor="middle">→ fuel assemblies</text>
+      <text x="585" y="128" fill="#606078" font-size="9" text-anchor="middle">Westinghouse, Framatome</text>
+      <path d="M650 100 L690 100" fill="none" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arru)"/>
+      <text x="670" y="94" fill="#606078" font-size="9" text-anchor="middle">assemblies</text>
+      <!-- Step 5: Reactor -->
+      <rect x="690" y="60" width="100" height="80" fill="rgba(0,232,122,.08)" stroke="#00e87a" stroke-width="1.5" rx="6"/>
+      <text x="740" y="88" fill="#00e87a" font-size="11" font-weight="700" text-anchor="middle">REACTOR</text>
+      <text x="740" y="103" fill="#a0a0b8" font-size="10" text-anchor="middle">~18–24 month</text>
+      <text x="740" y="116" fill="#a0a0b8" font-size="10" text-anchor="middle">fuel cycle</text>
+      <text x="740" y="128" fill="#00e87a" font-size="10" text-anchor="middle">⚡ Power</text>
+      <!-- Bottleneck label -->
+      <text x="415" y="170" fill="#ff4466" font-size="11" text-anchor="middle" font-weight="700">⚠ KEY BOTTLENECK: Western enrichment capacity tight; HALEU supply chain nonexistent</text>
+      <!-- Cameco label -->
+      <text x="85" y="170" fill="#f5c842" font-size="10" text-anchor="middle">Kazatomprom ~45%</text>
+      <text x="85" y="183" fill="#f5c842" font-size="10" text-anchor="middle">world supply</text>
+    </svg>
+  </div>
+
+  <div class="two-col" style="margin-top:20px;">
+    <div class="info-card gold-card">
+      <h3>The Kazatomprom Concentration Risk</h3>
+      <p>Kazakhstan's state-owned Kazatomprom supplies ~45% of global uranium. Despite being a US-allied country, the supply chain runs through Russia (conversion/enrichment) in many cases. The 2022 Kazakhstan coup attempt and ongoing Russian transit dependence represents a significant geopolitical risk that uranium investors watch closely. Cameco (Canada, ~15% share) is the primary Western alternative.</p>
+    </div>
+    <div class="info-card red-card">
+      <h3>Enrichment: The Rosatom Problem</h3>
+      <p>Russia's Rosatom controls ~35% of global enrichment capacity (SWU — Separative Work Units). The US relied on Rosatom for ~20% of enrichment needs before the Prohibiting Russian Uranium Imports Act (2024). Western enrichment expansion (Centrus/UUSA HALEU, Urenco expansion) takes 5–10 years to build. This is the hardest bottleneck in the nuclear supply chain and a key risk for SMR timelines.</p>
+    </div>
+  </div>
+
+  <div class="math-block">
+    <span class="comment">// Uranium demand math: AI-driven nuclear addition</span><br>
+    One 1 GWe nuclear plant consumes ≈ <span class="val">200 tonnes</span> U₃O₈/year<br>
+    AI nuclear PPAs announced 2023–25: ≈ <span class="val">10–15 GWe</span> in long-term commitments<br>
+    Additional annual U₃O₈ demand: <span class="val">2,000–3,000 t/yr</span><br>
+    Current global production: ≈ <span class="val">58,000 t/yr</span> (2023)<br>
+    <span class="result">Incremental demand increase: ~3.5–5.2%</span> from AI nuclear alone<br><br>
+    <span class="comment">// But: existing supply deficit predates AI</span><br>
+    Global demand (2023): ~<span class="val">65,000 t</span><br>
+    Global mine supply (2023): ~<span class="val">58,000 t</span><br>
+    <span class="result">Structural deficit: ~7,000 t/yr</span> — filled by secondary sources (HEU downblend, inventories)<br>
+    <span class="comment">// Inventories are finite; a multi-year bull market in uranium is underway</span>
+  </div>
+</div>
+
+<!-- SECTION 6: FUSION -->
+<div class="section" id="s6">
+  <div class="section-hd">
+    <span class="section-num">1.5.6</span>
+    <h2>Fusion: The Long Game</h2>
+  </div>
+
+  <p>Nuclear fusion — combining light nuclei (deuterium + tritium) to release energy — is the "infinite clean energy" promise that has been "30 years away" for 70 years. However, 2022's NIF ignition milestone (more energy out than laser energy in) and massive private investment have genuinely changed the timeline debate. It still isn't likely to contribute meaningfully to AI power before 2040 at the earliest.</p>
+
+  <div class="two-col">
+    <div class="info-card gold-card">
+      <h3>⚛️ Why Fusion Is Different From Fission</h3>
+      <p>Fusion combines hydrogen isotopes (D-T reaction): <code style="background:rgba(0,0,0,.3);padding:2px 6px;border-radius:3px;font-size:12px;">D + T → He-4 + n + 17.6 MeV</code></p>
+      <p style="margin-top:8px;">No chain reaction possible — inherently safe. No long-lived radioactive waste (tritium half-life: 12 years). Fuel: deuterium from seawater (essentially unlimited); tritium bred from lithium. The challenge is purely engineering: sustaining plasma at 100+ million °C, net energy gain, and material survival in neutron flux.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>🏢 Private Fusion Landscape</h3>
+      <p>$6B+ invested in private fusion companies by 2024, led by:</p>
+      <ul style="margin-top:8px;font-size:13px;">
+        <li><strong>Commonwealth Fusion Systems</strong> (SPARC, high-temp superconducting magnets) — $2B raised; first commercial plant ARC target 2030s</li>
+        <li><strong>Helion Energy</strong> (Microsoft offtake agreement, unusual field-reversed configuration) — $2.2B raised from Sam Altman</li>
+        <li><strong>TAE Technologies, Tri Alpha Energy</strong> — alternate approaches</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>The Helion/Microsoft Deal:</strong> In 2021, Microsoft signed the world's first fusion power purchase agreement — with Helion Energy for 50 MW+ by 2028, with financial penalties if Helion misses the date. Helion's FRC approach is unproven at commercial scale. Most fusion experts consider 2028 grid power from Helion implausible, but the deal signals that hyperscalers are willing to bet on long-shot energy technologies. For investors: fusion is a 10–30 year optionality bet, not a near-term revenue catalyst.
+  </div>
+
+  <h3>Fusion Reality Check: Timeline vs. AI Needs</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Milestone</th><th>Status</th><th>Realistic Timeline</th><th>Relevance to AI Power</th></tr></thead>
+      <tbody>
+        <tr><td>Scientific breakeven (Q&gt;1 on input energy)</td><td><span class="tag tag-green">Achieved (NIF, 2022)</span></td><td>Done</td><td>Proof of concept only; laser ICF not suitable for power plants</td></tr>
+        <tr><td>Engineering breakeven (ITER Q≥10)</td><td><span class="tag tag-gold">In construction</span></td><td>2035–2039</td><td>Demonstrates sustained fusion; still experimental, not power plant</td></tr>
+        <tr><td>First private fusion demonstration</td><td><span class="tag tag-blue">Development</span></td><td>2030–2035 (optimistic)</td><td>CFS SPARC target; critical technical milestone</td></tr>
+        <tr><td>First commercial fusion plant</td><td><span class="tag tag-gray">Pre-design</span></td><td>2035–2045</td><td>First electrons to grid; likely &lt;100 MW pilot</td></tr>
+        <tr><td>Fusion at meaningful scale (GW)</td><td><span class="tag tag-gray">Concept</span></td><td>2045–2060</td><td>Too late for current AI infrastructure buildout</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTING -->
+<div class="section" id="s7">
+  <div class="section-hd">
+    <span class="section-num">1.5.7</span>
+    <h2>Investor Framework: Playing the Nuclear Renaissance</h2>
+  </div>
+
+  <p>The nuclear renaissance offers several distinct investment vectors with very different risk/reward profiles. Understanding the distinction between "who benefits from the nuclear revival right now" versus "who benefits if SMRs succeed" is essential for portfolio construction.</p>
+
+  <div class="three-col">
+    <div class="info-card green-card">
+      <h3>🟢 Near-Term (1–5 yr)</h3>
+      <p><strong>Existing nuclear operators:</strong> Constellation Energy (CEG), Vistra (VST), NRG Energy — own existing nuclear assets that are suddenly valuable. IRA production tax credits + AI PPAs = strong cash flow visibility.</p>
+      <p style="margin-top:8px;"><strong>Uranium producers:</strong> Cameco (CCJ), Kazatomprom (KAP.L), NexGen Energy (NXE) — structural supply deficit + AI demand premium = price appreciation. Uranium ETFs: URNM, URA.</p>
+    </div>
+    <div class="info-card gold-card">
+      <h3>🟡 Medium-Term (5–15 yr)</h3>
+      <p><strong>Nuclear engineering:</strong> Westinghouse (private), BWX Technologies (BWXT), Curtiss-Wright — SMR component manufacturers and nuclear services. BWXT in particular is a near-pure-play on US government + commercial nuclear.</p>
+      <p style="margin-top:8px;"><strong>Grid/transmission beneficiaries:</strong> Nuclear-adjacent infrastructure — substations, transformers, cable — needed regardless of which reactor type wins.</p>
+    </div>
+    <div class="info-card red-card">
+      <h3>🔴 High Risk (10–25 yr)</h3>
+      <p><strong>SMR developers:</strong> NuScale (SMR — de-SPAC), Oklo (OKLO — de-SPAC). Public SMR stocks are pre-revenue companies burning cash. NuScale's UAMPS cancellation showed the cost challenge. Both trade on narrative, not fundamentals. High volatility, binary outcomes.</p>
+      <p style="margin-top:8px;"><strong>Fusion ventures:</strong> Private (CFS, Helion) — venture stage, decade+ to revenue. Fascinating technology bet, but not a near-term energy solution.</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>The Constellation Thesis:</strong> Constellation Energy is arguably the clearest pure-play on AI-driven nuclear demand. It owns the largest fleet of US nuclear plants (~17% of US nuclear capacity), has locked in multi-decade PPAs with hyperscalers at premium prices, benefits directly from the IRA nuclear production tax credit, and is pursuing both TMI restart and uprates at existing facilities. CEG represents a way to own the nuclear renaissance with existing, operating assets — not technology risk.
+  </div>
+
+  <div class="takeaways">
+    <h3>⚛️ Key Takeaways: The Nuclear Renaissance</h3>
+    <div class="tk-item">
+      <span class="tk-icon">🎯</span>
+      <div class="tk-text"><strong>The AI-nuclear fit is structural, not cyclical.</strong> AI's 24/7 flat power demand perfectly matches nuclear's high capacity factor. This isn't a temporary trend — it reflects a permanent change in the grid's largest new load profile.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🏭</span>
+      <div class="tk-text"><strong>Existing nuclear wins near-term; SMRs are a 10-year bet.</strong> Existing plant restarts (TMI) and uprates benefit from IRA PTCs and hyperscaler premiums immediately. SMRs must still prove FOAK economics — NuScale's UAMPS cancellation was a warning shot.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">⚠️</span>
+      <div class="tk-text"><strong>HALEU supply chain is the critical SMR bottleneck.</strong> Without a Western HALEU supply chain, advanced SMRs (Natrium, Xe-100, Aurora) cannot deploy at scale. This single bottleneck could delay the entire SMR industry by 3–7 years beyond current estimates.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">💰</span>
+      <div class="tk-text"><strong>Uranium is in structural deficit before AI demand.</strong> Mine supply (~58,000 t/yr) already trails demand (~65,000 t/yr). AI nuclear commitments add incremental demand pressure on a market already drawing down inventories — classic setup for multi-year commodity bull cycle.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🌐</span>
+      <div class="tk-text"><strong>Geopolitical de-risking reshapes the supply chain.</strong> US and European efforts to diversify from Russian enrichment (Rosatom) and Kazakh uranium create investment opportunities in Western nuclear services — Cameco, Urenco, Centrus, BWX Technologies — for investors aligned with energy security themes.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🔬</span>
+      <div class="tk-text"><strong>Fusion is optionality, not utility.</strong> Private fusion investment and Microsoft/Helion deal signal serious intent, but commercial fusion power before 2040 is implausible under current trajectories. Value fusion plays on technology milestones and optionality, not near-term energy economics.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content-wrap -->
+
+<div style="max-width:1100px;margin:0 auto;">
+  <div class="pn-bar">
+    <a href="module-1-4-cooling.html" class="pn-link">
+      <span class="pn-dir">← Previous</span>
+      <span class="pn-title">1.4 Cooling Technology Deep Dive</span>
+    </a>
+    <a href="module-01-energy.html" class="pn-link" style="align-items:center;">
+      <span class="pn-dir">↑ Hub</span>
+      <span class="pn-title">Module 1 Overview</span>
+    </a>
+    <a href="module-1-6-renewables.html" class="pn-link" style="align-items:flex-end;">
+      <span class="pn-dir">Next →</span>
+      <span class="pn-title">1.6 Renewables & 24/7 Clean Energy</span>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <strong style="color:var(--t2);">The AI Stack</strong> — University-depth curriculum on AI infrastructure &amp; investing<br>
+  <span style="margin-top:6px;display:block;"><a href="module-01-energy.html">Module 1: Energy Infrastructure</a> · Sub-Module 1.5 of 7</span>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

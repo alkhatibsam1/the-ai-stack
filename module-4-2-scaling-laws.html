@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.2 Scaling Laws & Emergent Capabilities | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--sky);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--sky);background:rgba(0,212,255,.1);}
+.hero{padding:64px 24px 48px;max-width:900px;margin:0 auto;}
+.sm-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 14px;
+  font-size:11px;font-family:var(--font-h);font-weight:600;color:var(--sky);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;}
+.hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,48px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{color:var(--sky);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;}
+.content{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.section{margin-bottom:56px;}
+h2{font-family:var(--font-h);font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+h2 span{color:var(--sky);}
+h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:24px 0 10px;}
+p{color:var(--t2);margin-bottom:16px;line-height:1.75;font-size:15px;}
+strong{color:var(--t1);}
+.callout{background:var(--card);border-left:3px solid var(--sky);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:20px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;font-weight:500;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-purple{border-left-color:var(--purple);}
+.callout-purple .callout-label{color:var(--purple);}
+.callout-orange{border-left-color:var(--orange);}
+.callout-orange .callout-label{color:var(--orange);}
+.callout-red{border-left-color:var(--red);}
+.callout-red .callout-label{color:var(--red);}
+.math-block{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;}
+.math-block .math-label{font-size:11px;color:var(--t3);margin-bottom:12px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.05em;}
+.math-block .eq{color:var(--sky);font-size:15px;margin-bottom:8px;}
+.math-block p{font-family:var(--font-b);font-size:13px;color:var(--t3);margin:6px 0 0;font-style:italic;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+th{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;
+  background:rgba(0,212,255,.06);border-bottom:1px solid var(--border);text-align:left;}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,30,40,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.tag{display:inline-block;font-family:var(--font-m);font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;}
+.tag-sky{background:rgba(0,212,255,.12);color:var(--sky);}
+.tag-gold{background:rgba(245,200,66,.12);color:var(--gold);}
+.tag-green{background:rgba(0,232,122,.12);color:var(--green);}
+.tag-purple{background:rgba(153,102,255,.12);color:var(--purple);}
+.tag-red{background:rgba(255,68,68,.12);color:var(--red);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.info-card h3{font-size:15px;margin-top:0;margin-bottom:8px;}
+.info-card p{font-size:13px;margin-bottom:0;}
+.sky-card{border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.04);}
+.gold-card{border-color:rgba(245,200,66,.2);background:rgba(245,200,66,.04);}
+.purple-card{border-color:rgba(153,102,255,.2);background:rgba(153,102,255,.04);}
+.green-card{border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.04);}
+.red-card{border-color:rgba(255,68,68,.2);background:rgba(255,68,68,.04);}
+.invest-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(12,12,15,0));
+  border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:28px;margin-top:20px;}
+.invest-card h3{color:var(--sky);font-size:16px;margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--sky);font-size:9px;top:5px;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);padding-top:28px;margin-top:16px;}
+.page-nav a{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t3);
+  padding:10px 18px;border:1px solid var(--border);border-radius:8px;transition:all .2s;}
+.page-nav a:hover{color:var(--sky);border-color:rgba(0,212,255,.3);}
+.page-nav .next{color:var(--sky);border-color:rgba(0,212,255,.25);}
+/* scaling chart */
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px;margin:24px 0;}
+.chart-title{font-family:var(--font-h);font-size:13px;font-weight:600;color:var(--t2);
+  margin-bottom:16px;text-align:center;}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span></div>
+  <div class="nav-links">
+    <a href="module-04-foundation-models.html">M4: Models</a>
+    <a href="module-4-1-transformer.html">4.1 Transformer</a>
+    <a href="module-4-2-scaling-laws.html" class="active">4.2 Scaling</a>
+    <a href="module-4-3-alignment.html">4.3 Alignment</a>
+    <a href="module-4-4-frontier-labs.html">4.4 Labs</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sm-badge">Sub-Module 4.2 · Foundation Models</div>
+  <h1>Scaling Laws &<br><em>Emergent</em> Capabilities</h1>
+  <p class="hero-sub">The empirical laws that govern AI capability growth — from the original Kaplan scaling laws to the compute-optimal Chinchilla revision, and the emergent capabilities that appear suddenly at specific scale thresholds.</p>
+</div>
+
+<div class="content">
+
+<!-- SECTION 1: WHAT ARE SCALING LAWS -->
+<div class="section">
+  <h2><span>01 /</span> What Are Neural Scaling Laws?</h2>
+
+  <p>Scaling laws are empirical power-law relationships between model performance (measured as cross-entropy loss on held-out text) and three key resources: <strong>model parameters (N)</strong>, <strong>training data tokens (D)</strong>, and <strong>training compute (C)</strong>. The fundamental discovery, first described rigorously in Kaplan et al. (2020) at OpenAI, is that these relationships are remarkably smooth, predictable, and robust across many orders of magnitude.</p>
+
+  <p>This predictability is profound. Unlike most engineering domains where extrapolation is unreliable, scaling laws allow you to predict — before spending billions of dollars — roughly what capability a model trained with X compute will achieve. This predictability is the engine that drives the AI arms race: labs can forecast that a training run 10× larger will yield measurably better performance, justifying the capital expenditure.</p>
+
+  <div class="math-block">
+    <div class="math-label">Power-Law Scaling (Kaplan et al., 2020)</div>
+    <div class="eq">L(N) ∝ N<sup>−α_N</sup> (α_N ≈ 0.076) — performance vs. parameters</div>
+    <div class="eq">L(D) ∝ D<sup>−α_D</sup> (α_D ≈ 0.095) — performance vs. data</div>
+    <div class="eq">L(C) ∝ C<sup>−α_C</sup> (α_C ≈ 0.050) — performance vs. compute</div>
+    <p>L: cross-entropy language modeling loss (lower = better)</p>
+    <p>These hold across 6+ orders of magnitude of compute, ~3 orders of parameters</p>
+    <p>Key implication: performance degrades as a smooth power law — no cliff edge, no wall</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Why Smooth Power Laws Matter</div>
+    <p>If capabilities improved irregularly or hit hard limits, R&D strategies would be unreliable. The smoothness of scaling laws means AI labs can essentially "buy" capability with compute — more money → more compute → predictably better model. This transforms AI development from research uncertainty into capital allocation. It also explains why frontier AI is now dominated by companies with access to massive capital: the path to capability is expensive but legible.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: CHINCHILLA -->
+<div class="section">
+  <h2><span>02 /</span> The Chinchilla Revision: Compute-Optimal Training</h2>
+
+  <p>The original Kaplan scaling laws suggested that given a fixed compute budget, it was better to train a <em>larger model for fewer steps</em>. This led to GPT-3 (175B parameters on 300B tokens), which was significantly over-parameterized relative to its training data. In 2022, DeepMind researchers Hoffmann et al. published a landmark paper — colloquially called "Chinchilla" after their test model — that revised this conclusion dramatically.</p>
+
+  <p>The Chinchilla paper ran 400 training runs across different model sizes and data quantities, holding total compute constant. The finding: <strong>model size and training tokens should scale proportionally</strong>. The optimal allocation is approximately 20 tokens per parameter. This revealed that most models at the time were significantly undertrained.</p>
+
+  <div class="math-block">
+    <div class="math-label">Chinchilla Compute-Optimal Scaling (Hoffmann et al., 2022)</div>
+    <div class="eq">N_opt ∝ C<sup>0.50</sup>, D_opt ∝ C<sup>0.50</sup></div>
+    <p>Equal scaling of parameters AND tokens with compute budget</p>
+    <p>Optimal tokens ≈ 20 × parameters (vs. ~1.7 tokens/param for GPT-3)</p>
+    <p>Chinchilla (70B params, 1.4T tokens) beats Gopher (280B, 300B tokens) at 4× fewer params</p>
+    <p>Implication: pre-Chinchilla models were overparameterized; post-Chinchilla models over-train on more data</p>
+  </div>
+
+  <!-- SVG: Scaling comparison chart -->
+  <svg viewBox="0 0 860 300" style="width:100%;max-width:860px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="430" y="26" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="14" font-weight="700">Model Size vs. Training Tokens: Historical & Chinchilla-Optimal</text>
+
+    <!-- Axes -->
+    <line x1="80" y1="240" x2="820" y2="240" stroke="#1e1e28" stroke-width="2"/>
+    <line x1="80" y1="40" x2="80" y2="240" stroke="#1e1e28" stroke-width="2"/>
+    <!-- X axis label -->
+    <text x="450" y="270" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">Training Tokens (scale: B → T)</text>
+    <!-- Y axis label (rotated) -->
+    <text x="30" y="140" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10" transform="rotate(-90,30,140)">Model Size (B params)</text>
+
+    <!-- Chinchilla optimal line -->
+    <line x1="80" y1="240" x2="820" y2="50" stroke="#00d4ff" stroke-width="2" stroke-dasharray="6,3" opacity=".7"/>
+    <text x="680" y="68" fill="#00d4ff" font-family="JetBrains Mono" font-size="10">Chinchilla optimal (20 tok/param)</text>
+
+    <!-- Models (position = parameter size Y, training tokens X) -->
+    <!-- GPT-3: 175B params, 300B tokens - small tokens, large params = above optimal line -->
+    <circle cx="160" cy="78" r="10" fill="rgba(153,102,255,.5)" stroke="#9966ff" stroke-width="2"/>
+    <text x="175" y="73" fill="#9966ff" font-family="Space Grotesk" font-size="11" font-weight="600">GPT-3</text>
+    <text x="175" y="86" fill="#606078" font-family="JetBrains Mono" font-size="9">175B / 300B tok</text>
+
+    <!-- Gopher: 280B, 300B tokens -->
+    <circle cx="160" cy="58" r="8" fill="rgba(255,68,68,.5)" stroke="#ff4444" stroke-width="2"/>
+    <text x="175" y="54" fill="#ff4444" font-family="Space Grotesk" font-size="11" font-weight="600">Gopher</text>
+    <text x="175" y="66" fill="#606078" font-family="JetBrains Mono" font-size="9">280B / 300B tok</text>
+
+    <!-- Chinchilla: 70B, 1.4T tokens - on optimal line -->
+    <circle cx="310" cy="135" r="10" fill="rgba(0,232,122,.5)" stroke="#00e87a" stroke-width="2"/>
+    <text x="325" y="130" fill="#00e87a" font-family="Space Grotesk" font-size="11" font-weight="600">Chinchilla</text>
+    <text x="325" y="143" fill="#606078" font-family="JetBrains Mono" font-size="9">70B / 1.4T tok</text>
+
+    <!-- Llama 3 70B: 70B params, 15T tokens - below line (overtrained) -->
+    <circle cx="650" cy="135" r="10" fill="rgba(245,200,66,.5)" stroke="#f5c842" stroke-width="2"/>
+    <text x="665" y="130" fill="#f5c842" font-family="Space Grotesk" font-size="11" font-weight="600">Llama 3 70B</text>
+    <text x="665" y="143" fill="#606078" font-family="JetBrains Mono" font-size="9">70B / 15T tok (~214 tok/param)</text>
+
+    <!-- Llama 3 8B: 8B params, 15T tokens - well below line -->
+    <circle cx="650" cy="205" r="8" fill="rgba(255,119,51,.5)" stroke="#ff7733" stroke-width="2"/>
+    <text x="665" y="200" fill="#ff7733" font-family="Space Grotesk" font-size="11" font-weight="600">Llama 3 8B</text>
+    <text x="665" y="213" fill="#606078" font-family="JetBrains Mono" font-size="9">8B / 15T tok</text>
+
+    <!-- GPT-4 estimate: ~1T (MoE) params, ~13T tokens -->
+    <circle cx="590" cy="65" r="12" fill="rgba(0,212,255,.4)" stroke="#00d4ff" stroke-width="2"/>
+    <text x="540" y="52" fill="#00d4ff" font-family="Space Grotesk" font-size="11" font-weight="600">GPT-4</text>
+    <text x="530" y="65" fill="#606078" font-family="JetBrains Mono" font-size="9">~1.8T MoE / ~13T tok</text>
+
+    <!-- Legend: above line = undertrained, below = overtrained -->
+    <rect x="82" y="42" width="130" height="40" rx="4" fill="rgba(153,102,255,.08)" stroke="#9966ff" stroke-width="1"/>
+    <text x="147" y="58" text-anchor="middle" fill="#9966ff" font-family="JetBrains Mono" font-size="9">ABOVE LINE</text>
+    <text x="147" y="72" text-anchor="middle" fill="#9966ff" font-family="JetBrains Mono" font-size="9">= Undertrained</text>
+
+    <rect x="82" y="185" width="130" height="40" rx="4" fill="rgba(245,200,66,.08)" stroke="#f5c842" stroke-width="1"/>
+    <text x="147" y="201" text-anchor="middle" fill="#f5c842" font-family="JetBrains Mono" font-size="9">BELOW LINE</text>
+    <text x="147" y="215" text-anchor="middle" fill="#f5c842" font-family="JetBrains Mono" font-size="9">= "Overtrained" (inference-optimal)</text>
+  </svg>
+
+  <h3>The Post-Chinchilla Shift: Inference-Optimal Training</h3>
+  <p>A critical insight emerged after Chinchilla: the paper optimized for training compute efficiency, not inference cost. But in deployment, a model is used millions of times — so the training cost is amortized over enormous inference volume. This means it can be rational to <strong>over-train smaller models</strong> beyond Chinchilla-optimal if the inference savings at deployment outweigh the extra training cost.</p>
+
+  <p>Meta's Llama models embody this philosophy: Llama 3 8B trained on 15T tokens (~1,875 tokens per parameter, vs. Chinchilla-optimal ~160) produces a model that fits on consumer hardware while matching the capability of larger models trained Chinchilla-optimally. The Phi series (Microsoft) pushed this further with "textbook-quality" data, achieving strong results with 3.8B parameters.</p>
+
+  <div class="callout callout-gold">
+    <div class="callout-label">Why This Matters for Inference Economics</div>
+    <p>A model trained to Chinchilla-optimal may produce lower loss, but serving it requires 4× the hardware of an equally capable but "over-trained" smaller model. For a company serving billions of API calls per month, the inference hardware cost dwarfs the training cost. This is why the industry has broadly shifted toward training smaller models for longer — the real optimization is lifetime total cost of model ownership, not training cost minimization.</p>
+  </div>
+</div>
+
+<!-- SECTION 3: EMERGENT CAPABILITIES -->
+<div class="section">
+  <h2><span>03 /</span> Emergent Capabilities: When Scale Changes Everything</h2>
+
+  <p>One of the most striking phenomena in large language model research is the appearance of <strong>emergent capabilities</strong> — abilities that simply do not exist below certain scale thresholds and then appear relatively suddenly. Unlike the smooth power-law improvement of perplexity (loss on text), some specific capabilities appear to follow a step-function pattern.</p>
+
+  <p>Wei et al. (2022) documented dozens of emergent abilities that appeared in models above approximately 10²²–10²³ FLOPs of training compute. These include few-shot arithmetic, chain-of-thought reasoning, word-in-context understanding, and multi-step logical reasoning.</p>
+
+  <table>
+    <thead>
+      <tr><th>Emergent Capability</th><th>Approx. Scale Threshold</th><th>Significance</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Few-shot learning</strong></td>
+        <td>~100B+ parameters</td>
+        <td>GPT-3 demonstrated that models could perform tasks from examples in the prompt without gradient updates — a major shift from fine-tuning paradigm</td>
+      </tr>
+      <tr>
+        <td><strong>Chain-of-thought reasoning</strong></td>
+        <td>~100B+ (only with prompting)</td>
+        <td>Models above ~100B could solve multi-step reasoning when prompted to "think step by step" — smaller models showed near-zero benefit from CoT prompting</td>
+      </tr>
+      <tr>
+        <td><strong>Multi-step arithmetic</strong></td>
+        <td>~5–60B (task-dependent)</td>
+        <td>Appeared near-random accuracy below threshold, then rapidly improved — classic step-function emergence pattern</td>
+      </tr>
+      <tr>
+        <td><strong>Calibrated uncertainty</strong></td>
+        <td>~100B+</td>
+        <td>Knowing what you don't know — smaller models confidently hallucinate; larger models more frequently express appropriate uncertainty</td>
+      </tr>
+      <tr>
+        <td><strong>Theory of mind</strong></td>
+        <td>~100B+ (GPT-4 class)</td>
+        <td>False-belief tasks (understanding that others have different beliefs) approached human-child performance in GPT-4 class models</td>
+      </tr>
+      <tr>
+        <td><strong>Complex coding</strong></td>
+        <td>GPT-4 / Claude 3 class</td>
+        <td>Writing complex multi-file software, debugging novel errors, implementing algorithms from descriptions — near-zero below frontier scale</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-orange">
+    <div class="callout-label">Debate: Are Emergent Capabilities Real?</div>
+    <p>Schaeffer et al. (2023) argued that emergent capabilities may be an artifact of discontinuous metrics rather than truly step-function capability gains. When measured with continuous metrics (rather than pass/fail), improvements are smooth. This matters for forecasting: if emergence is a measurement artifact, scaling may be more predictable than it appears. If emergence is real, capability forecasting is fundamentally harder — capabilities may appear suddenly at unpredictable scales.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: SCALING WALLS & LIMITS -->
+<div class="section">
+  <h2><span>04 /</span> The Scaling Debate: Walls, Plateaus & Limits</h2>
+
+  <p>As of late 2024–2025, the AI community is engaged in a serious debate about whether pre-training scaling is approaching diminishing returns. Several data points have fueled concern:</p>
+
+  <div class="two-col">
+    <div class="info-card red-card">
+      <h3>🚨 Signs of Potential Slowdown</h3>
+      <p>GPT-4 released March 2023. GPT-4o (May 2024) was not dramatically more capable on most benchmarks. Frontier benchmark saturation (MMLU hit 90%+ by multiple labs). Reports of diminishing data quality — internet text near exhaustion for training. OpenAI's GPT-5 timeline extending repeatedly.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>✅ Counter-Evidence: Scaling Continues</h3>
+      <p>o1/o3 reasoning models (test-time compute scaling) demonstrated new performance jumps. Claude 3.5 Sonnet substantially outperformed Opus 3 at much lower cost. Gemini 1.5 Flash showed efficient scaling. New architectures (MoE) unlock more parameters at same compute. Synthetic data generation partially relieves data constraints.</p>
+    </div>
+  </div>
+
+  <h3>Test-Time Compute Scaling: The New Frontier</h3>
+  <p>OpenAI's o1 model (September 2024) introduced a new scaling axis: rather than using more training compute, use more <strong>inference compute</strong> to reason through problems. By training models to spend longer "thinking" before answering (using chain-of-thought reasoning as a learned behavior via reinforcement learning), o1 achieved dramatic improvements on hard math and coding tasks without proportionally more training compute.</p>
+
+  <div class="math-block">
+    <div class="math-label">Two Dimensions of Compute Scaling</div>
+    <div class="eq">Training scaling: more C_train → better base model weights</div>
+    <div class="eq">Inference scaling: more C_inference → better answers per query</div>
+    <p>Kaplan / Chinchilla: describe training scaling laws only</p>
+    <p>Test-time scaling: spend more tokens generating intermediate reasoning steps</p>
+    <p>OpenAI o3: estimated ~$1,000–3,000 of inference compute per ARC-AGI task (deliberate search)</p>
+    <p>Tradeoff: inference scaling is expensive per query; training scaling is expensive once, amortized over all queries</p>
+  </div>
+
+  <div class="callout callout-purple">
+    <div class="callout-label">The "Intelligence Overhang" Thesis</div>
+    <p>Some researchers argue we are in an era where the base capabilities of frontier models significantly exceed what has been "unlocked" through post-training and prompting. Just as Chinchilla models demonstrated that previous models were dramatically under-trained, future post-training techniques may extract substantially more capability from existing model weights. DeepSeek-R1 was essentially a post-training breakthrough applied to an existing model that unlocked strong reasoning capability. This suggests the next major capability jumps may come from alignment/post-training innovation rather than pure pre-training scale.</p>
+  </div>
+</div>
+
+<!-- SECTION 5: INVESTOR FRAMEWORK -->
+<div class="section">
+  <h2><span>05 /</span> Investor Framework</h2>
+
+  <p>Scaling laws define the investment logic of frontier AI. Understanding them precisely changes how you evaluate lab strategy, capital allocation, and competitive dynamics.</p>
+
+  <div class="invest-card">
+    <h3>🔑 Scaling Law Insights for Investors</h3>
+    <ul class="invest-list">
+      <li><strong>Scaling laws justify the capex:</strong> The smooth power-law relationship between compute and capability is the analytical foundation for spending $5–10B on a single training run. Labs that have internalized these laws can predict capability returns on compute investment with reasonable confidence — this is the core calculation behind every major AI financing round.</li>
+      <li><strong>Data quality compounds at scale:</strong> As internet-text training data saturates, competitive advantage shifts to proprietary data — high-quality curated data that's not freely available. Companies with unique data flywheels (Roblox's game code, X's social conversations, Reddit, medical/scientific literature) have structural advantages that pure-compute labs cannot easily replicate.</li>
+      <li><strong>Test-time compute scaling changes unit economics:</strong> OpenAI's o-series models trade training cost for inference cost. Extremely capable reasoning on hard problems may require $1–10 of compute per query, fundamentally changing the pricing model from per-token to per-problem. This opens the door for value-based pricing (charge for the problem solved, not the tokens generated).</li>
+      <li><strong>Chinchilla over-training creates investable efficiency trends:</strong> The shift to "inference-optimal" training means capability increasingly resides in smaller, more efficient models. This compresses inference costs over time, expanding addressable markets (edge devices, real-time applications) while squeezing API pricing power.</li>
+      <li><strong>Synthetic data is the data wall solution:</strong> Self-play and synthetic data generation (using frontier models to generate training data for smaller models) may extend scaling beyond human-generated text limits. Labs with frontier models can generate proprietary training data that competitors cannot access — creating a compounding advantage.</li>
+      <li><strong>Benchmark saturation is a leading indicator:</strong> When a lab's models approach 90%+ on standard benchmarks (MMLU, HumanEval, etc.), the benchmarks stop differentiating. Watch for labs publishing new, harder evaluation suites — this is often a signal of confidence in a new capability threshold.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-4-1-transformer.html">← 4.1 Transformer</a>
+    <a href="module-4-3-alignment.html" class="next">4.3 Alignment →</a>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

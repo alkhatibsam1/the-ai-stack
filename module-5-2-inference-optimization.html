@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5.2 Inference Optimization — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--rose);}
+  .nav-back{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;}.nav-back:hover{color:var(--rose);}
+
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--rose);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;color:var(--t1);overflow-x:auto;line-height:1.8;}
+  .math-block .comment{color:var(--t3);}
+
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--rose);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--rose);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+
+  .callout{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--rose);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+
+  /* Quantization visual */
+  .quant-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0;}
+  .quant-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+  .quant-bits{font-family:var(--font-h);font-size:24px;font-weight:700;margin-bottom:4px;}
+  .quant-name{font-size:12px;color:var(--t3);margin-bottom:8px;}
+  .quant-size{font-family:var(--font-m);font-size:13px;color:var(--t1);margin-bottom:4px;}
+  .quant-note{font-size:11px;color:var(--t3);}
+  @media(max-width:600px){.quant-grid{grid-template-columns:1fr 1fr;}}
+
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px;}
+  .page-nav a:hover{color:var(--rose);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-05-training-mlops.html" class="nav-back">← Module 5: Training & MLOps</a>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5.2</div>
+  <h1>Inference <span class="accent">Optimization</span></h1>
+  <p>Serving AI models cheaply and fast. Inference is 70–90% of all AI compute costs — the techniques covered here directly determine gross margin for every AI product company.</p>
+</div>
+
+<div class="main">
+
+  <h2>The Inference Cost Problem</h2>
+  <p>Training a frontier model costs $50M–$1B+ and happens a few times per year. But <strong>serving</strong> that model to millions of users costs orders of magnitude more over its lifetime. GPT-4 reportedly costs ~$0.06 per 1K tokens to serve — at billions of daily queries, that's hundreds of millions in annual inference compute cost.</p>
+  <p>Inference has fundamentally different characteristics from training: it's <strong>memory bandwidth-bound</strong> (not compute-bound) because autoregressive generation processes one token at a time, waiting on the KV cache loaded from HBM each step. An H100 has 3.35 TB/s of HBM bandwidth — this is the true throughput ceiling for serving.</p>
+
+  <div class="math-block">
+<span class="comment">// Why inference is memory bandwidth-bound (not compute-bound)</span>
+Each token generation requires loading ALL model weights once:
+  Llama 3 70B @ FP16: ~140 GB weights
+  H100 HBM bandwidth: 3.35 TB/s
+  → Minimum latency per token: 140 GB / 3,350 GB/s ≈ 42 ms/token (single request)
+  → At 42 ms/token: max ~24 tokens/sec per GPU, single user
+
+Compute utilization without batching: &lt;5% of theoretical peak
+Batching multiple requests increases compute utilization to 30–60%
+  </div>
+
+  <h2>Quantization: Fewer Bits, Same Answers</h2>
+  <p>Quantization reduces model weight precision from FP16/BF16 to INT8, INT4, or lower. Since inference is bandwidth-bound, loading fewer bits per weight directly increases throughput. The challenge is maintaining accuracy when mapping continuous floating-point values to discrete integer bins.</p>
+
+  <div class="quant-grid">
+    <div class="quant-card">
+      <div class="quant-bits" style="color:#00d4ff;">FP16</div>
+      <div class="quant-name">Full precision</div>
+      <div class="quant-size">2 bytes/param</div>
+      <div class="quant-note">140 GB for 70B model</div>
+    </div>
+    <div class="quant-card">
+      <div class="quant-bits" style="color:#ff4488;">INT8</div>
+      <div class="quant-name">8-bit quant</div>
+      <div class="quant-size">1 byte/param</div>
+      <div class="quant-note">~0.2% quality loss</div>
+    </div>
+    <div class="quant-card">
+      <div class="quant-bits" style="color:#ff4488;">INT4</div>
+      <div class="quant-name">4-bit quant</div>
+      <div class="quant-size">0.5 bytes/param</div>
+      <div class="quant-note">~35 GB for 70B model</div>
+    </div>
+    <div class="quant-card">
+      <div class="quant-bits" style="color:#ffaa00;">2-bit</div>
+      <div class="quant-name">Extreme quant</div>
+      <div class="quant-size">0.25 bytes/param</div>
+      <div class="quant-note">Noticeable degradation</div>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// Key quantization methods</span>
+GPTQ:     Post-training quantization; minimize weight error per layer
+           Uses second-order Hessian information; INT4 with &lt;1% PPL increase
+
+AWQ:      Activation-aware weight quantization
+           Protect salient weights (high activation magnitude) from quantization
+           Better than GPTQ for low-bit (INT4/INT3); ~2× throughput vs FP16
+
+GGUF/llama.cpp: Mixed quantization formats (Q4_K_M, Q5_K_M, Q8_0)
+           K-quant: groups with per-block scales + mins
+           Enables running 70B on a MacBook Pro with M2 Ultra (192GB unified memory)
+  </div>
+
+  <h2>Continuous Batching & PagedAttention</h2>
+  <p>The fundamental challenge in serving LLMs is that different requests have different sequence lengths — you can't statically batch them without padding waste. <strong>Continuous batching</strong> solves this by dynamically inserting new requests into the batch as existing ones finish, rather than waiting for a full batch to complete.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Static batching (left) -->
+      <text x="180" y="25" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">Static Batching (Naive)</text>
+      <!-- Batch slot 1 -->
+      <rect x="20" y="35" width="180" height="30" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <rect x="20" y="35" width="90" height="30" rx="4" fill="rgba(255,68,136,.3)" stroke="none"/>
+      <text x="65" y="55" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="10">Req 1 (done)</text>
+      <rect x="110" y="38" width="90" height="24" rx="3" fill="#2a2a38" stroke="none"/>
+      <text x="155" y="55" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">PADDING</text>
+      <!-- Batch slot 2 -->
+      <rect x="20" y="72" width="180" height="30" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <rect x="20" y="72" width="60" height="30" rx="4" fill="rgba(255,68,136,.3)" stroke="none"/>
+      <text x="50" y="92" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="10">Req 2</text>
+      <rect x="80" y="75" width="120" height="24" rx="3" fill="#2a2a38" stroke="none"/>
+      <text x="140" y="92" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">PADDING (waste)</text>
+      <!-- Batch slot 3 -->
+      <rect x="20" y="109" width="180" height="30" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <rect x="20" y="109" width="150" height="30" rx="4" fill="rgba(255,68,136,.3)" stroke="none"/>
+      <text x="95" y="129" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="10">Req 3 (full length)</text>
+      <rect x="170" y="112" width="30" height="24" rx="3" fill="#2a2a38" stroke="none"/>
+
+      <text x="110" y="175" text-anchor="middle" fill="#606078" font-family="Inter" font-size="11">GPU idle until ALL requests finish</text>
+      <text x="110" y="192" text-anchor="middle" fill="#606078" font-family="Inter" font-size="11">Batch released together (slow)</text>
+
+      <!-- Separator -->
+      <line x1="365" y1="20" x2="365" y2="210" stroke="#2a2a38" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- Continuous batching (right) -->
+      <text x="565" y="25" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">Continuous Batching (vLLM)</text>
+      <!-- Timeline -->
+      <rect x="400" y="35" width="330" height="18" rx="3" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="395" y="48" text-anchor="end" fill="#a0a0b8" font-family="Inter" font-size="10">Slot 1</text>
+      <rect x="400" y="35" width="90" height="18" rx="3" fill="rgba(255,68,136,.4)" stroke="none"/>
+      <text x="445" y="48" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Req 1</text>
+      <rect x="492" y="35" width="100" height="18" rx="3" fill="rgba(0,212,255,.3)" stroke="none"/>
+      <text x="542" y="48" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Req 4 (new)</text>
+      <rect x="594" y="35" width="136" height="18" rx="3" fill="rgba(0,232,122,.3)" stroke="none"/>
+      <text x="662" y="48" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Req 7 (new)</text>
+
+      <rect x="400" y="60" width="330" height="18" rx="3" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="395" y="73" text-anchor="end" fill="#a0a0b8" font-family="Inter" font-size="10">Slot 2</text>
+      <rect x="400" y="60" width="60" height="18" rx="3" fill="rgba(255,68,136,.4)" stroke="none"/>
+      <text x="430" y="73" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">R2</text>
+      <rect x="462" y="60" width="120" height="18" rx="3" fill="rgba(0,212,255,.3)" stroke="none"/>
+      <text x="522" y="73" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Req 5 (new)</text>
+      <rect x="584" y="60" width="146" height="18" rx="3" fill="rgba(0,232,122,.3)" stroke="none"/>
+
+      <rect x="400" y="85" width="330" height="18" rx="3" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="395" y="98" text-anchor="end" fill="#a0a0b8" font-family="Inter" font-size="10">Slot 3</text>
+      <rect x="400" y="85" width="150" height="18" rx="3" fill="rgba(255,68,136,.4)" stroke="none"/>
+      <text x="475" y="98" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Req 3 (long)</text>
+      <rect x="552" y="85" width="178" height="18" rx="3" fill="rgba(255,170,0,.3)" stroke="none"/>
+
+      <text x="565" y="135" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="11">No padding. New requests inserted</text>
+      <text x="565" y="152" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="11">as slots free up. GPU always busy.</text>
+      <text x="565" y="175" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">3–5× higher throughput</text>
+    </svg>
+  </div>
+
+  <p><strong>PagedAttention</strong> (the key innovation in vLLM) solves the KV cache memory fragmentation problem. Traditional serving pre-allocates a contiguous KV cache block for each request's maximum possible sequence length — wasting up to 60–80% of GPU memory. PagedAttention manages KV cache in fixed-size "pages" (like OS virtual memory), allocating on demand. This enables serving 2–4× more concurrent requests on the same hardware.</p>
+
+  <div class="math-block">
+<span class="comment">// vLLM's PagedAttention memory efficiency</span>
+Traditional: Reserve full 2048-token KV cache per request at start
+  → 70B model, 2048 context: ~2.7 GB reserved per request
+  → 80 GB H100: max ~29 concurrent requests (many half-empty)
+
+PagedAttention: Allocate KV cache in 16-token pages, on demand
+  → Same 80 GB H100: 100–200 concurrent requests at typical lengths
+  → GPU utilization: ~95% vs ~40–50% traditional
+
+Throughput improvement: 2.2–3.5× measured on production workloads
+  </div>
+
+  <h2>Speculative Decoding</h2>
+  <p>Autoregressive generation generates one token per forward pass of the large model. Speculative decoding uses a small "draft" model to generate multiple tokens cheaply, then verifies them in parallel with the large model. If the large model agrees, all verified tokens are accepted at the cost of one forward pass.</p>
+
+  <div class="math-block">
+<span class="comment">// Speculative decoding algorithm</span>
+Draft model (small, e.g. 7B) generates k=5 candidate tokens
+  in ~1/20th the latency of large model
+
+Large model evaluates all k+1 positions in ONE forward pass
+  (parallel verification via modified attention mask)
+
+For each token i = 1..k:
+  if draft_prob[i] ≤ target_prob[i]:  accept token
+  else: reject with probability 1 - target_prob[i]/draft_prob[i], resample
+
+Expected accepted tokens per large model call: γ ≈ 2.5–4.5 tokens
+Speedup: 2–3× for greedy decoding, 1.5–2× for temperature sampling
+  </div>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>When Speculative Decoding Works Best</h4>
+      <p>High acceptance rate requires draft and target model distributions to be similar — works best for tasks with predictable outputs (code, structured text, factual completions). Less effective for creative writing or highly uncertain outputs.</p>
+    </div>
+    <div class="info-card">
+      <h4>Self-Speculative / Medusa Variants</h4>
+      <p>Medusa adds multiple prediction heads to the LLM itself — no separate draft model needed. Each head predicts tokens N+2, N+3, etc. Given LLMs exhibit self-consistency, most predicted branches verify. 1.3–2.2× speedup without separate model.</p>
+    </div>
+  </div>
+
+  <h2>TensorRT-LLM and Hardware-Specific Optimization</h2>
+  <p>NVIDIA's TensorRT-LLM compiles LLM inference graphs into optimized CUDA kernels for specific GPU architectures. Key techniques include:</p>
+
+  <table>
+    <tr><th>Optimization</th><th>Mechanism</th><th>Benefit</th></tr>
+    <tr><td>Kernel Fusion</td><td>Merge multiple ops (LayerNorm + linear + activation) into one CUDA kernel</td><td>Eliminate memory round-trips; 1.5–2× speedup</td></tr>
+    <tr><td>In-flight Batching</td><td>Continuous batching implementation; token streaming to clients</td><td>3–4× throughput vs static batching</td></tr>
+    <tr><td>Weight Streaming</td><td>Offload weights to CPU/NVMe; stream during inference for memory-limited scenarios</td><td>Run 70B on 24 GB GPU (slow)</td></tr>
+    <tr><td>Multi-GPU Tensor Parallelism</td><td>Split attention heads across GPUs at inference; NVLink activation sharing</td><td>Reduces latency for single-request serving</td></tr>
+    <tr><td>FP8 Inference</td><td>Activations and weights in FP8; hardware H100 FP8 Tensor Cores</td><td>2× throughput vs FP16 on H100 SXM</td></tr>
+  </table>
+
+  <h2>Inference Serving Architectures</h2>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Prefill vs. Decode Disaggregation</h4>
+      <p>Prefill (processing the input prompt) is compute-bound and parallelizable. Decode (generating output tokens) is memory-bandwidth-bound and sequential. Separating them onto different GPU pools optimizes utilization of each — compute-dense GPUs for prefill, bandwidth-dense for decode.</p>
+    </div>
+    <div class="info-card">
+      <h4>KV Cache Offloading</h4>
+      <p>For very long contexts (128K+ tokens), KV cache doesn't fit in GPU HBM. Systems like LMDeploy and SGLang implement CPU offloading with asynchronous prefetching — trading latency for context length capability on existing hardware.</p>
+    </div>
+    <div class="info-card">
+      <h4>Prefix Caching</h4>
+      <p>Many API calls share the same system prompt. Caching the KV state for the shared prefix eliminates recomputing it for every request — critical for agents with long system prompts. vLLM, SGLang, and all major serving systems implement this. 30–50% latency reduction for typical agent workloads.</p>
+    </div>
+    <div class="info-card">
+      <h4>Disaggregated Serving (Multi-Model)</h4>
+      <p>Production systems route requests across multiple models by capability/cost: small models for simple queries, large models for complex ones. LMSYS' Router, BerriAI's LiteLLM, and Portkey implement this pattern — can reduce serving costs 3–5× for mixed-complexity workloads.</p>
+    </div>
+  </div>
+
+  <h2>The Open-Source Serving Ecosystem</h2>
+
+  <table>
+    <tr><th>Framework</th><th>Key Innovation</th><th>Best For</th><th>Throughput vs Baseline</th></tr>
+    <tr><td>vLLM</td><td>PagedAttention, continuous batching</td><td>High-throughput production serving</td><td>3–5× HuggingFace baseline</td></tr>
+    <tr><td>TensorRT-LLM</td><td>NVIDIA-specific kernel fusion, FP8</td><td>Maximum performance on NVIDIA</td><td>Up to 6× vs naive FP16</td></tr>
+    <tr><td>SGLang</td><td>RadixAttention (prefix caching), structured generation</td><td>Agent workloads, JSON/constrained output</td><td>5–8× for structured generation</td></tr>
+    <tr><td>llama.cpp</td><td>GGUF quantization, CPU inference</td><td>Local/edge deployment, CPU-only servers</td><td>Best for CPU; 4-bit GPU competitive</td></tr>
+    <tr><td>Ollama</td><td>llama.cpp wrapper + model registry</td><td>Developer local use, MacOS</td><td>—</td></tr>
+    <tr><td>DeepSpeed-FastGen</td><td>SplitFuse (mixed chunked prefill/decode)</td><td>Large model serving, Microsoft Azure</td><td>2–3× over standard vLLM for long prompts</td></tr>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">💰 Investor Takeaway: Inference Efficiency = Gross Margin</div>
+    <p>For AI product companies, inference cost is the primary variable cost. A 2× improvement in token throughput per GPU-hour directly translates to either (a) 2× more gross margin at same prices, or (b) 2× lower prices = more market share. This is why every frontier lab has a dedicated inference optimization team. For investors: companies that control both model weights AND serving software (OpenAI, Anthropic, Google) can optimize end-to-end in ways API-only companies cannot. vLLM's adoption is a bullish signal for open-source model monetization — it enables cost-effective hosting at small scale.</p>
+  </div>
+
+  <h2>Inference Cost Benchmarks (2025)</h2>
+
+  <table>
+    <tr><th>Model</th><th>Provider</th><th>Input $/1M tokens</th><th>Output $/1M tokens</th><th>Notes</th></tr>
+    <tr><td>GPT-4o</td><td>OpenAI</td><td>$2.50</td><td>$10.00</td><td>Flagship, distilled</td></tr>
+    <tr><td>Claude 3.5 Sonnet</td><td>Anthropic</td><td>$3.00</td><td>$15.00</td><td>Coding-optimized</td></tr>
+    <tr><td>Gemini 1.5 Pro</td><td>Google</td><td>$1.25</td><td>$5.00</td><td>1M context window</td></tr>
+    <tr><td>Llama 3 70B</td><td>Groq (LPU)</td><td>$0.59</td><td>$0.79</td><td>Specialized hardware</td></tr>
+    <tr><td>DeepSeek R1</td><td>DeepSeek API</td><td>$0.55</td><td>$2.19</td><td>Reasoning model</td></tr>
+    <tr><td>Self-hosted 70B</td><td>4× H100</td><td>~$0.10–0.20</td><td>~$0.40–0.80</td><td>At scale amortized</td></tr>
+  </table>
+
+  <div class="page-nav">
+    <a href="module-5-1-distributed-training.html">← 5.1: Distributed Training</a>
+    <a href="module-5-3-finetuning.html">5.3: Fine-tuning at Scale →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

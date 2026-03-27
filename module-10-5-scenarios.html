@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.5 Long-Term Scenarios & AGI | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;--red:#ff4444;--purple:#9966ff;
+  --magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:860px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:16px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:860px;margin:0 auto 48px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.scenario-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin:12px 0}
+.scenario-card h4{font-family:var(--font-h);font-size:16px;font-weight:700;margin-bottom:8px}
+.scenario-card .prob{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:12px}
+.scenario-card p{font-size:14px;color:var(--t2);line-height:1.65;margin-bottom:10px}
+.scenario-card .inv{font-size:13px;color:var(--t3);border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.scenario-card .inv strong{color:var(--t2)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,170,.03)}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.mono .hl2{color:var(--green)}
+.mono .hl3{color:var(--orange)}
+.page-nav{display:flex;justify-content:space-between;max-width:860px;margin:0 auto;padding:24px 32px 40px;border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="done">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html" class="done">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html" class="done">10.3 Safety</a>
+  <a href="module-10-4-labor.html" class="done">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html" class="current">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html">10.6 Synthesis</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.5 · Long-Term Scenarios</div>
+  <h1>Long-Term Scenarios<br><span>&amp; AGI</span></h1>
+  <p>AGI timeline forecasts, economic discontinuity models, power concentration risks, and how to build a scenario-weighted investment framework for navigating radical uncertainty in the AI decade.</p>
+</div>
+
+<div class="section">
+  <h2>1. AGI — Definitions and Thresholds</h2>
+  <p class="body">Artificial General Intelligence (AGI) lacks a precise technical definition, which makes timeline debates difficult. The term covers a spectrum from "human-level performance on most cognitive tasks" to "recursive self-improvement capable system." Different definitions produce wildly different timeline estimates.</p>
+
+  <div class="mono">
+<span class="hl">Definition spectrum:</span>
+  Weak AGI:  AI matches median human on most professional benchmarks
+             → Some argue GPT-4 class models already here in narrow sense
+             
+  Strong AGI: AI can autonomously conduct AI research, accelerating its own development
+              → "AI scientist" capable of independent hypothesis generation and testing
+              
+  Superintelligence: AI capability radically exceeds peak human performance across all domains
+                     → Self-improvement recursion potentially leads here
+                     
+<span class="hl2">Key milestones to watch (Metaculus consensus 2024):</span>
+  • Turing test passed (sophisticated evaluators): ~2026–2027
+  • AI wins Nobel Prize in science: ~2029–2032  
+  • Artificial General Intelligence: ~2026–2040 (wide distribution)
+  • Transformative AI (major economic restructuring): ~2030–2050
+
+<span class="hl3">Expert survey (AI Impacts 2023):</span>
+  Median AI researcher: 50% chance AGI by 2059
+  p10 (10th percentile, early): 2030
+  p90 (90th percentile, late): never / > 2100
+  Note: variance is extreme — experts disagree radically
+  </div>
+
+  <p class="body">The extreme variance in AGI timelines reflects genuine deep uncertainty, not just disagreement about empirical facts. There are fundamental unresolved questions about whether current scaling laws continue, whether key capabilities (causal reasoning, grounded embodiment, genuine understanding) require new paradigms, and whether there are hard limits to transformer architectures.</p>
+</div>
+
+<div class="section">
+  <h2>2. Four Scenarios for AI's Long-Term Trajectory</h2>
+
+  <div class="scenario-card" style="border-color:rgba(0,232,122,.2)">
+    <div class="prob" style="background:rgba(0,232,122,.12);color:var(--green)">~35% — Base Case</div>
+    <h4>Scenario A: Gradual Transformation (2025–2040)</h4>
+    <p>AI continues improving at current pace. LLMs and multimodal systems become ubiquitous productivity tools across the economy. Significant but manageable labor market disruption. GDP growth accelerates modestly (+0.5–1.5% per year above baseline). No AGI. Regulatory frameworks evolve alongside capability. US maintains AI leadership with China close behind in key applications. Markets reward picks-and-shovels plays and eventually the productivity application winners.</p>
+    <div class="inv"><strong>Investment posture:</strong> Standard AI playbook holds — infrastructure (NVDA, TSMC, hyperscalers), then applications with defensible moats. Long horizon, portfolio approach. Regulatory risk manageable. No need for extreme positioning.</div>
+  </div>
+
+  <div class="scenario-card" style="border-color:rgba(68,119,255,.2)">
+    <div class="prob" style="background:rgba(68,119,255,.12);color:var(--blue)">~30% — Upside</div>
+    <h4>Scenario B: Rapid Acceleration (2026–2035)</h4>
+    <p>Agentic AI systems achieve genuine "1000x worker" productivity multipliers. AI research agents begin accelerating AI capability development itself. Economic growth surges (+3–5% GDP per year). Labor market disruption is rapid and severe, triggering major policy responses. First credible AGI systems emerge by 2030–2033. Winner-take-most dynamics intensify — a small number of AI companies capture enormous economic value. Power concentration becomes a significant political issue.</p>
+    <div class="inv"><strong>Investment posture:</strong> Concentrate in frontier platform positions (OpenAI if public, MSFT, GOOGL, NVDA). Healthcare and education applications see dramatic adoption. Infrastructure capex continues accelerating. Begin hedging power concentration risk via diversification. Policy disruption risk very high.</div>
+  </div>
+
+  <div class="scenario-card" style="border-color:rgba(255,170,0,.2)">
+    <div class="prob" style="background:rgba(255,170,0,.12);color:#ffaa00">~25% — Stagnation</div>
+    <h4>Scenario C: AI Winter / Plateau (2026–2032)</h4>
+    <p>Current scaling paradigm hits hard limits. Benchmark saturation reveals capability gaps that cannot be closed with more compute. Enterprise adoption proves slower than expected — organizational friction, liability concerns, and lack of workflow redesign prevent productivity gains from materializing. AI investment bubble deflates; capex ROIC disappoints; hyperscaler stocks reprice downward 30–50%. Regulatory overreach following safety incidents further slows adoption.</p>
+    <div class="inv"><strong>Investment posture:</strong> Rotate out of high-multiple AI infrastructure plays. Software companies with genuine workflow integration fare better than API commodity players. Energy infrastructure investments (data center power) become standalone utilities story. Avoid high-capex hyperscaler names during repricing.</div>
+  </div>
+
+  <div class="scenario-card" style="border-color:rgba(255,68,68,.2)">
+    <div class="prob" style="background:rgba(255,68,68,.12);color:var(--red)">~10% — Disruption</div>
+    <h4>Scenario D: Discontinuity / Catastrophe</h4>
+    <p>Covers multiple sub-scenarios: (i) AI safety incident causes major harm, triggering emergency global regulation and product suspensions; (ii) US-China AI competition tips into kinetic conflict, TSMC disrupted; (iii) AGI recursive self-improvement creates system behavior that cannot be controlled; (iv) extreme power concentration leads to effective monopoly over AI infrastructure by one nation or company. Any of these scenarios creates non-linear investment outcomes that conventional portfolio construction cannot hedge.</p>
+    <div class="inv"><strong>Investment posture:</strong> No conventional hedge. Geographic diversification, physical commodity exposure (gold, energy), and reduced overall AI concentration are partial mitigants. The tail risk here is severe enough that position sizing in AI should reflect the probability-weighted downside, not just the expected case.</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. Economic Discontinuity Models</h2>
+  <p class="body">Some economists model AI as potentially triggering "explosive growth" — GDP doubling on a 1–10 year timescale rather than the historical 15–50 year doubling time. This sounds extreme but follows logically from AI automating the innovation process itself.</p>
+
+  <div class="mono">
+<span class="hl">Nordhaus / Jones growth model with AI:</span>
+  Traditional growth: driven by human researcher count (fixed by population)
+  AI research agents: scalable with compute — not limited by human fertility
+  
+  If AI can do 10% of researcher tasks → small acceleration
+  If AI can do 50% of researcher tasks → significant acceleration
+  If AI can fully substitute for researchers → explosive growth possible
+  (TFP compounds at AI-scaled rate rather than population-scaled rate)
+
+<span class="hl2">Practical barrier: "Insight bottleneck"</span>
+  Not all research tasks are scalable
+  Physical experiments still require time (reagents, trials, biology)
+  Social/institutional adoption of innovations is rate-limited
+  Regulatory review, manufacturing buildout, behavioral change — all slow
+  
+<span class="hl3">Most likely: "partial automation of research" scenario</span>
+  AI dramatically speeds up specific research tasks (literature review,
+  hypothesis generation, simulation, code writing)
+  BUT physical constraints and adoption friction prevent true "explosive growth"
+  Result: 2–5× improvement in research productivity over 10 years
+  GDP impact: +1–3% per year premium over baseline (significant, not explosive)
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. Power Concentration Risk</h2>
+  <p class="body">One of the most underappreciated risks in the long-run AI scenario is the concentration of transformative economic and political power in a small number of entities — potentially just 2–3 companies or one nation-state. This creates systemic risks that go beyond normal competitive dynamics.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Concentration Vector</th><th>Current Trajectory</th><th>Risk Level</th><th>Potential Mitigation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Compute concentration (NVDA)</td>
+          <td>NVDA ~85% AI accelerator market — unprecedented single-company control of GPT era compute</td>
+          <td>High — supply constraint</td>
+          <td>AMD, Google TPU, Intel Gaudi — 5+ year horizon</td>
+        </tr>
+        <tr>
+          <td>Model capability concentration</td>
+          <td>GPT-4 class accessible to ~3 organizations; frontier model training reachable by ~5</td>
+          <td>Med-High — oligopoly</td>
+          <td>Open-source (Llama), academic compute grants, national programs</td>
+        </tr>
+        <tr>
+          <td>Data concentration</td>
+          <td>Google, Meta, Microsoft control majority of high-quality human feedback and web data</td>
+          <td>Medium</td>
+          <td>Synthetic data, domain-specific data moats for verticals</td>
+        </tr>
+        <tr>
+          <td>Application platform concentration</td>
+          <td>Microsoft Copilot embedding in Office/Teams threatens winner-take-most across knowledge work</td>
+          <td>Medium</td>
+          <td>Antitrust action, open standards, enterprise multi-vendor strategy</td>
+        </tr>
+        <tr>
+          <td>Geopolitical concentration (US)</td>
+          <td>US controls semiconductor supply chain (TSMC reliant but US-influenced), frontier models, key talent</td>
+          <td>Medium — strategic</td>
+          <td>EU AI sovereignty programs, RISC-V hardware, China domestic stack</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. Scenario-Weighted Portfolio Construction</h2>
+  <p class="body">Given genuine uncertainty across these scenarios, a robust AI investment framework should be scenario-weighted rather than scenario-optimized. The goal is to capture most of the upside in Scenarios A and B while maintaining meaningful protection against Scenarios C and D.</p>
+
+  <div class="mono">
+<span class="hl">Scenario-weighted position sizing heuristic:</span>
+
+  Scenario A (35%) × Expected return +80%  = +28% contribution
+  Scenario B (30%) × Expected return +200% = +60% contribution
+  Scenario C (25%) × Expected return -40%  = -10% contribution
+  Scenario D (10%) × Expected return -70%  = -7% contribution
+  ────────────────────────────────────────────────────────
+  Probability-weighted return over 5 years: ~+71%
+  
+<span class="hl2">But variance is critical:</span>
+  This math works for a diversified basket
+  Concentrated single-stock AI positions face:
+    • Scenario C: -60 to -80% on high-multiple AI infrastructure plays
+    • Scenario D: -80 to -100% on China-exposed names in Taiwan contingency
+  
+<span class="hl3">Practical implication:</span>
+  Position AI plays as a basket, not concentrated single stocks
+  NVDA, MSFT, GOOGL, TSMC as core — correlated but less binary
+  Hedge tail risk: energy (VRT, CEG), industrial AI beneficiaries (HON, EMR)
+  Limit any single name to <15% of AI allocation regardless of conviction
+  </div>
+
+  <div class="callout">
+    <strong>The meta-lesson of AI scenario analysis:</strong> Investors who are highly confident in any specific AI scenario are likely miscalibrated. The honest position is radical uncertainty with asymmetric upside. Portfolio construction should reflect that: enough concentration to capture the upside if Scenario B plays out, enough diversification to survive Scenario C, and enough humility about Scenario D to not bet the portfolio on any single thesis.
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-4-labor.html">← 10.4 Labor & Society</a>
+  <a href="module-10-6-synthesis.html">10.6 Curriculum Capstone →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

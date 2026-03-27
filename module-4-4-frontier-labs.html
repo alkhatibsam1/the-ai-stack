@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.4 Frontier Labs | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--sky);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--sky);background:rgba(0,212,255,.1);}
+.hero{padding:64px 24px 48px;max-width:900px;margin:0 auto;}
+.sm-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 14px;
+  font-size:11px;font-family:var(--font-h);font-weight:600;color:var(--sky);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;}
+.hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,48px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{color:var(--sky);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;}
+.content{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.section{margin-bottom:56px;}
+h2{font-family:var(--font-h);font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+h2 span{color:var(--sky);}
+h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:24px 0 10px;}
+p{color:var(--t2);margin-bottom:16px;line-height:1.75;font-size:15px;}
+strong{color:var(--t1);}
+.callout{background:var(--card);border-left:3px solid var(--sky);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:20px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;font-weight:500;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-purple{border-left-color:var(--purple);}
+.callout-purple .callout-label{color:var(--purple);}
+.callout-orange{border-left-color:var(--orange);}
+.callout-orange .callout-label{color:var(--orange);}
+.callout-red{border-left-color:var(--red);}
+.callout-red .callout-label{color:var(--red);}
+/* LAB CARDS */
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:24px;margin:24px 0;}
+.lab-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;
+  transition:border-color .2s;}
+.lab-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.lab-name{font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--t1);}
+.lab-founded{font-family:var(--font-m);font-size:11px;color:var(--t3);margin-top:2px;}
+.lab-badge{font-family:var(--font-m);font-size:11px;font-weight:600;padding:4px 10px;
+  border-radius:6px;}
+.badge-lead{background:rgba(0,212,255,.12);color:var(--sky);border:1px solid rgba(0,212,255,.2);}
+.badge-safety{background:rgba(0,232,122,.12);color:var(--green);border:1px solid rgba(0,232,122,.2);}
+.badge-scale{background:rgba(153,102,255,.12);color:var(--purple);border:1px solid rgba(153,102,255,.2);}
+.badge-open{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.badge-fast{background:rgba(255,119,51,.12);color:var(--orange);border:1px solid rgba(255,119,51,.2);}
+.badge-disrupt{background:rgba(255,68,68,.12);color:var(--red);border:1px solid rgba(255,68,68,.2);}
+.lab-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+.ls{background:var(--bg2);border-radius:8px;padding:10px 12px;}
+.ls-val{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.ls-lbl{font-size:11px;color:var(--t3);margin-top:2px;}
+.lab-body{font-size:14px;color:var(--t2);line-height:1.65;}
+.lab-divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.lab-moat{font-size:13px;color:var(--t2);}
+.lab-moat strong{font-family:var(--font-m);font-size:11px;text-transform:uppercase;
+  letter-spacing:.04em;display:block;margin-bottom:4px;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+th{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;
+  background:rgba(0,212,255,.06);border-bottom:1px solid var(--border);text-align:left;}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,30,40,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.invest-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(12,12,15,0));
+  border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:28px;margin-top:20px;}
+.invest-card h3{color:var(--sky);font-size:16px;margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--sky);font-size:9px;top:5px;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);padding-top:28px;margin-top:16px;}
+.page-nav a{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t3);
+  padding:10px 18px;border:1px solid var(--border);border-radius:8px;transition:all .2s;}
+.page-nav a:hover{color:var(--sky);border-color:rgba(0,212,255,.3);}
+.page-nav .next{color:var(--sky);border-color:rgba(0,212,255,.25);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span></div>
+  <div class="nav-links">
+    <a href="module-04-foundation-models.html">M4: Models</a>
+    <a href="module-4-3-alignment.html">4.3 Alignment</a>
+    <a href="module-4-4-frontier-labs.html" class="active">4.4 Labs</a>
+    <a href="module-4-5-open-source.html">4.5 Open Source</a>
+    <a href="module-4-6-model-investment.html">4.6 Investment</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sm-badge">Sub-Module 4.4 · Foundation Models</div>
+  <h1>Frontier Labs<br><em>Deep Dive</em></h1>
+  <p class="hero-sub">The six organizations racing to build the world's most capable AI systems — their capabilities, business models, strategic backers, competitive moats, and the structural dynamics that determine who wins at the frontier.</p>
+</div>
+
+<div class="content">
+
+<!-- SECTION 1: MARKET STRUCTURE -->
+<div class="section">
+  <h2><span>01 /</span> Market Structure: Why Five Labs?</h2>
+
+  <p>Training a frontier AI model requires $500M–$5B of compute, access to 10,000+ H100-class GPUs, a world-class team of 50–500 ML researchers, and a post-training infrastructure that takes years to build. These barriers restrict the number of organizations capable of operating at the frontier to a small group — currently approximately five globally (with China as a separate competitive ecosystem).</p>
+
+  <p>The frontier is not just about compute — it requires the rare combination of top-tier research talent, proprietary data, alignment expertise, and the organizational patience to tolerate multi-year investments with uncertain outcomes. The concentration of ML PhDs from elite universities (Stanford, MIT, CMU, Oxford) in a handful of organizations amplifies this bottleneck: the talent pool is as scarce as the capital.</p>
+
+  <div class="callout callout-gold">
+    <div class="callout-label">The Hyperscaler Backstop</div>
+    <p>Every major frontier lab (except DeepSeek) is backed by a major technology company: Microsoft-OpenAI, Google-DeepMind, Amazon/Google-Anthropic, Meta AI. This isn't coincidence — frontier labs need $5–10B+ of cumulative compute spend before they can monetize. Without a deep-pocketed strategic backer, independent labs cannot sustain the capex treadmill. The hyperscaler relationships also guarantee cloud revenue, making these investments strategically defensive (ensuring AI workloads stay in their cloud ecosystem) as well as financially motivated.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: LAB PROFILES -->
+<div class="section">
+  <h2><span>02 /</span> Lab Profiles</h2>
+
+  <div class="lab-grid">
+
+    <!-- OpenAI -->
+    <div class="lab-card" style="border-color:rgba(0,212,255,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">OpenAI</div>
+          <div class="lab-founded">Founded 2015 · San Francisco</div>
+        </div>
+        <div class="lab-badge badge-lead">Capability Leader</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--sky);">$3.7B</div><div class="ls-lbl">2024 Revenue (est.)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--sky);">$157B</div><div class="ls-lbl">Valuation (Oct 2024)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--sky);">$13B+</div><div class="ls-lbl">MSFT Investment</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--sky);">~3,000</div><div class="ls-lbl">Employees</div></div>
+      </div>
+      <div class="lab-body">GPT-4 (2023) established the current capability benchmark; ChatGPT reached 100M users in 2 months, the fastest consumer product in history. The o1/o3 reasoning model series introduced test-time compute scaling. OpenAI's API has the deepest developer ecosystem — millions of applications built on top of its models. Microsoft's $13B+ investment includes preferential Azure compute credits and a 49% economic stake.</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--sky);">Key Moat</strong>Developer ecosystem depth, ChatGPT consumer data flywheel, Microsoft distribution through Copilot products, o-series reasoning lead for hard tasks.</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>Governance instability (Nov 2023 board crisis), talent losses, $5–7B annual compute burn vs. $3.7B revenue, OpenAI's "capped-profit" structure creates incentive complexity.</div>
+    </div>
+
+    <!-- Anthropic -->
+    <div class="lab-card" style="border-color:rgba(0,232,122,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">Anthropic</div>
+          <div class="lab-founded">Founded 2021 · San Francisco</div>
+        </div>
+        <div class="lab-badge badge-safety">Safety-First</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--green);">~$1.5B</div><div class="ls-lbl">2024 Revenue (est.)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--green);">~$60B</div><div class="ls-lbl">Valuation (2025)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--green);">$4B+</div><div class="ls-lbl">Amazon Investment</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--green);">~1,500</div><div class="ls-lbl">Employees</div></div>
+      </div>
+      <div class="lab-body">Founded by former OpenAI executives (Dario and Daniela Amodei, +10 others), Anthropic pioneered Constitutional AI and the safety-focused approach to frontier models. Claude 3.5 Sonnet became broadly considered the best coding model as of mid-2024. Amazon's $4B+ investment provides AWS compute credits and distribution through Amazon Bedrock. Google also invested $300M+. Claude is the dominant model for enterprise coding and API usage.</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--green);">Key Moat</strong>Constitutional AI safety framework, enterprise trust through documented alignment practices, Claude's coding capability leadership, dual hyperscaler backing (Amazon primary, Google secondary).</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>Revenue still significantly below OpenAI, depends heavily on Amazon distribution, safety-first positioning may limit aggressive deployment in consumer markets.</div>
+    </div>
+
+    <!-- Google DeepMind -->
+    <div class="lab-card" style="border-color:rgba(153,102,255,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">Google DeepMind</div>
+          <div class="lab-founded">Merged 2023 (DeepMind 2010, Google Brain 2011)</div>
+        </div>
+        <div class="lab-badge badge-scale">Scale Advantage</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--purple);">Integrated</div><div class="ls-lbl">Google Revenue (~$350B total)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--purple);">$75B+</div><div class="ls-lbl">Google Cloud AI Revenue 2024E</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--purple);">1M+</div><div class="ls-lbl">TPUs in fleet</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--purple);">~3,000</div><div class="ls-lbl">AI researchers</div></div>
+      </div>
+      <div class="lab-body">Google has the deepest advantages in AI infrastructure: TPU custom silicon (100%+ performance/cost advantage over H100 for transformer inference), Search data, YouTube video, Maps, and the widest proprietary data moat. Gemini 1.5 Pro with 1M context and Gemini Flash (cost-optimized) are strong enterprise products. AlphaFold demonstrated research capabilities beyond language models. Merged Google Brain and DeepMind into DeepMind in 2023.</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--purple);">Key Moat</strong>TPU infrastructure (unmatched efficiency), Search/YouTube/Maps data at scale, Gemini integration across Workspace products (2.5B users), AlphaFold research credibility.</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>Organizational fragmentation (multiple AI teams), slow product velocity vs. OpenAI/Anthropic, advertising revenue dependency creates conservative risk appetite for AI disruption.</div>
+    </div>
+
+    <!-- Meta AI -->
+    <div class="lab-card" style="border-color:rgba(245,200,66,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">Meta AI (FAIR)</div>
+          <div class="lab-founded">FAIR founded 2013 · Menlo Park</div>
+        </div>
+        <div class="lab-badge badge-open">Open-Source Champion</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--gold);">Integrated</div><div class="ls-lbl">Meta $135B revenue (2024)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--gold);">$65B+</div><div class="ls-lbl">Meta capex 2025E</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--gold);">3.3B</div><div class="ls-lbl">Daily Active Users (distribution)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--gold);">350K+</div><div class="ls-lbl">Llama 3 downloads</div></div>
+      </div>
+      <div class="lab-body">Meta's decision to open-source Llama fundamentally changed the competitive landscape. Llama 3 405B approaches GPT-4 on many benchmarks; Llama 3 8B/70B run on consumer hardware. Meta's strategic logic: open-source commoditizes the model layer, reducing dependency on OpenAI/Anthropic; models deployed on Meta's social platforms can use Llama at marginal cost; open-source research ecosystem recruits top talent. Mark Zuckerberg committed to $65B capex in 2025 — the most aggressive compute investment of any company.</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--gold);">Key Moat</strong>Open-source ecosystem dominance (Llama is the Linux of AI), 3.3B user distribution for AI products, social graph data, unmatched capex commitment relative to revenue risk.</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>No API revenue from model layer (by design), regulatory pressure on social platforms, open-source strategy depends on competitors not deriving same value from Llama as Meta.</div>
+    </div>
+
+    <!-- xAI -->
+    <div class="lab-card" style="border-color:rgba(255,119,51,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">xAI (Grok)</div>
+          <div class="lab-founded">Founded 2023 · Memphis (Colossus)</div>
+        </div>
+        <div class="lab-badge badge-fast">Fast Follower</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--orange);">$50B</div><div class="ls-lbl">Valuation (Dec 2024)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--orange);">100K</div><div class="ls-lbl">H100 cluster (Colossus)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--orange);">X/Twitter</div><div class="ls-lbl">Real-time data source</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--orange);">~500</div><div class="ls-lbl">Employees</div></div>
+      </div>
+      <div class="lab-body">Elon Musk's xAI built the Colossus training cluster in Memphis — reportedly 100,000 H100s — within six months, a remarkable infrastructure feat. Grok 2 (2024) reached competitive performance on coding benchmarks. xAI has privileged access to X (Twitter) real-time data, Tesla robotics data, and potential distribution through Musk's companies. Grok 3 (2025) with extended "thinking" mode claimed SOTA on math benchmarks at release.</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--orange);">Key Moat</strong>Real-time X data access, rapid infrastructure build capability, Musk distribution (Tesla, SpaceX, X), ability to move faster than safety-constrained competitors.</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>Key-man risk (Musk), less alignment research investment vs. Anthropic/Google, X distribution monetization model unclear, regulatory exposure in EU.</div>
+    </div>
+
+    <!-- DeepSeek -->
+    <div class="lab-card" style="border-color:rgba(255,68,68,.2);">
+      <div class="lab-head">
+        <div>
+          <div class="lab-name">DeepSeek</div>
+          <div class="lab-founded">Founded 2023 · Hangzhou, China</div>
+        </div>
+        <div class="lab-badge badge-disrupt">Disruptor</div>
+      </div>
+      <div class="lab-stats">
+        <div class="ls"><div class="ls-val" style="color:var(--red);">~$6M</div><div class="ls-lbl">V3 training cost (claimed)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--red);">671B</div><div class="ls-lbl">Total parameters (MoE)</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--red);">37B</div><div class="ls-lbl">Active parameters per token</div></div>
+        <div class="ls"><div class="ls-val" style="color:var(--red);">Open</div><div class="ls-lbl">Model weights (MIT license)</div></div>
+      </div>
+      <div class="lab-body">DeepSeek, funded by High-Flyer quantitative hedge fund, delivered the single most disruptive AI publication of early 2025. DeepSeek V3 matched GPT-4 on many benchmarks while claiming ~$6M training cost (vs. $50–100M+ for comparable US models). DeepSeek-R1 matched o1 on reasoning benchmarks and was released open-weight with MIT license. These results triggered a major reassessment of AI capex requirements — sending NVIDIA stock down 17% in a single day (the largest single-day market cap loss in history, ~$600B).</div>
+      <hr class="lab-divider">
+      <div class="lab-moat"><strong style="color:var(--red);">Key Moat</strong>Efficiency research leadership (FP8 training, MLA attention, MoE optimization), access to Chinese academic ML talent, low cost structure enables aggressive pricing.</div>
+      <div class="lab-moat" style="margin-top:8px;"><strong style="color:var(--red);">Key Risk</strong>Export control restrictions (H100/H800 access), geopolitical risk, potential government interference, scaling limited by chip availability.</div>
+    </div>
+
+  </div><!-- /lab-grid -->
+</div>
+
+<!-- SECTION 3: COMPETITIVE LANDSCAPE TABLE -->
+<div class="section">
+  <h2><span>03 /</span> Comparative Landscape</h2>
+
+  <table>
+    <thead>
+      <tr><th>Lab</th><th>Best Model (2024-25)</th><th>Backer</th><th>Revenue 2024E</th><th>Strategic Priority</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--sky);">OpenAI</strong></td>
+        <td>GPT-4o, o3</td>
+        <td>Microsoft ($13B+)</td>
+        <td>~$3.7B</td>
+        <td>Capability leadership, AGI mission, enterprise + consumer</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--green);">Anthropic</strong></td>
+        <td>Claude 3.5 Sonnet, Claude 3.7</td>
+        <td>Amazon ($4B+), Google ($300M)</td>
+        <td>~$1.5B</td>
+        <td>Safe frontier AI, enterprise coding, AWS integration</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--purple);">Google DeepMind</strong></td>
+        <td>Gemini 1.5 Pro/Flash, Gemini 2.0</td>
+        <td>Alphabet (captive)</td>
+        <td>Integrated</td>
+        <td>Defend Search/Cloud, multimodal, scientific research</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--gold);">Meta AI</strong></td>
+        <td>Llama 3 405B, Llama 3.1</td>
+        <td>Meta (captive)</td>
+        <td>Integrated</td>
+        <td>Open-source ecosystem, internal deployment at scale</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--orange);">xAI</strong></td>
+        <td>Grok 2, Grok 3</td>
+        <td>Private ($6B raised)</td>
+        <td>Early stage</td>
+        <td>Real-time intelligence, X integration, Tesla/SpaceX</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--red);">DeepSeek</strong></td>
+        <td>DeepSeek V3, R1</td>
+        <td>High-Flyer quant fund</td>
+        <td>Not disclosed</td>
+        <td>Efficiency research, open-source, China ecosystem</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 4: INVESTOR FRAMEWORK -->
+<div class="section">
+  <h2><span>04 /</span> Investor Framework</h2>
+
+  <div class="callout callout-purple">
+    <div class="callout-label">The "Picks and Shovels" Observation</div>
+    <p>The frontier labs themselves are largely private, making direct equity investment difficult for most investors. The investable universe is the infrastructure layer: NVIDIA (GPUs), Arista/Broadcom/Marvell (networking), Amazon/Microsoft/Google (cloud that hosts the labs). The lab valuations are notional until an IPO — and each lab's valuation depends critically on assumptions about market structure (monopoly vs. oligopoly vs. commodity) that remain deeply uncertain.</p>
+  </div>
+
+  <div class="invest-card">
+    <h3>🔑 Lab Landscape Insights for Investors</h3>
+    <ul class="invest-list">
+      <li><strong>Microsoft-OpenAI is the most direct public play:</strong> Microsoft's Azure benefits from OpenAI exclusivity, Copilot integration in Office/Teams, and preferential capacity rights on OpenAI models. Microsoft's investment gives it ~49% economic rights on OpenAI profits — the only public company with a direct stake in the most valuable private AI lab.</li>
+      <li><strong>Amazon-Anthropic is the clearest undervalued bet within public markets:</strong> Amazon's $4B+ commitment is tiny relative to Amazon's $100B+ market cap, but if Anthropic captures enterprise AI market share via AWS Bedrock, the implied revenue contribution could be substantial. AWS's competitive position vs. Azure AI depends heavily on Claude quality.</li>
+      <li><strong>Google faces the innovator's dilemma:</strong> Search generates ~$175B/year. AI-native search (perplexity-style, ChatGPT browse) directly cannibalizes this. Google's incentive to aggressively deploy AI in Search is constrained by the revenue risk. This creates a window for competitors to gain developer and consumer mindshare that Google may be strategically reluctant to close.</li>
+      <li><strong>Meta's open-source strategy is a unique value creation mechanism:</strong> By commoditizing the model layer, Meta reduces the dependency and cost of competing AI applications it didn't build, making its platforms more valuable as distribution channels. Meta's $65B capex commitment in 2025 is an extraordinary signal of conviction — either it will be the most prescient infrastructure investment of the decade, or a spectacular misallocation.</li>
+      <li><strong>DeepSeek proved efficiency beats scale:</strong> The January 2025 DeepSeek shock demonstrated that Chinese labs can match US frontier capability through algorithmic efficiency rather than raw compute. This has major implications for the "AI capex supercycle" narrative: if compute efficiency continues to improve faster than the industry expects, CapEx-heavy hyperscalers may be overbuilding.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-4-3-alignment.html">← 4.3 Alignment</a>
+    <a href="module-4-5-open-source.html" class="next">4.5 Open Source →</a>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

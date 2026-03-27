@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.3 The Memory Bottleneck (HBM) | The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#13131a;--bg3:#1a1a25;
+    --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--purple:#9966ff;
+    --accent:var(--purple);
+    --text:#e8e8f0;--muted:#7070a0;--border:rgba(153,102,255,.18);
+    --font-head:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;border-bottom:1px solid var(--border);background:rgba(12,12,15,.92);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+  .topnav .logo{font-family:var(--font-head);font-weight:700;font-size:18px;color:#fff}
+  .topnav .logo span{color:var(--accent)}
+  .breadcrumb{font-size:13px;color:var(--muted)}
+  .breadcrumb a{color:var(--muted)}
+  .hero{padding:64px 40px 48px;max-width:1100px;margin:0 auto}
+  .mod-tag{display:inline-block;font-family:var(--font-mono);font-size:12px;color:var(--accent);background:rgba(153,102,255,.1);border:1px solid rgba(153,102,255,.3);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+  .hero h1{font-family:var(--font-head);font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.1;margin-bottom:16px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .lead{font-size:18px;color:var(--muted);max-width:700px;line-height:1.6}
+  .hero-meta{display:flex;gap:24px;margin-top:28px;flex-wrap:wrap}
+  .hero-meta span{font-size:13px;color:var(--muted);font-family:var(--font-mono)}
+  .hero-meta strong{color:var(--text)}
+  .main{max-width:1100px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:start}
+  .sidebar{position:sticky;top:88px}
+  .section{margin-bottom:56px}
+  .sec-num{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+  .section h2{font-family:var(--font-head);font-size:28px;font-weight:700;margin-bottom:20px;line-height:1.2}
+  .section h3{font-family:var(--font-head);font-size:19px;font-weight:600;margin:28px 0 12px;color:var(--text)}
+  .section p{margin-bottom:16px;color:#c8c8d8}
+  .section ul,ol{margin:12px 0 16px 20px;color:#c8c8d8}
+  .section li{margin-bottom:8px}
+  .callout{background:rgba(153,102,255,.07);border:1px solid rgba(153,102,255,.25);border-left:3px solid var(--purple);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-label{font-family:var(--font-mono);font-size:11px;color:var(--purple);letter-spacing:.1em;margin-bottom:6px}
+  .callout p{margin:0;color:var(--text)}
+  .callout-cyan{background:rgba(0,255,255,.05);border:1px solid rgba(0,255,255,.2);border-left:3px solid var(--cyan);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-cyan .callout-label{color:var(--cyan)}
+  .callout-cyan p{margin:0;color:var(--text)}
+  .math-block{background:var(--bg3);border:1px solid rgba(153,102,255,.2);border-radius:10px;padding:24px 28px;margin:24px 0;font-family:var(--font-mono);font-size:13px;line-height:2}
+  .math-block .math-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--accent);margin-bottom:12px}
+  .math-line{color:#c8c8d8}
+  .math-line .lhs{color:var(--cyan)}
+  .math-line .result{color:var(--green);font-weight:600}
+  .math-line .comment{color:var(--muted);font-style:italic;margin-left:8px}
+  .tbl-wrap{overflow-x:auto;margin:24px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--bg3);color:var(--text);font-family:var(--font-head);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:10px 14px;border-bottom:1px solid rgba(153,102,255,.08);color:#c8c8d8;vertical-align:top}
+  tr:hover td{background:rgba(153,102,255,.03)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:var(--font-mono)}
+  .badge-green{background:rgba(0,232,122,.12);color:var(--green)}
+  .badge-blue{background:rgba(0,102,255,.12);color:#4d9fff}
+  .badge-gold{background:rgba(245,200,66,.12);color:var(--gold)}
+  .badge-purple{background:rgba(153,102,255,.15);color:var(--purple)}
+  .badge-red{background:rgba(255,80,80,.12);color:#ff8080}
+  .diagram{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin:28px 0;overflow:hidden}
+  .diagram-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:.06em}
+  .toc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .toc h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{border-bottom:1px solid rgba(153,102,255,.07);padding:7px 0;font-size:13px}
+  .toc li:last-child{border-bottom:none}
+  .toc a{color:var(--muted)}
+  .toc a:hover{color:var(--text);text-decoration:none}
+  .key-facts{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .key-facts h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .fact-item{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(153,102,255,.07);font-size:13px}
+  .fact-item:last-child{border-bottom:none}
+  .fact-label{color:var(--muted)}
+  .fact-val{color:var(--text);font-family:var(--font-mono);font-weight:600;font-size:12px;text-align:right}
+  .lesson-nav{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:32px;border-top:1px solid var(--border)}
+  .lesson-nav a{flex:1;display:block;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;font-size:14px;color:var(--muted);transition:border-color .2s}
+  .lesson-nav a:hover{border-color:var(--accent);color:var(--text);text-decoration:none}
+  .nav-dir{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:4px;letter-spacing:.05em}
+  .nav-title{font-family:var(--font-head);font-size:15px;font-weight:600;color:var(--text)}
+  .lesson-nav .next-link{text-align:right}
+  .mod-nav{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap}
+  .mod-nav a{font-family:var(--font-mono);font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.1);color:var(--muted);background:var(--bg2)}
+  .mod-nav a.current{color:var(--purple);border-color:rgba(153,102,255,.3);background:rgba(153,102,255,.08)}
+  .mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.25)}
+  .mod-nav a:hover{text-decoration:none;border-color:var(--accent);color:var(--text)}
+  /* Memory layer stack */
+  .mem-pyramid{margin:28px 0}
+  .mem-tier{display:flex;align-items:center;margin-bottom:3px;border-radius:6px;overflow:hidden}
+  .mem-tier-bar{height:44px;display:flex;align-items:center;padding:0 16px;font-family:var(--font-mono);font-size:12px;font-weight:600;white-space:nowrap}
+  .mem-tier-stats{padding:0 16px;font-size:12px;color:var(--muted);white-space:nowrap}
+  @media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{display:none}}
+  @media(max-width:600px){.topnav{padding:12px 20px}.hero{padding:40px 20px 32px}.main{padding:0 20px 60px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">The AI <span>Stack</span></div>
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="module-02-semiconductors.html">Module 2</a> / 2.3 The Memory Bottleneck
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1: Energy</a>
+    <a href="module-02-semiconductors.html" class="current">M2: Semiconductors</a>
+    <a href="#">M3: Cloud</a>
+    <a href="#">M4: Frameworks</a>
+    <a href="#">M5: Models</a>
+  </div>
+  <div class="mod-tag">Module 2.3 — Semiconductors &amp; Hardware</div>
+  <h1>The Memory <em>Bottleneck</em><br>&amp; HBM Economics</h1>
+  <p class="lead">Why AI compute throughput is dominated not by FLOPS but by memory bandwidth — and how High Bandwidth Memory (HBM) became the scarcest, most strategically critical component in the global AI supply chain.</p>
+  <div class="hero-meta">
+    <span>⏱ <strong>Reading time:</strong> ~22 min</span>
+    <span>📊 <strong>Level:</strong> Intermediate</span>
+    <span>🏷 <strong>Tags:</strong> HBM · Memory Bandwidth · SK Hynix · CoWoS · Roofline</span>
+  </div>
+</div>
+
+<div class="main">
+<div class="content">
+
+<!-- SECTION 1: THE MEMORY WALL -->
+<div class="section" id="s1">
+  <div class="sec-num">01 — THE MEMORY WALL</div>
+  <h2>Why Memory Bandwidth Limits AI Performance</h2>
+  <p>The fundamental tension in AI hardware is rooted in a decades-old computer science phenomenon: the <strong>"memory wall."</strong> Since the 1970s, transistor density (and thus compute throughput) has scaled faster than memory bandwidth. Every GPU generation doubles or triples FLOPS, but memory bandwidth growth is more gradual — constrained by the physics of off-chip signaling, package pin counts, and power budgets.</p>
+  <p>For AI workloads, this matters acutely because <strong>large language model inference is almost entirely memory-bandwidth-bound</strong>, not compute-bound. During autoregressive token generation, the GPU must load the full model weights from DRAM for each generated token — and the model weights are typically 2–8 bytes per parameter. A 70B parameter model in FP16 requires 140 GB of memory at 2 bytes/param, and must transfer those weights across the memory bus with every forward pass.</p>
+
+  <div class="callout-cyan">
+    <div class="callout-label">THE CORE INSIGHT</div>
+    <p>A GPU generating one token per second with a 70B model at FP16 precision must read 140 GB of weights × tokens/sec = 140 GB/s minimum bandwidth consumption — just to sustain 1 token/second. The H100's 3.35 TB/s bandwidth theoretically supports ~24 tokens/second at full utilization. Real throughput is lower due to attention KV-cache reads, but the principle is clear: <strong>more bandwidth = more tokens per second</strong>.</p>
+  </div>
+
+  <h3>The Memory Hierarchy in AI Systems</h3>
+  <p>Modern AI systems operate across a 7-level memory hierarchy, with bandwidth and capacity inversely correlated. Understanding this hierarchy is essential for grasping both the performance economics and the investment landscape:</p>
+
+  <div class="diagram">
+    <div class="diagram-title">AI Memory Hierarchy: Bandwidth vs. Capacity vs. Latency</div>
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- On-chip SRAM / Registers -->
+      <rect x="220" y="20" width="260" height="38" fill="rgba(153,102,255,.3)" stroke="#9966ff" stroke-width="1.5" rx="4"/>
+      <text x="350" y="36" fill="#e8e8f0" font-size="12" text-anchor="middle" font-weight="600">Registers / SRAM (per SM)</text>
+      <text x="350" y="50" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">~20 MB | 100+ TB/s | &lt;1 ns</text>
+
+      <!-- L2 Cache -->
+      <rect x="180" y="68" width="340" height="38" fill="rgba(153,102,255,.22)" stroke="rgba(153,102,255,.5)" stroke-width="1" rx="4"/>
+      <text x="350" y="84" fill="#e8e8f0" font-size="12" text-anchor="middle" font-weight="600">L2 Cache (on-die)</text>
+      <text x="350" y="98" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">50 MB (H100) | ~10 TB/s | ~5 ns</text>
+
+      <!-- HBM -->
+      <rect x="130" y="116" width="440" height="44" fill="rgba(0,255,255,.12)" stroke="rgba(0,255,255,.5)" stroke-width="1.5" rx="4"/>
+      <text x="350" y="134" fill="#00ffff" font-size="13" text-anchor="middle" font-weight="700">HBM3e (on-package)</text>
+      <text x="350" y="150" fill="#00ffff" font-size="10" text-anchor="middle" font-family="monospace">80–192 GB | 3.35–8.0 TB/s | ~100 ns  ← PRIMARY AI WORKING MEMORY</text>
+
+      <!-- NVLink / RDMA -->
+      <rect x="80" y="170" width="540" height="38" fill="rgba(0,232,122,.08)" stroke="rgba(0,232,122,.3)" stroke-width="1" rx="4"/>
+      <text x="350" y="186" fill="#00e87a" font-size="12" text-anchor="middle" font-weight="600">Peer GPU HBM (via NVLink 5.0)</text>
+      <text x="350" y="200" fill="#00e87a" font-size="10" text-anchor="middle" font-family="monospace">×72 GPUs (NVL72) | 1.8 TB/s all-reduce | ~1–5 µs</text>
+
+      <!-- CPU LPDDR -->
+      <rect x="60" y="218" width="580" height="38" fill="rgba(245,200,66,.07)" stroke="rgba(245,200,66,.25)" stroke-width="1" rx="4"/>
+      <text x="350" y="234" fill="#f5c842" font-size="12" text-anchor="middle" font-weight="600">CPU DRAM (LPDDR5X / DDR5)</text>
+      <text x="350" y="248" fill="#f5c842" font-size="10" text-anchor="middle" font-family="monospace">480 GB (Grace) | ~900 GB/s | ~60 ns</text>
+
+      <!-- Network storage -->
+      <rect x="40" y="266" width="620" height="38" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)" stroke-width="1" rx="4"/>
+      <text x="350" y="282" fill="#b8b8cc" font-size="12" text-anchor="middle" font-weight="600">High-Capacity NVMe / NVMe-oF</text>
+      <text x="350" y="296" fill="#7070a0" font-size="10" text-anchor="middle" font-family="monospace">Terabytes | ~15 GB/s local / ~5 GB/s fabric | ~100 µs</text>
+
+      <!-- Distributed object store -->
+      <rect x="20" y="314" width="660" height="38" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.08)" stroke-width="1" rx="4"/>
+      <text x="350" y="330" fill="#7070a0" font-size="12" text-anchor="middle" font-weight="600">Distributed Object Store (S3 / GCS / HDFS)</text>
+      <text x="350" y="344" fill="#555580" font-size="10" text-anchor="middle" font-family="monospace">Exabytes | ~10–50 GB/s cluster | ~1–100 ms</text>
+
+      <!-- arrows -->
+      <text x="12" y="185" fill="#9966ff" font-size="9" text-anchor="middle" transform="rotate(-90,12,185)">← FAST, SMALL</text>
+      <text x="12" y="290" fill="#555580" font-size="9" text-anchor="middle" transform="rotate(-90,12,290)">SLOW, LARGE →</text>
+    </svg>
+  </div>
+
+  <p>The critical observation: HBM is the primary working memory for AI computations. Model weights, activations, and the KV-cache all reside here during inference. The entire performance of an AI inference system is constrained by how fast the GPU can read from and write to HBM — which is why every generation of GPU from H100 to B200 has prioritized HBM bandwidth improvements as the number-one objective.</p>
+</div>
+
+<!-- SECTION 2: HBM TECHNOLOGY -->
+<div class="section" id="s2">
+  <div class="sec-num">02 — HBM TECHNOLOGY</div>
+  <h2>What Is High Bandwidth Memory?</h2>
+  <p>High Bandwidth Memory (HBM) is a 3D-stacked DRAM technology where multiple DRAM dies are vertically stacked and connected via thousands of microscopic Through-Silicon Vias (TSVs) — essentially tiny pillars of copper drilled through the silicon. This 3D stacking multiplies the available I/O width from ~64 bits (typical DDR5) to <strong>1,024 bits per HBM stack</strong>, enabling dramatically higher bandwidth without proportionally increasing power consumption.</p>
+
+  <div class="diagram">
+    <div class="diagram-title">HBM3e Physical Architecture: 3D-Stacked DRAM with TSVs</div>
+    <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- HBM stack (left side) -->
+      <!-- Base die (logic die) -->
+      <rect x="60" y="250" width="220" height="28" fill="rgba(153,102,255,.25)" stroke="#9966ff" stroke-width="1.5" rx="3"/>
+      <text x="170" y="268" fill="#9966ff" font-size="11" text-anchor="middle" font-weight="600">Base Logic Die</text>
+      <!-- DRAM dies stacked -->
+      <rect x="60" y="222" width="220" height="24" fill="rgba(0,255,255,.15)" stroke="rgba(0,255,255,.4)" stroke-width="1" rx="2"/>
+      <text x="170" y="237" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 8 (top)</text>
+      <rect x="60" y="198" width="220" height="24" fill="rgba(0,255,255,.13)" stroke="rgba(0,255,255,.35)" stroke-width="1" rx="2"/>
+      <text x="170" y="213" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 7</text>
+      <rect x="60" y="174" width="220" height="24" fill="rgba(0,255,255,.11)" stroke="rgba(0,255,255,.3)" stroke-width="1" rx="2"/>
+      <text x="170" y="189" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 6</text>
+      <rect x="60" y="150" width="220" height="24" fill="rgba(0,255,255,.09)" stroke="rgba(0,255,255,.25)" stroke-width="1" rx="2"/>
+      <text x="170" y="165" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 5</text>
+      <rect x="60" y="126" width="220" height="24" fill="rgba(0,255,255,.11)" stroke="rgba(0,255,255,.3)" stroke-width="1" rx="2"/>
+      <text x="170" y="141" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 4</text>
+      <rect x="60" y="102" width="220" height="24" fill="rgba(0,255,255,.13)" stroke="rgba(0,255,255,.35)" stroke-width="1" rx="2"/>
+      <text x="170" y="117" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 3</text>
+      <rect x="60" y="78" width="220" height="24" fill="rgba(0,255,255,.15)" stroke="rgba(0,255,255,.4)" stroke-width="1" rx="2"/>
+      <text x="170" y="93" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 2</text>
+      <rect x="60" y="54" width="220" height="24" fill="rgba(0,255,255,.17)" stroke="rgba(0,255,255,.45)" stroke-width="1" rx="2"/>
+      <text x="170" y="69" fill="#00ffff" font-size="10" text-anchor="middle">DRAM Die 1 (top active)</text>
+
+      <!-- TSV pillars -->
+      <line x1="130" y1="54" x2="130" y2="250" stroke="rgba(153,102,255,.5)" stroke-width="2" stroke-dasharray="3,2"/>
+      <line x1="150" y1="54" x2="150" y2="250" stroke="rgba(153,102,255,.5)" stroke-width="2" stroke-dasharray="3,2"/>
+      <line x1="170" y1="54" x2="170" y2="250" stroke="rgba(153,102,255,.5)" stroke-width="2" stroke-dasharray="3,2"/>
+      <line x1="190" y1="54" x2="190" y2="250" stroke="rgba(153,102,255,.5)" stroke-width="2" stroke-dasharray="3,2"/>
+      <line x1="210" y1="54" x2="210" y2="250" stroke="rgba(153,102,255,.5)" stroke-width="2" stroke-dasharray="3,2"/>
+      <text x="170" y="42" fill="#9966ff" font-size="9" text-anchor="middle" font-family="monospace">Through-Silicon Vias (TSVs)</text>
+      <text x="170" y="30" fill="#7070a0" font-size="9" text-anchor="middle" font-family="monospace">1,024-bit I/O bus (16× wider than DDR5)</text>
+
+      <!-- Substrate connection -->
+      <rect x="60" y="278" width="220" height="16" fill="rgba(245,200,66,.1)" stroke="rgba(245,200,66,.3)" stroke-width="1" rx="2"/>
+      <text x="170" y="290" fill="#f5c842" font-size="9" text-anchor="middle" font-family="monospace">Silicon Interposer / CoWoS Substrate</text>
+
+      <!-- Labels right -->
+      <text x="310" y="68" fill="#00ffff" font-size="11" text-anchor="start">24 GB per die</text>
+      <text x="310" y="82" fill="#7070a0" font-size="10" text-anchor="start">8 DRAM dies =</text>
+      <text x="310" y="96" fill="#00ffff" font-size="12" text-anchor="start" font-weight="600">192 GB total</text>
+
+      <text x="310" y="130" fill="#b8b8cc" font-size="11" text-anchor="start">Bandwidth:</text>
+      <text x="310" y="146" fill="#00ffff" font-size="12" text-anchor="start" font-weight="600">8.0 TB/s (HBM3e)</text>
+      <text x="310" y="162" fill="#7070a0" font-size="10" text-anchor="start">1,024-bit bus × 8 GT/s</text>
+
+      <text x="310" y="200" fill="#b8b8cc" font-size="11" text-anchor="start">Power efficiency:</text>
+      <text x="310" y="216" fill="#00e87a" font-size="11" text-anchor="start">~3.5 pJ/bit</text>
+      <text x="310" y="230" fill="#7070a0" font-size="10" text-anchor="start">(vs. GDDR6X ~15 pJ/bit)</text>
+
+      <!-- H100 vs B200 comparison -->
+      <rect x="460" y="60" width="210" height="200" fill="rgba(153,102,255,.05)" stroke="rgba(153,102,255,.2)" stroke-width="1" rx="6"/>
+      <text x="565" y="80" fill="#9966ff" font-size="11" text-anchor="middle" font-weight="600">HBM Generation Specs</text>
+      <text x="565" y="100" fill="#7070a0" font-size="10" text-anchor="middle" font-family="monospace">—————————————</text>
+      <text x="470" y="118" fill="#7070a0" font-size="10">Version</text>
+      <text x="665" y="118" fill="#b8b8cc" font-size="10" text-anchor="end" font-family="monospace">BW / GPU</text>
+      <text x="470" y="135" fill="#b8b8cc" font-size="10">HBM2 (A100)</text>
+      <text x="665" y="135" fill="#9966ff" font-size="10" text-anchor="end" font-family="monospace">2.0 TB/s</text>
+      <text x="470" y="152" fill="#b8b8cc" font-size="10">HBM3 (H100)</text>
+      <text x="665" y="152" fill="#9966ff" font-size="10" text-anchor="end" font-family="monospace">3.35 TB/s</text>
+      <text x="470" y="169" fill="#00ffff" font-size="10" font-weight="600">HBM3e (H200/B200)</text>
+      <text x="665" y="169" fill="#00ffff" font-size="10" text-anchor="end" font-family="monospace">4.8–8.0 TB/s</text>
+      <text x="470" y="186" fill="#b8b8cc" font-size="10">HBM4 (Vera Rubin)</text>
+      <text x="665" y="186" fill="#f5c842" font-size="10" text-anchor="end" font-family="monospace">~16 TB/s (proj.)</text>
+      <text x="565" y="210" fill="#7070a0" font-size="9" text-anchor="middle" font-family="monospace">—————————————</text>
+      <text x="470" y="228" fill="#7070a0" font-size="9">Stacks per H100</text>
+      <text x="665" y="228" fill="#b8b8cc" font-size="9" text-anchor="end" font-family="monospace">6 × HBM3</text>
+      <text x="470" y="243" fill="#7070a0" font-size="9">Stacks per B200</text>
+      <text x="665" y="243" fill="#b8b8cc" font-size="9" text-anchor="end" font-family="monospace">8 × HBM3e</text>
+    </svg>
+  </div>
+
+  <h3>CoWoS: The Packaging Innovation That Makes HBM Possible</h3>
+  <p>HBM stacks cannot be placed far from the GPU die — the 1,024-bit bus requires thousands of micro-bumps at pitches measured in microns. Connecting HBM to a GPU die requires an advanced packaging technology called <strong>CoWoS (Chip-on-Wafer-on-Substrate)</strong>, invented and controlled by TSMC.</p>
+  <p>CoWoS places the GPU die and HBM stacks side-by-side on a large silicon interposer (a thin piece of silicon etched with ultra-fine wiring), which is itself mounted on a standard organic substrate/PCB. The interposer provides the densely wired local interconnect needed for the 1,024-bit HBM bus — something impossible on conventional PCB material.</p>
+  <p>The CoWoS interposer for an NVL72 node is enormous: a single GB200 module uses a CoWoS-L interposer of approximately <strong>3,200mm²</strong> — larger than the GPU die itself. Manufacturing these interposers at scale is a critical bottleneck; TSMC's CoWoS capacity was the primary constraint on H100 availability in 2023, not the GPU dies themselves.</p>
+
+  <div class="callout">
+    <div class="callout-label">SUPPLY CHAIN INSIGHT</div>
+    <p>In 2023, TSMC's CoWoS-S capacity was the binding constraint on NVIDIA H100 production — not wafer starts or GPU yields. NVIDIA was able to manufacture H100 GPU dies faster than TSMC could provide CoWoS interposers to package them with HBM. TSMC has since expanded CoWoS capacity aggressively, but this illustrates how the "chip shortage" can be a <em>packaging</em> shortage rather than a die shortage — a nuance that surprises investors analyzing semiconductor supply chains.</p>
+  </div>
+</div>
+
+<!-- SECTION 3: HBM MARKET STRUCTURE -->
+<div class="section" id="s3">
+  <div class="sec-num">03 — HBM MARKET STRUCTURE</div>
+  <h2>SK Hynix's HBM Monopoly & Supply Chain Concentration</h2>
+  <p>The HBM market is structurally the most concentrated supply relationship in the entire AI semiconductor value chain. Three companies manufacture HBM: <strong>SK Hynix, Samsung, and Micron</strong>. But in the premium HBM3e segment used in H100/H200/B200, SK Hynix has held a dominant position that approaches near-monopoly for NVIDIA's highest-performance applications.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Supplier</th>
+          <th>HBM3e Readiness</th>
+          <th>Est. 2024 HBM Share</th>
+          <th>NVIDIA Relationship</th>
+          <th>Key Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>SK Hynix</strong></td>
+          <td><span class="badge badge-green">Lead supplier</span></td>
+          <td>~50–55%</td>
+          <td>Primary H100/H200/B200 supplier; Qualified first on HBM3e</td>
+          <td>Geographic concentration in South Korea; capacity expansion requires 18–24 months lead</td>
+        </tr>
+        <tr>
+          <td><strong>Samsung</strong></td>
+          <td><span class="badge badge-gold">Qualified (2024)</span></td>
+          <td>~35–40%</td>
+          <td>Secondary supplier; quality issues delayed HBM3e qualification</td>
+          <td>Yield quality concerns; slower yield ramp than SK Hynix</td>
+        </tr>
+        <tr>
+          <td><strong>Micron</strong></td>
+          <td><span class="badge badge-blue">Ramping</span></td>
+          <td>~10–15%</td>
+          <td>Entering HBM3e market for B200; NVIDIA qualification in progress</td>
+          <td>Late entrant; US fab base (advantage for CHIPS Act) but smaller scale</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Why SK Hynix Leads</h3>
+  <p>SK Hynix's lead in HBM3e is not accidental — it reflects a decade of early investment in 3D DRAM stacking that competitors initially deprioritized. Samsung focused DRAM R&D on mainstream DDR5 for PC/server markets; Micron was recovering from past cyclical downturns. SK Hynix bet heavily on the AI HBM market in 2020–2021, before AI demand became obvious, and its manufacturing process for high-yield TSV drilling is approximately 2–3 generations ahead of Samsung's on the HBM dimension.</p>
+  <p>The qualification process for a new HBM supplier is also extremely long: NVIDIA's validation takes 12–18 months of intensive testing for thermal characteristics, signal integrity at 8 GT/s data rates, and yield consistency. This qualification lock-in means even if Samsung catches up on process, NVIDIA cannot switch primary suppliers quickly.</p>
+
+  <div class="math-block">
+    <div class="math-title">HBM Economic Analysis: Value per GPU</div>
+    <div class="math-line"><span class="lhs">H100 HBM3 cost (6 stacks)</span>   = <span class="result">~$3,200</span><span class="comment">// est. ~$530/stack at scale</span></div>
+    <div class="math-line"><span class="lhs">H100 total CoGS</span>              = <span class="result">~$11,000</span><span class="comment">// die + HBM + CoWoS + packaging</span></div>
+    <div class="math-line"><span class="lhs">HBM as % of H100 CoGS</span>        = <span class="result">~29%</span><span class="comment">// HBM is largest single cost item</span></div>
+    <div class="math-line"><span class="lhs">B200 HBM3e cost (8 stacks)</span>   = <span class="result">~$7,000–9,000</span><span class="comment">// HBM3e 30-50% cost premium</span></div>
+    <div class="math-line"><span class="lhs">HBM content per NVL72</span>        = <span class="result">~$0.5–0.7B</span><span class="comment">// 72 GPUs × $7-9K HBM/GPU</span></div>
+    <div class="math-line"><span class="lhs">SK Hynix HBM revenue (2025E)</span> = <span class="result">~$20–25B</span><span class="comment">// ~40-50% of SK Hynix total revenue</span></div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">INVESTOR ANGLE: SK HYNIX</div>
+    <p>SK Hynix (KRX: 000660) is often described as the "picks-and-shovels" play on AI hardware. Every B200 sold requires 8 SK Hynix HBM3e stacks, and every NVL72 rack requires 576 stacks. As NVIDIA revenue scales, SK Hynix's HBM revenue scales proportionally. The key investment risk: HBM is cyclical — memory industry downturns have historically caused 60–80% stock price corrections. The question is whether AI-driven HBM demand is structurally different from commodity DRAM cycles. The case for "yes": HBM is a specialty product with only 3 suppliers and 12–18 month qualification barriers, unlike commodity DDR where 10+ suppliers compete on price.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: ARITHMETIC INTENSITY & THE ROOFLINE -->
+<div class="section" id="s4">
+  <div class="sec-num">04 — ARITHMETIC INTENSITY DEEP DIVE</div>
+  <h2>Arithmetic Intensity: The Universal AI Performance Metric</h2>
+  <p>The roofline model — introduced in Section 2.1 — can now be explored in full depth with HBM context. Arithmetic intensity (AI = FLOPs / bytes) is the master metric that determines whether any given neural network layer will be memory-bandwidth-bound or compute-bound. Understanding this metric is essential for evaluating GPU hardware claims.</p>
+
+  <div class="math-block">
+    <div class="math-title">Arithmetic Intensity of Key AI Operations</div>
+    <div class="math-line"><span class="lhs">GEMM (large matrix multiply)</span>  = <span class="result">~300–1000 FLOPs/byte</span><span class="comment">// compute-bound, uses Tensor Cores well</span></div>
+    <div class="math-line"><span class="lhs">Attention (small batch)</span>       = <span class="result">~10–50 FLOPs/byte</span><span class="comment">// depends on seq length and batch</span></div>
+    <div class="math-line"><span class="lhs">LLM inference (batch=1)</span>       = <span class="result">~1–5 FLOPs/byte</span><span class="comment">// strongly memory-bound!</span></div>
+    <div class="math-line"><span class="lhs">LLM inference (batch=32)</span>      = <span class="result">~50–100 FLOPs/byte</span><span class="comment">// near ridge point</span></div>
+    <div class="math-line"><span class="lhs">LLM training (large batch)</span>    = <span class="result">~200–500 FLOPs/byte</span><span class="comment">// compute-bound, GPU utilization good</span></div>
+    <div class="math-line"><span class="lhs">H100 ridge point</span>             = <span class="result">~590 FLOPs/byte</span><span class="comment">// 1979 TFLOPS ÷ 3.35 TB/s</span></div>
+    <div class="math-line"><span class="lhs">B200 ridge point</span>             = <span class="result">~563 FLOPs/byte</span><span class="comment">// 4500 TFLOPS ÷ 8.0 TB/s</span></div>
+  </div>
+
+  <p>The critical takeaway from these numbers: LLM inference with small batch sizes is so far below the ridge point that adding more Tensor Core compute (FLOPS) would provide zero performance improvement. The only thing that helps is more HBM bandwidth. This is why the H200 — same Tensor Core count as H100 but 43% more bandwidth — outperforms H100 by 60–90% on LLM inference benchmarks.</p>
+
+  <h3>The KV-Cache Problem</h3>
+  <p>Modern LLMs use an <strong>attention KV-cache</strong> to avoid recomputing key-value attention pairs for previous tokens during autoregressive generation. But the KV-cache grows linearly with sequence length and number of attention heads. For a 70B parameter model with 128k context window, the KV-cache alone can exceed 64 GB — consuming most of the GPU's HBM capacity on its own.</p>
+  <p>This creates a fundamental tension: longer context windows require more HBM for KV-cache, leaving less headroom for model weights. Research into <strong>sparse attention</strong> (Longformer, BigBird), <strong>KV-cache compression</strong> (SnapKV, H2O), and <strong>paged attention</strong> (vLLM) all address this problem — but each represents a software solution that partially compensates for a hardware constraint. The underlying constraint remains: HBM capacity and bandwidth growth.</p>
+
+  <div class="diagram">
+    <div class="diagram-title">KV-Cache Memory Consumption vs. Context Length (70B Model, GQA)</div>
+    <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Axes -->
+      <line x1="80" y1="20" x2="80" y2="210" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+      <line x1="80" y1="210" x2="670" y2="210" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+      <!-- Y gridlines -->
+      <line x1="80" y1="170" x2="670" y2="170" stroke="rgba(255,255,255,.05)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="130" x2="670" y2="130" stroke="rgba(255,255,255,.05)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="90" x2="670" y2="90" stroke="rgba(255,255,255,.05)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="50" x2="670" y2="50" stroke="rgba(255,255,255,.05)" stroke-dasharray="3,4"/>
+      <!-- Y labels -->
+      <text x="72" y="214" fill="#7070a0" font-size="10" text-anchor="end">0</text>
+      <text x="72" y="174" fill="#7070a0" font-size="10" text-anchor="end">20 GB</text>
+      <text x="72" y="134" fill="#7070a0" font-size="10" text-anchor="end">40 GB</text>
+      <text x="72" y="94" fill="#7070a0" font-size="10" text-anchor="end">60 GB</text>
+      <text x="72" y="54" fill="#7070a0" font-size="10" text-anchor="end">80 GB</text>
+      <!-- X labels (context length) -->
+      <text x="165" y="228" fill="#7070a0" font-size="10" text-anchor="middle">8k</text>
+      <text x="248" y="228" fill="#7070a0" font-size="10" text-anchor="middle">16k</text>
+      <text x="331" y="228" fill="#7070a0" font-size="10" text-anchor="middle">32k</text>
+      <text x="414" y="228" fill="#7070a0" font-size="10" text-anchor="middle">64k</text>
+      <text x="497" y="228" fill="#7070a0" font-size="10" text-anchor="middle">128k</text>
+      <text x="580" y="228" fill="#7070a0" font-size="10" text-anchor="middle">256k</text>
+      <text x="375" y="245" fill="#7070a0" font-size="10" text-anchor="middle">Context Length (tokens)</text>
+      <!-- KV cache line (linear with context) -->
+      <!-- At 8k: ~4 GB, at 16k: ~8 GB, at 32k: ~16 GB, at 64k: ~32 GB, at 128k: ~64 GB, at 256k: ~128 GB (off chart) -->
+      <!-- scale: 80 GB = 160px height; each 83px = 1 context tick -->
+      <!-- y = 210 - (gb/80)*160 -->
+      <polyline points="165,202 248,194 331,178 414,146 497,82" fill="none" stroke="#00ffff" stroke-width="2.5"/>
+      <!-- Model weights line (constant) -->
+      <line x1="80" y1="74" x2="670" y2="74" stroke="rgba(153,102,255,.6)" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- H100 total HBM line -->
+      <line x1="80" y1="50" x2="670" y2="50" stroke="rgba(255,80,80,.5)" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- B200 total HBM line -->
+      <line x1="80" y1="17" x2="670" y2="17" stroke="rgba(0,232,122,.4)" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- Labels -->
+      <text x="680" y="78" fill="#9966ff" font-size="9">70B weights (140 GB)</text>
+      <text x="680" y="52" fill="#ff8080" font-size="9">H100 HBM (80 GB)</text>
+      <text x="680" y="19" fill="#00e87a" font-size="9">B200 HBM (192 GB)</text>
+      <text x="490" y="70" fill="#00ffff" font-size="10">KV-cache</text>
+      <!-- Intersection annotation -->
+      <circle cx="497" cy="82" r="5" fill="none" stroke="#ff5050" stroke-width="2"/>
+      <text x="510" y="88" fill="#ff8080" font-size="9">~64 GB KV at 128k ctx</text>
+      <text x="510" y="100" fill="#ff8080" font-size="9">H100 KV-only OOM</text>
+    </svg>
+  </div>
+</div>
+
+<!-- SECTION 5: MEMORY ALTERNATIVES & COMPETITORS -->
+<div class="section" id="s5">
+  <div class="sec-num">05 — ALTERNATIVES & COMPETITORS</div>
+  <h2>GDDR, LPDDR & CXL: The Alternatives to HBM</h2>
+  <p>Not every AI accelerator uses HBM. Understanding the trade-offs between memory technologies reveals why HBM dominates for training and large-model inference, while alternatives make sense in other contexts.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Memory Type</th>
+          <th>BW Example</th>
+          <th>Capacity</th>
+          <th>Cost/GB</th>
+          <th>AI Use Case</th>
+          <th>Key Users</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HBM3e</strong></td>
+          <td>8.0 TB/s (B200)</td>
+          <td>192 GB/GPU</td>
+          <td>High (~$35-50/GB)</td>
+          <td>Training, large model inference</td>
+          <td>NVIDIA, AMD MI300X</td>
+        </tr>
+        <tr>
+          <td><strong>GDDR7</strong></td>
+          <td>~1.8 TB/s</td>
+          <td>24–48 GB</td>
+          <td>Med (~$8-12/GB)</td>
+          <td>Consumer GPUs, edge inference</td>
+          <td>NVIDIA RTX 5090, AMD Radeon</td>
+        </tr>
+        <tr>
+          <td><strong>LPDDR5X</strong></td>
+          <td>~128–256 GB/s</td>
+          <td>32–64 GB</td>
+          <td>Low (~$3-5/GB)</td>
+          <td>Edge AI (phones, laptops)</td>
+          <td>Apple M4, Qualcomm Snapdragon</td>
+        </tr>
+        <tr>
+          <td><strong>DDR5 (CPU-attached)</strong></td>
+          <td>~100–200 GB/s</td>
+          <td>TBs (per system)</td>
+          <td>Very low (~$2-4/GB)</td>
+          <td>CPU inference, RAG databases</td>
+          <td>Intel Xeon, AMD EPYC</td>
+        </tr>
+        <tr>
+          <td><strong>CXL memory expansion</strong></td>
+          <td>~100–500 GB/s</td>
+          <td>Up to TBs</td>
+          <td>Low-med</td>
+          <td>Disaggregated memory pooling</td>
+          <td>Emerging (Samsung, Micron, Astera Labs)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>CXL (Compute Express Link): The Next Memory Architecture</h3>
+  <p>CXL is an open interconnect standard (developed by Intel, now an industry consortium) that allows CPUs and accelerators to share a coherent memory pool over PCIe physical lanes. CXL 3.0 enables memory pooling across devices — meaning a cluster of servers could share a large pool of DRAM accessible by multiple GPUs without data copying.</p>
+  <p>For AI workloads, CXL 3.0 memory pooling could allow a 1 TB DRAM pool to be shared across 8 GPUs for KV-cache storage, freeing HBM capacity for active computation. The latency (~250–400 ns for CXL-attached memory vs. ~100 ns for HBM) is too high for weight matrices during inference, but may be acceptable for the KV-cache tiers with appropriate software management.</p>
+  <p>Companies to watch: <strong>Astera Labs</strong> (CXL retimer chips, IPO 2024), <strong>Montage Technology</strong>, and <strong>Samsung</strong> (CMM-H HBM-CXL hybrid module). The CXL memory ecosystem is early-stage but could represent a meaningful efficiency improvement for large-context inference workloads by 2026–27.</p>
+</div>
+
+<!-- SECTION 6: FUTURE MEMORY ROADMAP -->
+<div class="section" id="s6">
+  <div class="sec-num">06 — FORWARD ROADMAP</div>
+  <h2>HBM4 & Beyond: The Memory Roadmap Through 2028</h2>
+  <p>The memory industry has committed to an aggressive HBM roadmap that tracks NVIDIA's GPU generations. HBM4 — targeting Vera Rubin (2026) and beyond — represents a fundamental architectural change: for the first time, the logic die (base die) of HBM4 will contain active compute logic, not just routing circuits. This "Smart HBM" or "Processing-in-Memory" (PIM) concept allows simple operations to be executed in the memory stack itself, reducing data movement and further improving effective bandwidth.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>HBM Version</th>
+          <th>Target Year</th>
+          <th>BW per Stack</th>
+          <th>Max Capacity</th>
+          <th>Key Architecture Change</th>
+          <th>GPU Target</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>HBM2e</td>
+          <td>2020</td>
+          <td>~460 GB/s</td>
+          <td>16 GB</td>
+          <td>Increased die count (8 dies)</td>
+          <td>A100</td>
+        </tr>
+        <tr>
+          <td>HBM3</td>
+          <td>2022</td>
+          <td>~819 GB/s</td>
+          <td>24 GB</td>
+          <td>2× I/O speed increase</td>
+          <td>H100</td>
+        </tr>
+        <tr>
+          <td><strong>HBM3e</strong></td>
+          <td><strong>2024</strong></td>
+          <td><strong>~1.2 TB/s</strong></td>
+          <td><strong>36 GB</strong></td>
+          <td><strong>Higher data rate (9.6 GT/s)</strong></td>
+          <td><strong>H200, B200</strong></td>
+        </tr>
+        <tr>
+          <td>HBM4</td>
+          <td>2025–26</td>
+          <td>~2 TB/s</td>
+          <td>64 GB</td>
+          <td>2,048-bit bus width, active logic die</td>
+          <td>Vera Rubin R100</td>
+        </tr>
+        <tr>
+          <td>HBM4E</td>
+          <td>2027–28</td>
+          <td>~3+ TB/s</td>
+          <td>128 GB</td>
+          <td>Processing-in-Memory (PIM) ops</td>
+          <td>Feynman (est.)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">KEY RISK: HBM4 QUALIFICATION</div>
+    <p>HBM4 doubles the I/O bus width to 2,048 bits, requiring new TSV drilling techniques and tighter die-stacking tolerances. Samsung has publicly acknowledged yield challenges with HBM3e at scale. If HBM4 yield ramp runs 6–12 months behind schedule — as HBM3e ramp did — Vera Rubin's production timeline could slip. TSMC's CoWoS-L packaging for the larger HBM4 footprint is also unproven at scale, adding a second potential bottleneck to the 2026 GPU launch cycle.</p>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section" id="s7">
+  <div class="sec-num">07 — INVESTOR FRAMEWORK</div>
+  <h2>Memory as Investment Theme</h2>
+
+  <h3>The Memory/AI Value Chain</h3>
+  <p>The HBM memory chain is one of the cleaner "picks-and-shovels" investment frameworks in AI hardware: every GPU sold requires a fixed and growing quantity of HBM. As NVIDIA's ASP has risen from $10K (A100) to $30-35K (H100/H200) to $50K+ (B200), the HBM content per GPU has scaled proportionally — and HBM pricing has held firm (unlike commodity DRAM) because there are only 3 qualifiable suppliers.</p>
+
+  <div class="math-block">
+    <div class="math-title">HBM Investment Math: Revenue Sensitivity</div>
+    <div class="math-line"><span class="lhs">NVIDIA 2025 GPU shipments (est)</span>  = <span class="result">~3–4M units</span><span class="comment">// H100/H200/B200 mix</span></div>
+    <div class="math-line"><span class="lhs">Avg HBM content per GPU</span>           = <span class="result">~$5,000–7,000</span><span class="comment">// blended H100/B200 mix</span></div>
+    <div class="math-line"><span class="lhs">Total HBM TAM for AI GPUs (2025)</span>  = <span class="result">~$15–25B</span><span class="comment">// growing to $40B+ by 2027</span></div>
+    <div class="math-line"><span class="lhs">SK Hynix HBM market share</span>         = <span class="result">~50–55%</span><span class="comment">// SK Hynix AI HBM revenue ~$10-14B</span></div>
+    <div class="math-line"><span class="lhs">HBM as % SK Hynix total revenue</span>   = <span class="result">~40–50%</span><span class="comment">// vs. &lt;5% pre-2022</span></div>
+    <div class="math-line"><span class="lhs">Micron HBM3e ramp (2025E)</span>         = <span class="result">~$1.5–3B</span><span class="comment">// late entrant catching up fast</span></div>
+  </div>
+
+  <h3>Key Investment Questions</h3>
+  <ul>
+    <li><strong>Is HBM pricing sustainable?</strong> Unlike GDDR/DDR which follows commodity pricing cycles, HBM has held premiums because of the 3-supplier qualification structure. The risk: as Samsung and Micron achieve full HBM3e qualification, the market transitions from a de-facto duopoly (SK Hynix + Samsung) to a 3-supplier market, which could compress margins.</li>
+    <li><strong>Will inference scaling sustain HBM demand?</strong> If AI workloads shift toward smaller, distilled models (DeepSeek-style efficiency gains), the demand for large-memory GPUs could moderate. Conversely, multimodal and long-context applications structurally increase HBM demand per workload.</li>
+    <li><strong>CoWoS as an investable theme:</strong> TSMC's CoWoS division is not separately disclosed, but advanced packaging is becoming a meaningful revenue contributor. OSAT (Outsourced Semiconductor Assembly and Test) companies like ASE Technology Group and Amkor Technology benefit from the growing complexity of AI chip packaging.</li>
+    <li><strong>Astera Labs as a CXL play:</strong> If CXL memory pooling achieves adoption in AI clusters, Astera Labs (ALAB) — the dominant CXL retimer chip supplier — could capture significant memory infrastructure revenue. Currently a small-cap but strategically positioned at a key architectural inflection point.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-label">BOTTOM LINE</div>
+    <p>Memory bandwidth is not just a technical specification — it is the ultimate limiting resource for AI inference throughput. This makes HBM the most strategically valuable semiconductor component in AI after the GPU die itself, and SK Hynix (with Micron as a structurally growing second choice) is the clearest non-NVIDIA investment in the AI hardware stack. The key risk to size: SK Hynix's stock is highly correlated with overall DRAM industry cycles, even though HBM is a fundamentally different product with better supply/demand dynamics.</p>
+  </div>
+</div>
+
+<div class="lesson-nav">
+  <a href="module-2-2-nvidia-architecture.html">
+    <div class="nav-dir">← PREVIOUS</div>
+    <div class="nav-title">2.2 NVIDIA Architecture & Roadmap</div>
+  </a>
+  <a href="module-2-4-competing-chips.html" class="next-link">
+    <div class="nav-dir">NEXT →</div>
+    <div class="nav-title">2.4 Competing Chips</div>
+  </a>
+</div>
+
+</div><!-- /content -->
+
+<div class="sidebar">
+  <div class="toc">
+    <h4>In This Module</h4>
+    <ol>
+      <li><a href="#s1">The Memory Wall</a></li>
+      <li><a href="#s2">HBM Technology & CoWoS</a></li>
+      <li><a href="#s3">SK Hynix Monopoly</a></li>
+      <li><a href="#s4">Arithmetic Intensity</a></li>
+      <li><a href="#s5">GDDR, LPDDR & CXL</a></li>
+      <li><a href="#s6">HBM4 Roadmap</a></li>
+      <li><a href="#s7">Investor Framework</a></li>
+    </ol>
+  </div>
+
+  <div class="key-facts">
+    <h4>Key Numbers</h4>
+    <div class="fact-item"><span class="fact-label">H100 HBM bandwidth</span><span class="fact-val">3.35 TB/s</span></div>
+    <div class="fact-item"><span class="fact-label">H200 HBM bandwidth</span><span class="fact-val">4.8 TB/s</span></div>
+    <div class="fact-item"><span class="fact-label">B200 HBM bandwidth</span><span class="fact-val">8.0 TB/s</span></div>
+    <div class="fact-item"><span class="fact-label">HBM bus width</span><span class="fact-val">1,024 bits/stack</span></div>
+    <div class="fact-item"><span class="fact-label">HBM as % H100 CoGS</span><span class="fact-val">~29%</span></div>
+    <div class="fact-item"><span class="fact-label">SK Hynix HBM share</span><span class="fact-val">~50–55%</span></div>
+    <div class="fact-item"><span class="fact-label">H100 ridge point</span><span class="fact-val">~590 FLOPs/byte</span></div>
+    <div class="fact-item"><span class="fact-label">LLM inference (b=1)</span><span class="fact-val">~1–5 FLOPs/byte</span></div>
+    <div class="fact-item"><span class="fact-label">70B KV at 128k ctx</span><span class="fact-val">~64 GB</span></div>
+    <div class="fact-item"><span class="fact-label">HBM4 bus width</span><span class="fact-val">2,048 bits</span></div>
+  </div>
+
+  <div class="key-facts">
+    <h4>HBM Players</h4>
+    <div class="fact-item"><span class="fact-label">SK Hynix</span><span class="fact-val badge badge-green">Leader</span></div>
+    <div class="fact-item"><span class="fact-label">Samsung</span><span class="fact-val badge badge-gold">#2 (catching up)</span></div>
+    <div class="fact-item"><span class="fact-label">Micron</span><span class="fact-val badge badge-blue">Ramping</span></div>
+    <div class="fact-item"><span class="fact-label">CoWoS</span><span class="fact-val badge badge-purple">TSMC only</span></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

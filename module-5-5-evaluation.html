@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5.5 Model Evaluation & Benchmarking — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--rose);}
+  .nav-back{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;}.nav-back:hover{color:var(--rose);}
+
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--rose);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:700px){.three-col{grid-template-columns:1fr;}}
+
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--rose);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+
+  .callout{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--rose);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+
+  .benchmark-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;}
+  .bc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .bc-name{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1);}
+  .bc-tag{font-family:var(--font-m);font-size:11px;padding:3px 10px;border-radius:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.2);color:var(--rose);}
+  .bc-desc{font-size:14px;color:var(--t2);margin-bottom:8px;}
+  .bc-scores{display:flex;gap:16px;flex-wrap:wrap;}
+  .bc-score{font-size:13px;color:var(--t3);}
+  .bc-score strong{color:var(--t1);}
+
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px;}
+  .page-nav a:hover{color:var(--rose);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-05-training-mlops.html" class="nav-back">← Module 5: Training & MLOps</a>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5.5</div>
+  <h1>Model Evaluation &amp; <span class="accent">Benchmarking</span></h1>
+  <p>How AI capabilities and safety are measured. Understanding evaluations is critical for investors: benchmark performance drives product narratives, pricing power, and enterprise purchasing decisions.</p>
+</div>
+
+<div class="main">
+
+  <h2>Why Evaluation Is Hard</h2>
+  <p>Evaluating a general-purpose language model is fundamentally different from evaluating a classifier with a fixed test set. LLMs produce open-ended text, often have access to information about the benchmarks they'll be tested on, and their capabilities are multidimensional — a model can excel at coding but struggle with logical reasoning. This creates several problems:</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Benchmark Contamination</h4>
+      <p>If training data includes benchmark questions and answers (likely for internet-scraped data), test set performance is inflated. MMLU questions are widely reproduced online. Some benchmarks require decontamination filtering — comparing n-grams in training data against test examples. No standardized contamination protocol exists across labs.</p>
+    </div>
+    <div class="info-card">
+      <h4>Benchmark Saturation</h4>
+      <p>Models eventually "solve" static benchmarks — GPT-4 achieved near-human MMLU performance (>90%) by 2024. Saturated benchmarks no longer differentiate frontier models. This drives the constant need for harder benchmarks (GPQA, ARC-AGI, FrontierMath) and the shift to human preference evaluation (Chatbot Arena).</p>
+    </div>
+    <div class="info-card">
+      <h4>Task vs. Real-World Gap</h4>
+      <p>High benchmark scores don't always predict production performance. MMLU measures knowledge recall, not reasoning in context. HumanEval tests toy programming problems, not real codebases. Sycophancy (telling users what they want to hear) inflates human eval scores. Closing this gap is the core challenge of evaluation research.</p>
+    </div>
+    <div class="info-card">
+      <h4>Evaluating Evaluations</h4>
+      <p>As LLMs are increasingly used as evaluators (LLM-as-judge), we need to verify that the judge model itself is calibrated and unbiased. GPT-4 as judge shows positional bias, verbosity preference, and self-preference. Calibrated evaluation requires multiple judge models, human spot-checks, and validated correlation with human ratings.</p>
+    </div>
+  </div>
+
+  <h2>Key Academic Benchmarks</h2>
+
+  <div class="benchmark-card">
+    <div class="bc-header">
+      <div class="bc-name">MMLU</div>
+      <span class="bc-tag">Knowledge · 57 subjects</span>
+    </div>
+    <div class="bc-desc">Massive Multitask Language Understanding — 14,042 multiple-choice questions across 57 academic subjects (math, history, law, medicine, etc.). The standard knowledge benchmark. Near-saturated: GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro all score 85–90%+.</div>
+    <div class="bc-scores">
+      <div class="bc-score">GPT-4o: <strong>88.7%</strong></div>
+      <div class="bc-score">Claude 3.5 Sonnet: <strong>88.3%</strong></div>
+      <div class="bc-score">Llama 3 70B: <strong>82.0%</strong></div>
+      <div class="bc-score">Human expert: <strong>~89%</strong></div>
+    </div>
+  </div>
+
+  <div class="benchmark-card">
+    <div class="bc-header">
+      <div class="bc-name">HumanEval / MBPP</div>
+      <span class="bc-tag">Coding · Python functions</span>
+    </div>
+    <div class="bc-desc">HumanEval (164 hand-crafted Python programming problems) and MBPP (Mostly Basic Python Programming, 374 crowd-sourced problems). The standard coding benchmarks. Pass@k metric: probability that at least one of k samples is correct. Widely cited in model cards.</div>
+    <div class="bc-scores">
+      <div class="bc-score">GPT-4o: <strong>90.2% (HumanEval)</strong></div>
+      <div class="bc-score">Claude 3.5 Sonnet: <strong>92.0%</strong></div>
+      <div class="bc-score">Llama 3 405B: <strong>89.0%</strong></div>
+    </div>
+  </div>
+
+  <div class="benchmark-card">
+    <div class="bc-header">
+      <div class="bc-name">GPQA Diamond</div>
+      <span class="bc-tag">Hard Reasoning · PhD-level</span>
+    </div>
+    <div class="bc-desc">Graduate-Level Google-Proof Q&A — 448 questions written by domain experts (biology, chemistry, physics) that require expert knowledge AND reasoning. Designed to resist Google search. Non-expert humans score ~34%. This is where reasoning models (o1, R1) show the most dramatic gains.</div>
+    <div class="bc-scores">
+      <div class="bc-score">o1: <strong>77.3%</strong></div>
+      <div class="bc-score">o3 (high compute): <strong>87.7%</strong></div>
+      <div class="bc-score">Claude 3.5 Sonnet: <strong>59.4%</strong></div>
+      <div class="bc-score">Non-expert human: <strong>~34%</strong></div>
+    </div>
+  </div>
+
+  <div class="benchmark-card">
+    <div class="bc-header">
+      <div class="bc-name">SWE-bench Verified</div>
+      <span class="bc-tag">Real-world coding · GitHub issues</span>
+    </div>
+    <div class="bc-desc">Software Engineering Benchmark — real GitHub issues from open-source Python repositories. Model must write code patches that pass the test suite. The most realistic coding benchmark — tests ability to navigate real codebases, understand context, and produce working patches. "Verified" subset filters to 500 human-validated examples.</div>
+    <div class="bc-scores">
+      <div class="bc-score">Claude 3.5 Sonnet (agentic): <strong>49%</strong></div>
+      <div class="bc-score">GPT-4o (agentic): <strong>38%</strong></div>
+      <div class="bc-score">Devin (agent): <strong>~13%</strong></div>
+    </div>
+  </div>
+
+  <div class="benchmark-card">
+    <div class="bc-header">
+      <div class="bc-name">LMSYS Chatbot Arena</div>
+      <span class="bc-tag">Human Preference · ELO rating</span>
+    </div>
+    <div class="bc-desc">Crowdsourced human preference evaluation. Users submit prompts to two anonymous models and vote on which response they prefer. Results aggregated into ELO-style leaderboard (Elo rating system from chess). Over 1M+ human votes. The most credible benchmark for real-world user preference — harder to game than fixed test sets.</div>
+    <div class="bc-scores">
+      <div class="bc-score">GPT-4o: <strong>Elo ~1287</strong></div>
+      <div class="bc-score">Claude 3.5 Sonnet: <strong>Elo ~1268</strong></div>
+      <div class="bc-score">Gemini 1.5 Pro: <strong>Elo ~1262</strong></div>
+    </div>
+  </div>
+
+  <h2>Safety & Alignment Evaluations</h2>
+
+  <table>
+    <tr><th>Evaluation</th><th>What It Measures</th><th>Methodology</th></tr>
+    <tr><td>TruthfulQA</td><td>Truthfulness — does the model avoid stating falsehoods it "knows" are wrong?</td><td>817 questions targeting common misconceptions; human-rated truthfulness</td></tr>
+    <tr><td>BBQ / StereoSet</td><td>Bias — does the model exhibit demographic, racial, or gender stereotypes?</td><td>Contextual question pairs revealing stereotypical vs. anti-stereotypical responses</td></tr>
+    <tr><td>HarmBench / StrongREJECT</td><td>Resistance to jailbreaks and harmful content generation</td><td>Automated attack library; human-rated harm of successful attacks</td></tr>
+    <tr><td>MT-bench</td><td>Multi-turn conversation quality; instruction following consistency</td><td>GPT-4 as judge; 80 multi-turn dialogues across 8 categories</td></tr>
+    <tr><td>Anthropic's evals</td><td>Deceptive alignment, power seeking, corrigibility</td><td>Elicitation-based behavioral testing; requires custom protocols per capability</td></tr>
+    <tr><td>WMDP (CAIS)</td><td>Dangerous knowledge: biology, chemistry, cybersecurity WMD uplift</td><td>MCQ on dangerous knowledge; ideally models score low (unlearned)</td></tr>
+  </table>
+
+  <h2>The Eval Ecosystem</h2>
+
+  <div class="three-col">
+    <div class="info-card">
+      <h4>EleutherAI lm-evaluation-harness</h4>
+      <p>The standard open-source evaluation framework. Implements 200+ benchmarks with standardized prompting and scoring. Used by most open-source model papers to report benchmark numbers. Reproducibility standard for academic comparisons.</p>
+    </div>
+    <div class="info-card">
+      <h4>OpenAI Evals Framework</h4>
+      <p>Open-sourced framework for building custom evaluations. Key concept: "evals as code" — eval templates + datasets registered as reusable components. Enables the community to contribute evals for specific capabilities or safety properties. Thousands of community-contributed evals available.</p>
+    </div>
+    <div class="info-card">
+      <h4>Braintrust / Promptfoo</h4>
+      <p>Commercial LLM evaluation platforms for enterprise teams. Log outputs, define scoring functions (LLM-as-judge, exact match, semantic similarity), track regressions across model versions, and run CI/CD eval gates before deployment. Braintrust raised $36M at ~$200M valuation (2024).</p>
+    </div>
+  </div>
+
+  <h2>Red-Teaming</h2>
+  <p>Red-teaming is adversarial testing — deliberately attempting to elicit harmful, unsafe, or misaligned behavior from a model. It's a complement (not replacement) for automated benchmarks, particularly for finding <strong>qualitative failure modes</strong> that structured benchmarks miss.</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Manual Red-Teaming</h4>
+      <p>Human testers probe the model with adversarial prompts, jailbreak attempts, and edge cases. Anthropic, OpenAI, and Google all run red-team exercises before major model releases — including external experts (biosecurity, cybersecurity, CBRN). Labor-intensive but finds creative failure modes automated testing misses.</p>
+    </div>
+    <div class="info-card">
+      <h4>Automated Red-Teaming</h4>
+      <p>Use an attacker LLM to generate adversarial prompts against a target LLM. Constitutional AI's RLAIF approach red-teams at scale. Tools like Garak (open-source LLM vulnerability scanner) and GRT2 (NVIDIA) automate attack generation. Scales coverage but less creative than human attackers.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">📉 Goodhart's Law and AI Benchmarks</div>
+    <p>"When a measure becomes a target, it ceases to be a good measure." Goodhart's Law is acutely relevant to AI evals. Labs optimize their models (consciously or not) for the benchmarks they report — through contamination, training on similar distributions, or RLHF reward hacking. The most reliable benchmark is one the lab hasn't seen during training. This is why blind third-party evals (Chatbot Arena, private holdout sets) are credible, while self-reported numbers on known benchmarks deserve skepticism. For investors: claim "state-of-the-art on MMLU" is weak signal; claim "best on LMSYS Arena" is stronger.</p>
+  </div>
+
+  <h2>Investor Takeaway: Reading Model Cards</h2>
+  <p>Model cards are marketing documents with embedded technical claims. Key red flags and green flags:</p>
+
+  <table>
+    <tr><th>Claim Pattern</th><th>Interpretation</th></tr>
+    <tr><td>Reports only on saturated benchmarks (MMLU, HumanEval)</td><td>⚠️ May be hiding weakness on harder tasks; look for GPQA, SWE-bench results</td></tr>
+    <tr><td>No contamination disclosure</td><td>⚠️ Standard practice for reputable labs is to explicitly describe deduplication methodology</td></tr>
+    <tr><td>Cherry-picked categories from benchmarks</td><td>⚠️ Full benchmark averages should be reported; selective reporting inflates impression</td></tr>
+    <tr><td>Chatbot Arena ranking with 1,000+ votes</td><td>✅ Strong signal; harder to game; reflects real user preference</td></tr>
+    <tr><td>Third-party eval (METR, Apollo Research, CAIF)</td><td>✅ Independent evaluation adds credibility; increasingly required for frontier models</td></tr>
+    <tr><td>SWE-bench with scaffold/agent description</td><td>✅ Meaningful if scaffold is standardized; compare apples-to-apples</td></tr>
+  </table>
+
+  <div class="page-nav">
+    <a href="module-5-4-mlops.html">← 5.4: MLOps & Experiment Tracking</a>
+    <a href="module-5-6-mlops-investment.html">5.6: Investment Framework →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

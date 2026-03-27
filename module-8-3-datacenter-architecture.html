@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.3 AI Data Center Architecture | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .warn { color:#ffd54f; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+.badge.ind { background:rgba(68,119,255,.08); color:var(--indigo); border:1px solid rgba(68,119,255,.18); }
+
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+.callout.green { border-left-color:var(--green); background:var(--green-dim); }
+.callout.green strong { color:var(--green); }
+
+/* ARCHITECTURE DIAGRAM */
+.diagram { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin:24px 0; overflow-x:auto; }
+
+/* LAYER STACK */
+.layer-stack { margin:24px 0; }
+.dc-layer { border:1px solid var(--border); padding:16px 20px; display:flex; align-items:flex-start; gap:18px; background:var(--card); }
+.dc-layer:first-child { border-radius:10px 10px 0 0; }
+.dc-layer:last-child { border-radius:0 0 10px 10px; border-bottom:1px solid var(--border); }
+.dc-layer + .dc-layer { border-top:none; }
+.dc-layer .layer-num { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--indigo); opacity:.4; min-width:32px; line-height:1.2; }
+.dc-layer .layer-content { flex:1; }
+.dc-layer .layer-name { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; margin-bottom:4px; }
+.dc-layer .layer-desc { font-size:13px; color:var(--muted); }
+.dc-layer .layer-cost { font-size:12px; font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--indigo); margin-top:4px; }
+
+/* COMPARE GRID */
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:24px 0; }
+@media(max-width:600px){ .compare-grid { grid-template-columns:1fr; } }
+.compare-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.compare-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; }
+.compare-card ul { list-style:none; }
+.compare-card ul li { font-size:13px; color:var(--muted); padding:4px 0; padding-left:14px; position:relative; }
+.compare-card ul li::before { content:"→"; position:absolute; left:0; color:var(--indigo); font-size:11px; top:5px; }
+
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.3 AI Data Center Architecture</div>
+  <div class="mod-badge">🏗️ Sub-module 8.3</div>
+  <h1>AI <em>Data Center</em> Architecture</h1>
+  <p class="hero-sub">AI data centers — sometimes called "AI factories" — are fundamentally different from traditional cloud infrastructure. They require 5–10× more power per rack, liquid cooling instead of air, InfiniBand networking instead of Ethernet, and purpose-built physical layouts. This creates a multi-year infrastructure buildout opportunity worth hundreds of billions.</p>
+  <div class="tag-row">
+    <span class="tag">Liquid Cooling</span>
+    <span class="tag">InfiniBand</span>
+    <span class="tag">Power Density</span>
+    <span class="tag">AI Factories</span>
+    <span class="tag">Data Center REITs</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">10GW+</span><span class="lbl">New AI DC power demand by 2026</span></div>
+    <div class="stat-box"><span class="val">100kW</span><span class="lbl">Per-rack power: H100 DGX cluster</span></div>
+    <div class="stat-box"><span class="val">4–8kW</span><span class="lbl">Per-rack power: traditional cloud</span></div>
+    <div class="stat-box"><span class="val">$10–20B</span><span class="lbl">Cost to build a 1GW AI campus</span></div>
+    <div class="stat-box"><span class="val">3.6yr</span><span class="lbl">Average DC construction timeline</span></div>
+  </div>
+
+  <h2>The AI Factory: A New Class of Infrastructure</h2>
+  <p>NVIDIA CEO Jensen Huang coined the term "AI factory" to describe purpose-built data centers that do something unprecedented: they don't store or route data — they <em>manufacture intelligence</em>. The architectural differences between traditional data centers and AI factories are so significant that they represent entirely separate infrastructure categories.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <!-- Title -->
+      <text x="410" y="28" text-anchor="middle" fill="#8888a0" font-family="Space Grotesk" font-size="13" font-weight="600">TRADITIONAL DATA CENTER vs. AI FACTORY</text>
+      <!-- Divider -->
+      <line x1="410" y1="40" x2="410" y2="350" stroke="#1e1e28" stroke-width="1.5" stroke-dasharray="4,4"/>
+      <!-- Labels -->
+      <text x="200" y="58" text-anchor="middle" fill="#8888a0" font-family="Space Grotesk" font-size="12" font-weight="700" text-transform="uppercase" letter-spacing="1">TRADITIONAL CLOUD DC</text>
+      <text x="615" y="58" text-anchor="middle" fill="#4477ff" font-family="Space Grotesk" font-size="12" font-weight="700">AI FACTORY (GPU CLUSTER)</text>
+
+      <!-- Traditional rows -->
+      <rect x="30" y="70" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="93" fill="#8888a0" font-family="Inter" font-size="12">Power per rack</text>
+      <text x="370" y="93" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">4–8 kW</text>
+
+      <rect x="30" y="112" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="135" fill="#8888a0" font-family="Inter" font-size="12">Cooling method</text>
+      <text x="370" y="135" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">Air cooling (CRAC units)</text>
+
+      <rect x="30" y="154" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="177" fill="#8888a0" font-family="Inter" font-size="12">Networking</text>
+      <text x="370" y="177" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">25–100 GbE standard</text>
+
+      <rect x="30" y="196" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="219" fill="#8888a0" font-family="Inter" font-size="12">Floor loading</text>
+      <text x="370" y="219" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">~200–400 lbs/sq ft</text>
+
+      <rect x="30" y="238" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="261" fill="#8888a0" font-family="Inter" font-size="12">PUE (power efficiency)</text>
+      <text x="370" y="261" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">1.2–1.5</text>
+
+      <rect x="30" y="280" width="360" height="36" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="303" fill="#8888a0" font-family="Inter" font-size="12">Build cost per MW</text>
+      <text x="370" y="303" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">$8–12M/MW</text>
+
+      <rect x="30" y="322" width="360" height="30" rx="6" fill="#16161c" stroke="#1e1e28"/>
+      <text x="50" y="342" fill="#8888a0" font-family="Inter" font-size="12">Network topology</text>
+      <text x="370" y="342" text-anchor="end" fill="#e8e8f0" font-family="JetBrains Mono" font-size="12">Spine-leaf hierarchy</text>
+
+      <!-- AI Factory rows -->
+      <rect x="420" y="70" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="93" fill="#8888a0" font-family="Inter" font-size="12">Power per rack</text>
+      <text x="778" y="93" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">60–120 kW (10–15× more)</text>
+
+      <rect x="420" y="112" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="135" fill="#8888a0" font-family="Inter" font-size="12">Cooling method</text>
+      <text x="778" y="135" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">Direct liquid (DLC) required</text>
+
+      <rect x="420" y="154" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="177" fill="#8888a0" font-family="Inter" font-size="12">Networking</text>
+      <text x="778" y="177" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">400Gb InfiniBand / RoCE</text>
+
+      <rect x="420" y="196" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="219" fill="#8888a0" font-family="Inter" font-size="12">Floor loading</text>
+      <text x="778" y="219" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">1,500–2,000 lbs/sq ft</text>
+
+      <rect x="420" y="238" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="261" fill="#8888a0" font-family="Inter" font-size="12">PUE (power efficiency)</text>
+      <text x="778" y="261" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">1.05–1.15 (liquid helps)</text>
+
+      <rect x="420" y="280" width="370" height="36" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="303" fill="#8888a0" font-family="Inter" font-size="12">Build cost per MW</text>
+      <text x="778" y="303" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">$15–25M/MW (2× premium)</text>
+
+      <rect x="420" y="322" width="370" height="30" rx="6" fill="rgba(68,119,255,.06)" stroke="rgba(68,119,255,.2)"/>
+      <text x="440" y="342" fill="#8888a0" font-family="Inter" font-size="12">Network topology</text>
+      <text x="778" y="342" text-anchor="end" fill="#4477ff" font-family="JetBrains Mono" font-size="12" font-weight="600">Fat-tree / rail-optimized</text>
+    </svg>
+  </div>
+
+  <h2>The Power Problem: AI's Grid Challenge</h2>
+  <p>Power availability is the single most important constraint on AI data center growth. A single 1GW AI campus draws as much electricity as a mid-sized city. Hyperscalers are signing 20-year power purchase agreements, acquiring nuclear plants, and lobbying regulators to accelerate grid interconnections.</p>
+
+  <div class="math-block">
+<span class="section">Power Consumption Math: 1GW AI Campus</span>
+<span class="comment">// What a 1GW AI facility actually means</span>
+Installed capacity:         1,000 MW (1 GW)
+GPU racks:                  ~8,000–10,000 racks × 100kW each
+H100 equivalents:           ~80,000–100,000 GPUs
+IT load (GPUs + network):   ~850 MW (PUE 1.15 → 150MW overhead)
+
+Annual energy consumption:
+  1,000 MW × 8,760 hr/yr:  8.76 TWh/year
+
+For comparison:
+  NYC residential use:      ~5 TWh/year
+  Ireland total use:        ~30 TWh/year
+  Average US household:     10,500 kWh/year → 835,000 homes equivalent
+
+<span class="comment">// Power cost economics</span>
+Industrial power rate:      $0.04–0.07/kWh (negotiated with utility)
+Annual power cost (1GW):    $350M–615M per year
+Power as % of DC opex:      ~40–50% of total operating cost
+
+<span class="comment">// Carbon impact (average US grid: 0.386 kg CO2/kWh)</span>
+Annual CO2 equivalent:      ~3.4M tonnes/year
+Offset cost at $20/tonne:   ~$68M/year
+<span class="warn">Why this matters: power scarcity + carbon pressure = premium for clean power + nuclear</span>
+  </div>
+
+  <div class="callout warn">
+    <strong>The Nuclear Power Renaissance</strong>
+    <p>Microsoft signed a 20-year PPA with Constellation Energy to restart Three Mile Island Unit 1 in 2028. Google signed a nuclear PPA with Kairos Power for 500MW of next-gen reactors. Amazon acquired a nuclear-powered campus from Talen Energy for $650M. Nuclear provides the holy grail: 24/7 carbon-free baseload power at scale that AI factories need. This is driving a genuine re-evaluation of nuclear energy economics across the industry.</p>
+  </div>
+
+  <h2>Liquid Cooling: The Engineering Imperative</h2>
+  <p>Air cooling — the standard for data centers since the 1960s — cannot handle the thermal density of GPU clusters. A single H100 DGX H100 system (8 GPUs) draws 10.2kW from a 2U rack unit. Scaled to a 42U rack, that's 215kW — impossible to air-cool. Liquid cooling is now mandatory for any serious AI deployment.</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h4>Direct Liquid Cooling (DLC)</h4>
+      <ul>
+        <li>Cold plates attached directly to GPU/CPU heat spreaders</li>
+        <li>Water or dielectric fluid circulated through manifolds</li>
+        <li>Removes 70–95% of heat via liquid, remainder via air</li>
+        <li>30–50% more energy efficient vs. air cooling equivalent</li>
+        <li>Required for 60kW+ per rack deployments</li>
+        <li>NVIDIA H100 NVL72 (GB200) ships with integrated DLC</li>
+        <li>Cost premium: 30–50% over air-cooled equivalent build</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h4>Immersion Cooling</h4>
+      <ul>
+        <li>Servers submerged in dielectric fluid bath (2-phase or 1-phase)</li>
+        <li>2-phase: fluid boils at low temp, vapor condensed + recycled</li>
+        <li>PUE can approach 1.02–1.04 (near-theoretical minimum)</li>
+        <li>Enables 200kW+ per tank density</li>
+        <li>Higher capital cost; maintenance more complex</li>
+        <li>Adopted by: Microsoft (Azure), specialized GPU clouds</li>
+        <li>Best for: hyperscale brownfield retrofits, extreme density</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Cooling Company</th><th>Technology</th><th>Status</th><th>Key Customer</th><th>Investment Angle</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vertiv</strong></td>
+          <td>DLC + thermal management systems</td>
+          <td><span class="badge high">Public (NYSE: VRT)</span></td>
+          <td>All hyperscalers</td>
+          <td>Pure-play AI cooling infrastructure</td>
+        </tr>
+        <tr>
+          <td><strong>Eaton</strong></td>
+          <td>Power distribution, UPS, cooling</td>
+          <td><span class="badge high">Public (NYSE: ETN)</span></td>
+          <td>Broad enterprise + hyperscale</td>
+          <td>Power + cooling combined exposure</td>
+        </tr>
+        <tr>
+          <td><strong>Schneider Electric</strong></td>
+          <td>Integrated DLC systems</td>
+          <td><span class="badge high">Public (EPA: SU)</span></td>
+          <td>Enterprise + hyperscale</td>
+          <td>Full DC infrastructure stack</td>
+        </tr>
+        <tr>
+          <td><strong>CoolIT Systems</strong></td>
+          <td>Rack-level DLC manifolds</td>
+          <td><span class="badge med">Private</span></td>
+          <td>Dell, Supermicro, HPE OEM</td>
+          <td>M&A target; OEM infrastructure critical</td>
+        </tr>
+        <tr>
+          <td><strong>Submer</strong></td>
+          <td>2-phase immersion pods</td>
+          <td><span class="badge med">Private (EU)</span></td>
+          <td>HPC + AI clusters</td>
+          <td>European immersion cooling leader</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>AI Networking: InfiniBand vs. RoCE</h2>
+  <p>GPU clusters need to move data between GPUs faster than any standard network can support. Training a frontier model requires GPUs to be "all-to-all connected" — every GPU must be able to send data to every other GPU at full bandwidth. Two competing network technologies dominate: NVIDIA InfiniBand and RoCE (RDMA over Converged Ethernet).</p>
+
+  <div class="math-block">
+<span class="section">Networking Bandwidth Requirements for AI Training</span>
+<span class="comment">// Why GPU networking is different</span>
+Standard web app latency tolerance:  100–500ms inter-service
+GPU all-reduce operation tolerance:  &lt;10 microseconds (1,000× tighter)
+
+<span class="comment">// Training cluster topology (8,192 GPU example)</span>
+Each H100: 8× NVLink (within node) + 8× HDR InfiniBand (between nodes)
+NVLink bandwidth:    900 GB/s bidirectional (within DGX node)
+HDR InfiniBand:      200 Gb/s per port × 8 = 1.6 Tb/s per node
+Total cluster bandwidth: 8,192 nodes × 1.6 Tb/s = 13.1 Pb/s total
+
+<span class="comment">// NVIDIA networking revenue (shows scale)</span>
+NVIDIA Networking (Mellanox):  ~$4–5B annual revenue estimate
+  InfiniBand (AI training):     dominant share
+  Spectrum-X (Ethernet AI):     growing for hyperscalers (AWS, Meta)
+
+<span class="comment">// The RoCE alternative</span>
+AWS EFA (Elastic Fabric Adapter):   custom RoCE over Ethernet
+Meta RoCE clusters:                  powers most Meta AI training
+Google Jupiter (Ethernet):           TPU pod networking (proprietary)
+<span class="result">Key: InfiniBand = training purity; RoCE = hyperscaler cost control. NVIDIA sells both.</span>
+  </div>
+
+  <h2>The NVLink SuperPod: NVIDIA's Reference Design</h2>
+  <p>NVIDIA defines the modern AI cluster architecture through its "DGX SuperPod" reference design — a prescriptive blueprint for how to build an AI factory. Understanding this architecture helps investors evaluate which component suppliers benefit most.</p>
+
+  <div class="layer-stack">
+    <div class="dc-layer">
+      <div class="layer-num">5</div>
+      <div class="layer-content">
+        <div class="layer-name">Application Layer: AI Framework + Orchestration</div>
+        <div class="layer-desc">PyTorch / JAX training jobs, SLURM or Kubernetes scheduling, MLflow / W&B experiment tracking. No hardware dependency — runs on any compute substrate.</div>
+        <div class="layer-cost">Cost: software + MLOps tooling</div>
+      </div>
+    </div>
+    <div class="dc-layer">
+      <div class="layer-num">4</div>
+      <div class="layer-content">
+        <div class="layer-name">Compute Layer: DGX H100 / GB200 NVL72 Systems</div>
+        <div class="layer-desc">DGX H100: 8× H100 GPUs, NVLink 4th gen, 640GB HBM3, 2× ConnectX-7 InfiniBand. GB200 NVL72: 36× Grace CPUs + 72× B200 GPUs in 7.2kW rack. Shipping 2025.</div>
+        <div class="layer-cost">Cost: $300k–400k per DGX H100; ~$3M+ per NVL72 rack</div>
+      </div>
+    </div>
+    <div class="dc-layer">
+      <div class="layer-num">3</div>
+      <div class="layer-content">
+        <div class="layer-name">Networking Layer: InfiniBand / NVSwitch Fabric</div>
+        <div class="layer-desc">NVSwitch (intra-node): 900 GB/s all-to-all within DGX. QM9700 InfiniBand switches (inter-node): 800Gb/s HDR per port, fat-tree topology. Spectrum-X for Ethernet-based clusters (AWS EFA, Meta).</div>
+        <div class="layer-cost">Cost: ~20–25% of cluster capex; NVIDIA dominant supplier</div>
+      </div>
+    </div>
+    <div class="dc-layer">
+      <div class="layer-num">2</div>
+      <div class="layer-content">
+        <div class="layer-name">Cooling Layer: Direct Liquid Cooling Infrastructure</div>
+        <div class="layer-desc">Rear-door heat exchangers for 60kW racks; direct cold plates for 100kW+ racks; chilled water distribution unit (CDU); building cooling tower or dry cooler. GB200 NVL72 ships with integrated liquid cooling manifold.</div>
+        <div class="layer-cost">Cost: ~10–15% of cluster capex; Vertiv, Schneider, Eaton suppliers</div>
+      </div>
+    </div>
+    <div class="dc-layer">
+      <div class="layer-num">1</div>
+      <div class="layer-content">
+        <div class="layer-name">Power Layer: Utility + UPS + PDU Infrastructure</div>
+        <div class="layer-desc">Power from utility (or PPA), step-down transformers, UPS systems, power distribution units (PDUs). 1MW facility needs 4–6 medium-voltage transformers, 8–12 UPS modules. Floor loading 1,500+ lbs/sq ft.</div>
+        <div class="layer-cost">Cost: ~25–35% of total facility capex; Eaton, Vertiv, ABB suppliers</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Data Center REIT Exposure to AI</h2>
+  <p>Data center REITs provide indirect but significant exposure to AI infrastructure buildout. As hyperscalers expand capacity, they lease colocation space, consume power from REIT-owned facilities, and sign multi-year agreements that provide predictable cash flows.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>REIT</th><th>Ticker</th><th>Market Cap</th><th>AI Exposure</th><th>Key Metric</th><th>AI Bull Case</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Equinix</strong></td>
+          <td>EQIX</td>
+          <td>~$75B</td>
+          <td>Medium-High</td>
+          <td>260+ data centers globally; interconnection focus</td>
+          <td>AI edge inference + interconnection premium</td>
+        </tr>
+        <tr>
+          <td><strong>Digital Realty</strong></td>
+          <td>DLR</td>
+          <td>~$45B</td>
+          <td>High</td>
+          <td>Wholesale colocation; hyperscaler tenant concentration</td>
+          <td>Direct hyperscaler AI capacity leases</td>
+        </tr>
+        <tr>
+          <td><strong>Iron Mountain</strong></td>
+          <td>IRM</td>
+          <td>~$32B</td>
+          <td>Medium</td>
+          <td>Data management + growing DC business</td>
+          <td>Records digitization + AI workload hosting</td>
+        </tr>
+        <tr>
+          <td><strong>CyrusOne</strong></td>
+          <td>Private (KKR/GIP)</td>
+          <td>Unlisted</td>
+          <td>Very High</td>
+          <td>Hyperscale-focused; Microsoft anchor tenant</td>
+          <td>Potential re-IPO at AI premium valuations</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="math-block">
+<span class="section">Data Center Capacity Economics</span>
+<span class="comment">// Supply: new DC build is slow</span>
+Permitting:             6–18 months (varies significantly by municipality)
+Construction:           18–30 months
+Equipment lead times:   H100 ~12–16 wks (normalized); transformers ~52–104 wks
+Total time to online:   3–5 years from site selection
+
+<span class="comment">// Demand: AI creates immediate pressure</span>
+2024 DC capacity demand:  ~5 GW new (global, AI-driven)
+2025 capacity demand est: ~8–10 GW new
+Current build pipeline:   ~15–20 GW (but much delayed)
+
+<span class="comment">// Economics of a 100MW colocation facility</span>
+Build cost:             $1.5–2.5B (AI-capable)
+Annual lease revenue:   ~$150–250M (at $1.5–2.5M/MW/year)
+NOI margin:             ~50–60% for stabilized asset
+Implied cap rate:       ~5–8% on replacement cost
+<span class="result">Tight supply + surging AI demand = significant pricing power for DC operators 2024–2027</span>
+  </div>
+
+  <div class="callout green">
+    <strong>The Constrained Supply Thesis</strong>
+    <p>The long lead time for new AI-capable data centers creates a 3–5 year supply constraint. Companies that own existing power-rich sites, have pre-positioned cooling infrastructure, and have established hyperscaler relationships are in an enviable position. The scarcity premium for AI-ready colocation space is real and likely to persist through at least 2027.</p>
+  </div>
+
+  <h2>The Power Grid Investment Chain</h2>
+  <p>AI's power demand is creating the largest increase in U.S. electricity consumption in decades — potentially 20–40% growth by 2030 according to various utility forecasts. This flows investment opportunity all the way from GPU to grid.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>⚡ Power Generation (Nuclear + Gas)</h4>
+      <p style="font-size:13px;">AI data centers need 24/7 baseload power. Constellation Energy, Vistra, Talen — nuclear operators — are signing 20-year PPAs at premium prices. Gas peakers also benefit from AI-driven load growth.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔌 Grid Infrastructure</h4>
+      <p style="font-size:13px;">Transmission upgrades, new substations, and distribution infrastructure needed to serve new AI campus sites. Utilities like Dominion, Entergy, and Pacific Gas & Electric are in prime AI data center geographies.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔧 Electrical Equipment</h4>
+      <p style="font-size:13px;">Transformers (52–104 week lead times), switchgear, and circuit breakers face multi-year backlogs. Eaton, ABB, Hubbell — electrical equipment manufacturers — are capacity-constrained and pricing power is significant.</p>
+    </div>
+    <div class="info-card">
+      <h4>🌊 Cooling Infrastructure</h4>
+      <p style="font-size:13px;">Liquid cooling system suppliers (Vertiv, Schneider, CoolIT) face AI-driven demand surge. Copper piping, heat exchangers, and CDUs all see pricing power. Industrial water management and treatment also benefits.</p>
+    </div>
+    <div class="info-card">
+      <h4>🏗️ Construction & Engineering</h4>
+      <p style="font-size:13px;">Data center construction is specialized — not all commercial contractors can build 100kW+ density facilities. Specialized DC contractors and engineering firms are constrained and pricing accordingly.</p>
+    </div>
+    <div class="info-card">
+      <h4>🌿 Renewable Energy</h4>
+      <p style="font-size:13px;">AI companies face ESG scrutiny on power consumption. They're signing large solar/wind PPAs — NextEra, Brookfield Renewable, AES are beneficiaries. But intermittency means nuclear + gas remain crucial for baseload.</p>
+    </div>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-8-2-gpu-economics.html">← 8.2 GPU Economics</a>
+    <a href="module-8-4-cloud-services.html" class="next">8.4 Cloud AI Services →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

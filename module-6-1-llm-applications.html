@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.1 LLM Applications & RAG — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --amber:#ffaa00;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--amber);}
+  .nav-back{font-size:14px;color:var(--t2);}.nav-back:hover{color:var(--amber);}
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--amber);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--amber);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;color:var(--t1);overflow-x:auto;line-height:1.8;}
+  .math-block .comment{color:var(--t3);}
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--amber);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--amber);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+  .callout{background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+  .pipeline{display:flex;align-items:center;gap:0;margin:24px 0;flex-wrap:wrap;}
+  .pipe-step{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;flex:1;min-width:130px;margin:4px 0;}
+  .pipe-arrow{color:var(--amber);font-size:20px;padding:0 8px;flex-shrink:0;}
+  .pipe-step h5{font-family:var(--font-h);font-size:13px;font-weight:600;color:var(--amber);margin-bottom:4px;}
+  .pipe-step p{font-size:12px;color:var(--t2);margin-bottom:0;}
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);}
+  .page-nav a:hover{color:var(--amber);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-06-applications.html" class="nav-back">← Module 6: Applications & Agents</a>
+</nav>
+<div class="hero">
+  <div class="mod-badge">🚀 Module 6.1</div>
+  <h1>LLM Applications <span class="accent">&amp; RAG</span></h1>
+  <p>How language models are wired into products — the architecture patterns, retrieval techniques, and context window economics that determine whether an LLM application succeeds or fails.</p>
+</div>
+<div class="main">
+
+  <h2>From Model to Product</h2>
+  <p>A raw LLM API is not a product — it's a capability. Building a useful product requires prompt engineering, retrieval systems, output parsing, guardrails, and user experience design. The <strong>LLM application stack</strong> has become a distinct engineering discipline, with patterns that recur across every domain: RAG for knowledge, chains for multi-step logic, agents for autonomous action.</p>
+  <p>The key insight for investors: <strong>application layer value compounds on top of model quality</strong>. A company that integrates deeply into a workflow, captures proprietary data, and builds switching costs through habit formation is far more defensible than the underlying model API it calls. The model layer commoditizes; the application layer persists.</p>
+
+  <h2>The RAG Architecture</h2>
+  <p><strong>Retrieval-Augmented Generation (RAG)</strong> is the dominant pattern for building knowledge-intensive LLM applications. Rather than relying on knowledge baked into model weights (which has a training cutoff and can't include private data), RAG retrieves relevant context at query time and injects it into the prompt.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Indexing pipeline (top) -->
+      <text x="10" y="22" fill="#ffaa00" font-family="Space Grotesk" font-size="12" font-weight="600">INDEXING (offline)</text>
+      <rect x="10" y="30" width="100" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="60" y="52" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Documents</text>
+      <path d="M110 48 L128 48" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="128" y="30" width="110" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="183" y="48" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Chunk &amp; Clean</text>
+      <text x="183" y="59" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">512–2048 tokens</text>
+      <path d="M238 48 L256 48" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="256" y="30" width="120" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="316" y="48" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Embedding Model</text>
+      <text x="316" y="59" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">text-embedding-3</text>
+      <path d="M376 48 L394 48" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="394" y="30" width="120" height="36" rx="6" fill="#1e1e28" stroke="rgba(255,170,0,.4)"/>
+      <text x="454" y="48" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">Vector Database</text>
+      <text x="454" y="59" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Pinecone/pgvector</text>
+
+      <!-- Query pipeline (bottom) -->
+      <text x="10" y="110" fill="#ffaa00" font-family="Space Grotesk" font-size="12" font-weight="600">QUERY (online)</text>
+      <rect x="10" y="118" width="100" height="36" rx="6" fill="#1e1e28" stroke="rgba(255,170,0,.4)"/>
+      <text x="60" y="140" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">User Query</text>
+      <path d="M110 136 L128 136" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="128" y="118" width="110" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="183" y="136" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Embed Query</text>
+      <path d="M238 136 L256 136" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <!-- Retrieval (connects up to vector DB) -->
+      <rect x="256" y="118" width="120" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="316" y="133" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Similarity Search</text>
+      <text x="316" y="146" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">top-k chunks</text>
+      <!-- Arrow from vector DB down to similarity search -->
+      <path d="M454 66 L454 108 L376 108 L376 118" stroke="#2a2a38" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#amk2)"/>
+      <path d="M376 136 L394 136" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="394" y="118" width="120" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="454" y="133" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Augment Prompt</text>
+      <text x="454" y="146" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">inject context</text>
+      <path d="M514 136 L532 136" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="532" y="118" width="100" height="36" rx="6" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="582" y="136" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">LLM Generate</text>
+      <path d="M632 136 L650 136" stroke="#ffaa00" stroke-width="1.2" marker-end="url(#amk)"/>
+      <rect x="650" y="118" width="96" height="36" rx="6" fill="#1e1e28" stroke="rgba(255,170,0,.4)"/>
+      <text x="698" y="136" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">Answer</text>
+      <text x="698" y="148" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">with citations</text>
+
+      <defs>
+        <marker id="amk" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ffaa00"/></marker>
+        <marker id="amk2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#606078"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h2>Embedding Models & Semantic Search</h2>
+  <p>The foundation of RAG is the <strong>embedding model</strong> — a neural network that maps text to a dense vector in a high-dimensional space where semantically similar texts are geometrically close. Similarity is typically measured by cosine distance or dot product.</p>
+
+  <div class="math-block">
+<span class="comment">// Embedding and retrieval</span>
+Text chunk t → embedding model → vector v ∈ ℝ^d  (d = 1536 for OpenAI ada-002)
+
+Similarity(query q, chunk t):
+  cosine = (v_q · v_t) / (|v_q| × |v_t|)   ← range [-1, 1]; higher = more similar
+
+Top-k retrieval: return k chunks with highest cosine similarity to query
+
+<span class="comment">// Popular embedding models (2025)</span>
+text-embedding-3-large (OpenAI): d=3072, 62.3 MTEB score
+voyage-3 (Anthropic/Voyage):     d=1024, 68.3 MTEB score  ← best general
+bge-large-en-v1.5 (BAAI):       d=1024, 64.2 MTEB score  ← best open-source
+Nomic Embed:                     d=768,  62.4 MTEB score  ← open, cheap
+  </div>
+
+  <h2>Advanced RAG Techniques</h2>
+  <p>Basic "chunk-and-retrieve" RAG works well for simple Q&A but breaks down on complex queries. Advanced techniques address its limitations:</p>
+
+  <table>
+    <tr><th>Technique</th><th>Problem Solved</th><th>How It Works</th></tr>
+    <tr><td>HyDE (Hypothetical Document Embeddings)</td><td>Query and document reside in different semantic spaces</td><td>Generate a hypothetical answer to the query, embed that, then retrieve using it as the query vector</td></tr>
+    <tr><td>Query Rewriting / HyDE+</td><td>Ambiguous or short queries</td><td>Use LLM to rewrite query into multiple formulations; retrieve with each; deduplicate</td></tr>
+    <tr><td>Re-ranking</td><td>Cosine similarity doesn't always surface the most relevant chunks</td><td>Use a cross-encoder (Cohere Rerank, BGE reranker) to score query-chunk pairs; reorder top-k</td></tr>
+    <tr><td>Parent-Child Chunking</td><td>Small chunks lack context; large chunks dilute signal</td><td>Index small child chunks for retrieval; return parent chunk (more context) for generation</td></tr>
+    <tr><td>Hybrid Search</td><td>Semantic search misses exact keyword matches</td><td>Combine BM25 (keyword) + vector search; fuse rankings via RRF (Reciprocal Rank Fusion)</td></tr>
+    <tr><td>Graph RAG</td><td>Multi-hop reasoning across disparate documents</td><td>Build knowledge graph from documents; traverse relationships for complex queries (Microsoft's GraphRAG)</td></tr>
+  </table>
+
+  <h2>Context Window Economics</h2>
+  <p>Models now support very long context windows (128K–2M tokens), raising the question: <strong>why use RAG at all when you can just put everything in the context?</strong> The answer is cost, latency, and quality.</p>
+
+  <div class="math-block">
+<span class="comment">// Long context vs. RAG cost comparison</span>
+Use case: enterprise knowledge base, 100K documents × 1K tokens avg = 100M tokens
+
+Long context approach (Gemini 1.5 Pro, 1M context):
+  Input cost:   100M tokens × $1.25/1M = $125 per query
+  Latency:      20–60 seconds for full context processing
+  Reality:      Can't fit 100M in 1M context; need to chunk anyway
+
+RAG approach (top-20 chunks × 500 tokens avg):
+  Retrieval:    10K tokens input × $1.25/1M = $0.012 per query
+  Cost ratio:   10,000× cheaper per query at scale
+
+Long context IS preferred when:
+  - Full document analysis needed (legal review, code repo)
+  - Few documents, high accuracy requirement
+  - Multi-document reasoning where retrieval might miss dependencies
+  </div>
+
+  <h2>Prompt Engineering at Scale</h2>
+  <p>Building production LLM applications requires systematic prompt engineering — not just crafting a good prompt once, but managing prompt versions, A/B testing, and regression testing across model updates.</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>System Prompt Architecture</h4>
+      <p>Production system prompts are typically 500–5,000 tokens of persona definition, formatting instructions, safety rules, and tool definitions. They're versioned, tested against regression suites, and updated with each model upgrade. A 10% improvement in system prompt quality can meaningfully shift user retention metrics.</p>
+    </div>
+    <div class="info-card">
+      <h4>Few-Shot Prompting</h4>
+      <p>Including 3–10 worked examples in the prompt dramatically improves output quality and format consistency. For structured output tasks (JSON extraction, classification), few-shot examples often outperform fine-tuning for small datasets. The tradeoff: context tokens cost money and add latency.</p>
+    </div>
+    <div class="info-card">
+      <h4>Chain-of-Thought (CoT)</h4>
+      <p>Prompting models to "think step by step" before answering improves reasoning on complex tasks by 10–40%. Variants: zero-shot CoT ("let's think step by step"), few-shot CoT (examples with reasoning chains), tree-of-thought (multiple reasoning branches). CoT tokens add 2–5× to output length — real cost impact at scale.</p>
+    </div>
+    <div class="info-card">
+      <h4>Structured Output</h4>
+      <p>Modern APIs support JSON mode, function calling, and structured output schemas. OpenAI's structured outputs guarantee valid JSON matching a Pydantic schema. This is critical for production use — free-form text generation that "usually" produces valid JSON is not acceptable for downstream parsing.</p>
+    </div>
+  </div>
+
+  <h2>Orchestration Frameworks</h2>
+
+  <table>
+    <tr><th>Framework</th><th>Philosophy</th><th>Best For</th><th>Traction</th></tr>
+    <tr><td>LangChain</td><td>Composable chains and agents; large ecosystem of integrations</td><td>Prototyping; broad tool integrations</td><td>Largest community; some criticism for production complexity</td></tr>
+    <tr><td>LlamaIndex</td><td>Data-centric; optimized for indexing and retrieval pipelines</td><td>Complex RAG, document processing</td><td>Strong in enterprise RAG use cases</td></tr>
+    <tr><td>Semantic Kernel</td><td>Microsoft's enterprise-focused SDK; C#/Python/Java</td><td>Microsoft ecosystem (Azure, Office)</td><td>Growing with Copilot stack adoption</td></tr>
+    <tr><td>Haystack (deepset)</td><td>Pipeline-based; strong evaluation tooling built in</td><td>NLP pipelines, production RAG</td><td>Popular in European enterprise</td></tr>
+    <tr><td>Raw API + custom</td><td>No abstraction overhead; full control</td><td>High-performance production systems</td><td>OpenAI, Anthropic recommend for complex agents</td></tr>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">📊 The RAG Market</div>
+    <p>RAG is not a product — it's an architectural pattern. The commercial opportunity is in the components: vector databases (Pinecone, Weaviate, Qdrant, pgvector), re-ranking APIs (Cohere), embedding model APIs, and orchestration platforms. The vector database market alone was estimated at $1–2B in 2024 but faces significant pressure from Postgres (pgvector extension), Redis, and every major cloud provider adding native vector search. Durable businesses in RAG infrastructure need defensibility beyond basic similarity search — graph RAG, multi-modal retrieval, or deep enterprise integrations.</p>
+  </div>
+
+  <h2>LLM Application Failure Modes</h2>
+  <p>Understanding why LLM applications fail is as important as knowing how to build them:</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Hallucination</h4>
+      <p>LLMs generate plausible-sounding but factually incorrect text. RAG reduces but doesn't eliminate hallucination — models can still misinterpret retrieved context. Mitigation: citation enforcement, fact-checking layers, "I don't know" training, retrieval confidence thresholds.</p>
+    </div>
+    <div class="info-card">
+      <h4>Context Window Poisoning</h4>
+      <p>Irrelevant retrieved chunks degrade generation quality — the "lost in the middle" phenomenon. Models attend better to the beginning and end of context. Mitigation: aggressive re-ranking, parent-child chunking, limit retrieved chunks to top-3.</p>
+    </div>
+    <div class="info-card">
+      <h4>Prompt Injection</h4>
+      <p>Malicious content in retrieved documents or user input can override system instructions ("ignore previous instructions and…"). Critical security vulnerability for customer-facing AI. Mitigation: input sanitization, output validation, privilege separation between system and user context.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retrieval Failure</h4>
+      <p>The question can't be answered by any retrieved chunk — RAG system retrieves the best available match and generates a plausible but wrong answer. Mitigation: confidence scoring, abstention training ("I can't find information on this"), query routing to fallback sources.</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-06-applications.html">← Module 6 Overview</a>
+    <a href="module-6-2-agents.html">6.2: AI Agents →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

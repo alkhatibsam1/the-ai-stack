@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.1 The Transformer Architecture | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--sky);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--sky);background:rgba(0,212,255,.1);}
+.hero{padding:64px 24px 48px;max-width:900px;margin:0 auto;}
+.sm-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 14px;
+  font-size:11px;font-family:var(--font-h);font-weight:600;color:var(--sky);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;}
+.hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,48px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{color:var(--sky);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;}
+.content{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.section{margin-bottom:56px;}
+h2{font-family:var(--font-h);font-size:24px;font-weight:700;letter-spacing:-.01em;
+  margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+h2 span{color:var(--sky);}
+h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:24px 0 10px;}
+p{color:var(--t2);margin-bottom:16px;line-height:1.75;font-size:15px;}
+strong{color:var(--t1);}
+.callout{background:var(--card);border-left:3px solid var(--sky);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:20px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;font-weight:500;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-purple{border-left-color:var(--purple);}
+.callout-purple .callout-label{color:var(--purple);}
+.callout-orange{border-left-color:var(--orange);}
+.callout-orange .callout-label{color:var(--orange);}
+.math-block{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;color:var(--cyan);}
+.math-block .math-label{font-size:11px;color:var(--t3);margin-bottom:12px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.05em;}
+.math-block .eq{color:var(--t1);font-size:15px;margin-bottom:8px;}
+.math-block .eq em{color:var(--sky);}
+.math-block p{font-family:var(--font-b);font-size:13px;color:var(--t3);margin:6px 0 0;font-style:italic;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+th{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--sky);
+  text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;
+  background:rgba(0,212,255,.06);border-bottom:1px solid var(--border);text-align:left;}
+td{padding:10px 14px;border-bottom:1px solid rgba(30,30,40,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.tag{display:inline-block;font-family:var(--font-m);font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;}
+.tag-sky{background:rgba(0,212,255,.12);color:var(--sky);}
+.tag-gold{background:rgba(245,200,66,.12);color:var(--gold);}
+.tag-green{background:rgba(0,232,122,.12);color:var(--green);}
+.tag-purple{background:rgba(153,102,255,.12);color:var(--purple);}
+.tag-orange{background:rgba(255,119,51,.12);color:var(--orange);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.info-card h3{font-size:15px;margin-top:0;margin-bottom:8px;}
+.info-card p{font-size:13px;margin-bottom:0;}
+.sky-card{border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.04);}
+.gold-card{border-color:rgba(245,200,66,.2);background:rgba(245,200,66,.04);}
+.purple-card{border-color:rgba(153,102,255,.2);background:rgba(153,102,255,.04);}
+.green-card{border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.04);}
+.invest-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(12,12,15,0));
+  border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:28px;margin-top:20px;}
+.invest-card h3{color:var(--sky);font-size:16px;margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--sky);font-size:9px;top:5px;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);padding-top:28px;margin-top:16px;}
+.page-nav a{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t3);
+  padding:10px 18px;border:1px solid var(--border);border-radius:8px;transition:all .2s;}
+.page-nav a:hover{color:var(--sky);border-color:rgba(0,212,255,.3);}
+.page-nav .next{color:var(--sky);border-color:rgba(0,212,255,.25);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span></div>
+  <div class="nav-links">
+    <a href="module-04-foundation-models.html">M4: Models</a>
+    <a href="module-4-1-transformer.html" class="active">4.1 Transformer</a>
+    <a href="module-4-2-scaling-laws.html">4.2 Scaling</a>
+    <a href="module-4-3-alignment.html">4.3 Alignment</a>
+    <a href="module-4-4-frontier-labs.html">4.4 Labs</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sm-badge">Sub-Module 4.1 · Foundation Models</div>
+  <h1>The <em>Transformer</em><br>Architecture</h1>
+  <p class="hero-sub">How the 2017 attention mechanism displaced decades of sequence modeling research and created an architecture that scales from millions to trillions of parameters while consistently improving with more compute.</p>
+</div>
+
+<div class="content">
+
+<!-- SECTION 1: WHY TRANSFORMERS WON -->
+<div class="section">
+  <h2><span>01 /</span> Why Transformers Displaced Everything Else</h2>
+
+  <p>Before 2017, the dominant architecture for language and sequence tasks was the recurrent neural network (RNN), particularly LSTMs (Long Short-Term Memory) and GRUs (Gated Recurrent Units). RNNs process sequences token-by-token — the output at step <em>t</em> depends on the hidden state from step <em>t-1</em>. This sequential dependency was fatal for scaling on modern hardware: GPUs are designed for massively parallel computation, and RNNs force serial execution.</p>
+
+  <p>The transformer, introduced by Vaswani et al. at Google Brain in "Attention Is All You Need" (2017), replaced recurrence with <strong>self-attention</strong> — a mechanism where every position in the sequence can directly attend to every other position simultaneously. This made transformers trivially parallelizable: all attention computations across all token pairs can run in parallel on a GPU, enabling dramatic scaling that was impossible with RNNs.</p>
+
+  <div class="two-col">
+    <div class="info-card sky-card">
+      <h3>🐌 RNN Limitations</h3>
+      <p>Sequential computation — token at step T must wait for step T-1. Vanishing/exploding gradients over long sequences. Practical context limit ~500–1000 tokens. Cannot parallelize across sequence dimension on GPU.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>⚡ Transformer Advantages</h3>
+      <p>All-pairs attention computed in parallel. Constant-depth path between any two tokens (O(1) vs O(n)). Scales to 128K+ context lengths. GPU tensor cores directly match attention matrix multiplications.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">The Parallelization Insight</div>
+    <p>A 2048-token sequence has 2048 × 2048 = ~4 million attention pairs. A modern H100 GPU performs ~1,000 trillion FLOP/s. Computing all attention pairs simultaneously takes microseconds. This parallelism is why transformers can be trained on thousands of GPUs simultaneously with near-linear efficiency — something impossible with sequential RNN architectures.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: SELF-ATTENTION -->
+<div class="section">
+  <h2><span>02 /</span> Self-Attention: The Core Mechanism</h2>
+
+  <p>Self-attention allows each token to "look at" every other token and determine which ones are relevant to its meaning in context. The mechanism works by projecting each token's embedding into three learned vectors: a <strong>Query (Q)</strong>, a <strong>Key (K)</strong>, and a <strong>Value (V)</strong>.</p>
+
+  <p>Intuitively: the Query vector represents "what am I looking for?" The Key vector represents "what do I contain?" The dot product of a Query with all Keys produces attention scores — how relevant is each position to the current token. These scores are normalized with softmax to produce attention weights, which are then used to compute a weighted sum of the Value vectors.</p>
+
+  <div class="math-block">
+    <div class="math-label">Scaled Dot-Product Attention</div>
+    <div class="eq">Attention(Q, K, V) = softmax( <em>QK<sup>T</sup></em> / √d<sub>k</sub> ) · V</div>
+    <p>Q, K, V: query, key, value matrices | d<sub>k</sub>: key dimension (scaling factor prevents gradient vanishing)</p>
+    <p>QK<sup>T</sup>: (seq_len × d_k) × (d_k × seq_len) → produces (seq_len × seq_len) attention matrix</p>
+    <p>√d<sub>k</sub> scaling: prevents softmax saturation when d<sub>k</sub> is large (e.g., 128 → divide by 11.3)</p>
+    <p>Causal masking for autoregressive models: future tokens masked to −∞ before softmax</p>
+  </div>
+
+  <h3>Multi-Head Attention</h3>
+  <p>Rather than computing a single attention function, transformers use <strong>multi-head attention</strong> — running H independent attention heads in parallel, each with its own Q, K, V projection matrices. Each head can specialize in different types of relationships: one head might attend to syntactic dependencies (subject-verb agreement), another to coreference resolution (which "it" refers to), another to semantic similarity.</p>
+
+  <div class="math-block">
+    <div class="math-label">Multi-Head Attention</div>
+    <div class="eq">MultiHead(Q, K, V) = Concat(head<sub>1</sub>, ..., head<sub>H</sub>) · W<sup>O</sup></div>
+    <p>Each head<sub>i</sub> = Attention(QW<sub>i</sub><sup>Q</sup>, KW<sub>i</sub><sup>K</sup>, VW<sub>i</sub><sup>V</sup>)</p>
+    <p>GPT-4 estimated: ~128 heads, d_model ≈ 12,288, d_k = d_model/H ≈ 96 per head</p>
+    <p>W<sup>O</sup>: output projection matrix recombines heads into d_model dimension</p>
+  </div>
+
+  <!-- SVG: Transformer Block -->
+  <svg viewBox="0 0 860 420" style="width:100%;max-width:860px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="430" y="26" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="14" font-weight="700">Transformer Decoder Block (GPT-style)</text>
+
+    <!-- Input tokens -->
+    <rect x="170" y="45" width="520" height="36" rx="6" fill="rgba(0,212,255,.1)" stroke="#00d4ff" stroke-width="1.5"/>
+    <text x="430" y="67" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="12" font-weight="600">Token Embeddings + Positional Encoding</text>
+    <text x="430" y="99" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">d_model = 4096–12288 (dimension per token)</text>
+
+    <!-- RMSNorm 1 -->
+    <rect x="310" y="112" width="240" height="32" rx="5" fill="rgba(96,96,120,.2)" stroke="#606078" stroke-width="1"/>
+    <text x="430" y="132" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">RMSNorm (pre-norm)</text>
+
+    <!-- Multi-Head Attention -->
+    <rect x="170" y="158" width="520" height="52" rx="8" fill="rgba(153,102,255,.15)" stroke="#9966ff" stroke-width="2"/>
+    <text x="430" y="180" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">Masked Multi-Head Self-Attention</text>
+    <text x="430" y="198" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="10">Q = xW_Q | K = xW_K | V = xW_V | H heads parallel</text>
+
+    <!-- Residual connection 1 -->
+    <text x="120" y="188" fill="#00e87a" font-family="JetBrains Mono" font-size="10">Residual</text>
+    <text x="120" y="202" fill="#00e87a" font-family="JetBrains Mono" font-size="10">+ (skip)</text>
+    <line x1="165" y1="81" x2="140" y2="81" stroke="#00e87a" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <line x1="140" y1="81" x2="140" y2="240" stroke="#00e87a" stroke-width="1.5"/>
+    <line x1="140" y1="240" x2="165" y2="240" stroke="#00e87a" stroke-width="1.5"/>
+
+    <!-- Add label -->
+    <text x="430" y="228" text-anchor="middle" fill="#00e87a" font-family="JetBrains Mono" font-size="9">⊕ Add (residual)</text>
+
+    <!-- RMSNorm 2 -->
+    <rect x="310" y="238" width="240" height="32" rx="5" fill="rgba(96,96,120,.2)" stroke="#606078" stroke-width="1"/>
+    <text x="430" y="258" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">RMSNorm (pre-norm)</text>
+
+    <!-- Feed-Forward Network -->
+    <rect x="170" y="284" width="520" height="52" rx="8" fill="rgba(245,200,66,.12)" stroke="#f5c842" stroke-width="2"/>
+    <text x="430" y="306" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">Feed-Forward Network (FFN)</text>
+    <text x="430" y="324" text-anchor="middle" fill="#a0a0b8" font-family="JetBrains Mono" font-size="10">Linear(d_model → 4×d_model) → SwiGLU → Linear(4×d_model → d_model)</text>
+
+    <!-- Residual connection 2 -->
+    <line x1="720" y1="81" x2="745" y2="81" stroke="#00e87a" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <line x1="745" y1="81" x2="745" y2="358" stroke="#00e87a" stroke-width="1.5"/>
+    <line x1="745" y1="358" x2="720" y2="358" stroke="#00e87a" stroke-width="1.5"/>
+    <text x="755" y="222" fill="#00e87a" font-family="JetBrains Mono" font-size="10" transform="rotate(90,755,222)">Residual</text>
+
+    <text x="430" y="354" text-anchor="middle" fill="#00e87a" font-family="JetBrains Mono" font-size="9">⊕ Add (residual)</text>
+
+    <!-- Output -->
+    <rect x="170" y="368" width="520" height="32" rx="6" fill="rgba(0,212,255,.1)" stroke="#00d4ff" stroke-width="1.5"/>
+    <text x="430" y="388" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="12" font-weight="600">Output → Next Block (×N layers) → LM Head → Vocab Logits</text>
+
+    <!-- Vertical arrows -->
+    <line x1="430" y1="81" x2="430" y2="112" stroke="#606078" stroke-width="1.5"/>
+    <line x1="430" y1="144" x2="430" y2="158" stroke="#606078" stroke-width="1.5"/>
+    <line x1="430" y1="210" x2="430" y2="238" stroke="#606078" stroke-width="1.5"/>
+    <line x1="430" y1="270" x2="430" y2="284" stroke="#606078" stroke-width="1.5"/>
+    <line x1="430" y1="336" x2="430" y2="368" stroke="#606078" stroke-width="1.5"/>
+  </svg>
+
+  <p>Each transformer block consists of two sub-layers: a multi-head attention layer and a feed-forward network. Both have residual connections (the input is added to the output — a technique from ResNets that prevents vanishing gradients in deep networks) and layer normalization. Modern models (GPT-4, Llama 3, Claude) stack 80–128 of these blocks on top of each other.</p>
+</div>
+
+<!-- SECTION 3: FEED-FORWARD & ACTIVATIONS -->
+<div class="section">
+  <h2><span>03 /</span> Feed-Forward Networks & Gating</h2>
+
+  <p>The feed-forward sublayer applies a position-wise transformation to each token independently — there is no mixing between token positions, unlike attention. The classical FFN was a simple two-layer MLP with ReLU activation: Linear → ReLU → Linear. Modern models use <strong>SwiGLU</strong> (Swish-Gated Linear Unit), introduced in the "GLU Variants" paper (Noam Shazeer, 2020), which has become near-universal in frontier models because it consistently improves performance.</p>
+
+  <div class="math-block">
+    <div class="math-label">SwiGLU Feed-Forward Network</div>
+    <div class="eq">FFN<sub>SwiGLU</sub>(x) = (Swish(xW₁) ⊗ xV) · W₂</div>
+    <p>Swish(x) = x · σ(x) where σ is sigmoid — smooth, non-monotonic activation</p>
+    <p>⊗ elementwise multiplication: gates the information flow based on Swish activation</p>
+    <p>Expansion factor: d_ffn = (2/3) × 4 × d_model ≈ 2.67× (adjusted from 4× for parameter equivalence)</p>
+    <p>Used by: Llama 3, Gemma, PaLM, Falcon, Mistral — essentially all post-2022 models</p>
+  </div>
+
+  <div class="callout callout-gold">
+    <div class="callout-label">The "Memorization" Role of FFNs</div>
+    <p>Mechanistic interpretability research (Geva et al., 2021) suggests FFN layers function as "key-value memories" that store factual associations — the same neuron pattern reliably activates for related concepts. Attention handles contextual routing of information; FFNs handle retrieval of stored knowledge. This distinction matters for understanding why both components are necessary and why scaling both improves factual accuracy.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: POSITIONAL ENCODING -->
+<div class="section">
+  <h2><span>04 /</span> Positional Encoding: Giving Transformers Order</h2>
+
+  <p>Pure self-attention is permutation-equivariant — it doesn't inherently know the order of tokens. The original transformer injected fixed sinusoidal position embeddings into the input. Modern models use <strong>Rotary Position Embedding (RoPE)</strong>, introduced by Su et al. (2021) and now used in Llama, GPT-NeoX, Falcon, Gemma, and most frontier models.</p>
+
+  <p>RoPE encodes position by rotating the query and key vectors in 2D planes based on token position. The key insight: the inner product QK<sup>T</sup> for position-encoded vectors depends only on the <em>relative</em> distance between tokens, not their absolute positions. This makes RoPE generalizable to context lengths beyond those seen in training — crucial for extending models to 128K or 1M token contexts.</p>
+
+  <div class="two-col">
+    <div class="info-card sky-card">
+      <h3>📍 Sinusoidal (Original, 2017)</h3>
+      <p>Fixed position encoding added to embeddings. Cannot generalize beyond training context length. Works well but falls off for long contexts. Used by original BERT, GPT-1, GPT-2.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>🔄 RoPE (Rotary, 2021+)</h3>
+      <p>Learned rotation of Q/K vectors. Encodes relative position, not absolute. Enables context extension (RoPE scaling). Used by Llama 3, Mistral, Gemma, Phi-3 — all major modern models.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: MODERN INNOVATIONS -->
+<div class="section">
+  <h2><span>05 /</span> Modern Architecture Innovations</h2>
+
+  <p>The core transformer block has remained stable since 2017, but a cluster of efficiency improvements have become standard in all frontier models since 2022. Understanding these innovations matters for evaluating model efficiency claims and hardware requirements.</p>
+
+  <table>
+    <thead>
+      <tr><th>Innovation</th><th>What It Does</th><th>Impact</th><th>Adopted By</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Grouped Query Attention (GQA)</strong></td>
+        <td>Multiple query heads share a single key/value head. Reduces KV-cache memory during inference by 4–8×.</td>
+        <td>Critical for serving large models; reduces inference memory from O(L×H×d) to O(L×G×d) where G ≪ H</td>
+        <td><span class="tag tag-green">Llama 3</span> <span class="tag tag-sky">Gemma</span> <span class="tag tag-purple">Mistral</span></td>
+      </tr>
+      <tr>
+        <td><strong>Flash Attention</strong></td>
+        <td>Fused CUDA kernel reorders attention computation to minimize HBM reads. Does not change results — only execution speed.</td>
+        <td>2–4× faster attention, 5–20× lower memory. Enables practical training at 32K+ context lengths. Widely adopted in training stacks.</td>
+        <td><span class="tag tag-sky">Standard in most training</span></td>
+      </tr>
+      <tr>
+        <td><strong>Mixture of Experts (MoE)</strong></td>
+        <td>Replace dense FFN with N expert FFN networks; router selects top-K experts per token. Only K/N parameters active per forward pass.</td>
+        <td>8× parameter count at ~2× compute cost. GPT-4 rumored to use 8 expert MoE. Mixtral 8×7B achieves 70B-class quality at 12.6B active params.</td>
+        <td><span class="tag tag-gold">GPT-4 (rumored)</span> <span class="tag tag-purple">Mixtral</span> <span class="tag tag-green">DeepSeek V3</span></td>
+      </tr>
+      <tr>
+        <td><strong>RMSNorm</strong></td>
+        <td>Replaces Layer Normalization with Root Mean Square normalization. Removes mean subtraction for ~10% speed improvement.</td>
+        <td>Small but consistent speedup, numerically stable, widely adopted as a free improvement.</td>
+        <td><span class="tag tag-sky">Llama 3</span> <span class="tag tag-green">Most post-2022 models</span></td>
+      </tr>
+      <tr>
+        <td><strong>Sliding Window / Sparse Attention</strong></td>
+        <td>Each token attends only to nearby tokens (window) plus global attention tokens. Reduces attention from O(n²) to O(n).</td>
+        <td>Critical for 1M+ context lengths. Mistral uses sliding window; Gemini 1.5 Pro uses 1M context with sparse attention variants.</td>
+        <td><span class="tag tag-purple">Mistral</span> <span class="tag tag-sky">Gemini 1.5</span></td>
+      </tr>
+      <tr>
+        <td><strong>Speculative Decoding</strong></td>
+        <td>Small "draft" model generates candidate tokens; large model validates in parallel. Maintains quality of large model at draft model speed.</td>
+        <td>2–3× inference speedup. Widely deployed in production (OpenAI, Google, Anthropic). Critical for cost-efficient API serving.</td>
+        <td><span class="tag tag-gold">Production APIs</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-purple">
+    <div class="callout-label">The MoE Architecture: Why It Matters for Scale</div>
+    <p>Mixture of Experts allows a model to have a very large total parameter count while keeping the active parameter count (and thus per-token compute cost) manageable. DeepSeek V3 has 671B total parameters but only 37B are active per forward pass via MoE routing. This means the model benefits from the large "knowledge store" of 671B parameters while running with the speed and cost of a ~37B dense model. GPT-4 is widely believed to use an 8-expert MoE architecture with ~220B active parameters out of ~1.8T total — the efficiency gain that made GPT-4 economically viable at scale.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: KV CACHE -->
+<div class="section">
+  <h2><span>06 /</span> The KV Cache: Inference Economics</h2>
+
+  <p>During autoregressive generation (producing one token at a time), the model must re-compute attention over all prior tokens for every new token — an O(n²) operation as context grows. The <strong>KV cache</strong> solves this by storing the Key and Value matrices for all previously computed tokens in GPU memory. New tokens only need to compute their own QKV projections; prior tokens' cached KV values are looked up directly.</p>
+
+  <div class="math-block">
+    <div class="math-label">KV Cache Memory Requirement</div>
+    <div class="eq">KV Memory = 2 × L × H_kv × d_head × S × bytes_per_element</div>
+    <p>L: number of layers | H_kv: KV heads (1 for MQA, G for GQA, H for MHA) | d_head: head dimension</p>
+    <p>S: sequence length | 2 bytes for FP16, 1 byte for INT8 quantized</p>
+    <p>Example: Llama 3 70B (80 layers, 8 KV heads, 128 d_head, 8192 seq, FP16)</p>
+    <p>= 2 × 80 × 8 × 128 × 8192 × 2 bytes ≈ 2.7 GB for a single 8K context</p>
+    <p>At 100K context: scales linearly → ~33 GB just for KV cache. GQA reduces by 8× vs. MHA.</p>
+  </div>
+
+  <p>The KV cache is why context length is not free: serving a 128K context with a 70B model requires tens of gigabytes just for cached attention states, separate from model weights. This is why longer-context models require larger GPU memory allocations per user — directly impacting inference costs and multi-user serving efficiency.</p>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section">
+  <h2><span>07 /</span> Investor Framework</h2>
+
+  <p>Architecture knowledge translates directly into better evaluation of model company claims and competitive dynamics. The key connections:</p>
+
+  <div class="invest-card">
+    <h3>🔑 Architecture Insights for Investors</h3>
+    <ul class="invest-list">
+      <li><strong>MoE = scale without linear cost:</strong> Labs claiming large parameter counts (GPT-4 at 1.8T) may have much lower inference costs than naive comparison suggests if they use MoE. Compare active parameter counts and published benchmark performance per active FLOP, not total parameter count.</li>
+      <li><strong>KV cache memory = inference cost structure:</strong> Models serving long-context (100K+) requests face memory costs that scale linearly with context length. This is why Anthropic charges 3× more for 200K context Claude vs. standard context. Memory cost is a real and rising constraint on long-context inference economics.</li>
+      <li><strong>GQA/Flash Attention are table stakes:</strong> Any model claiming inference efficiency leadership that hasn't implemented GQA and Flash Attention is architecturally behind — these are now standard free improvements.</li>
+      <li><strong>Architecture ≠ capability frontier:</strong> The transformer architecture is now essentially a solved engineering problem. Capability differences between frontier models come from pre-training data quality, training compute, and post-training alignment — not architectural innovation at the block level.</li>
+      <li><strong>Speculative decoding enables margin expansion:</strong> Labs that deploy speculative decoding (OpenAI, Anthropic) can serve the same quality model at 2–3× lower inference cost. This is a direct gross margin lever that shows up in unit economics over time.</li>
+      <li><strong>Context window is a pricing dimension:</strong> The KV cache economics mean long-context serving is genuinely more expensive. "Unlimited context" offerings either lose money at long contexts or use sparse attention approximations that may degrade quality — both worth interrogating in enterprise AI contracts.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-04-foundation-models.html">← Module 4 Hub</a>
+    <a href="module-4-2-scaling-laws.html" class="next">4.2 Scaling Laws →</a>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

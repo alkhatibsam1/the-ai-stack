@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3.1: How AI Clusters Work | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;
+  --font-h:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+a{color:inherit;text-decoration:none;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--orange);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:all .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--t1);background:rgba(255,119,51,.12);}
+
+.hero{padding:60px 24px 48px;max-width:960px;margin:0 auto;}
+.breadcrumb{font-family:var(--font-m);font-size:12px;color:var(--t3);margin-bottom:16px;}
+.breadcrumb span{color:var(--orange);}
+h1{font-family:var(--font-h);font-size:clamp(32px,4.5vw,52px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+h1 em{color:var(--orange);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;margin-bottom:32px;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{font-family:var(--font-m);font-size:11px;background:rgba(255,119,51,.1);
+  color:var(--orange);padding:4px 10px;border-radius:4px;border:1px solid rgba(255,119,51,.2);}
+
+.section{max-width:960px;margin:0 auto 56px;padding:0 24px;}
+.section-hd{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;
+  border-bottom:1px solid var(--border);}
+.section-num{font-family:var(--font-m);font-size:12px;color:var(--orange);}
+h2{font-family:var(--font-h);font-size:26px;font-weight:700;letter-spacing:-.01em;}
+h3{font-family:var(--font-h);font-size:18px;font-weight:600;margin-bottom:12px;color:var(--t1);}
+p{color:var(--t2);margin-bottom:16px;line-height:1.7;font-size:15px;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0;}
+@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-orange{border-color:rgba(255,119,51,.25);background:rgba(255,119,51,.05);}
+.card-blue{border-color:rgba(0,102,255,.25);background:rgba(0,102,255,.05);}
+.card-cyan{border-color:rgba(0,255,255,.2);background:rgba(0,255,255,.04);}
+.card-green{border-color:rgba(0,232,122,.25);background:rgba(0,232,122,.05);}
+.card-gold{border-color:rgba(245,200,66,.25);background:rgba(245,200,66,.05);}
+.card-red{border-color:rgba(255,68,68,.25);background:rgba(255,68,68,.05);}
+.card-purple{border-color:rgba(153,102,255,.25);background:rgba(153,102,255,.05);}
+
+.callout{background:var(--card);border-left:3px solid var(--orange);padding:16px 20px;
+  border-radius:0 10px 10px 0;margin:24px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;color:var(--orange);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-blue{border-left-color:var(--blue);}
+.callout-blue .callout-label{color:var(--blue);}
+.callout-cyan{border-left-color:var(--cyan);}
+.callout-cyan .callout-label{color:var(--cyan);}
+.callout-green{border-left-color:var(--green);}
+.callout-green .callout-label{color:var(--green);}
+.callout-gold{border-left-color:var(--gold);}
+.callout-gold .callout-label{color:var(--gold);}
+.callout-red{border-left-color:var(--red);}
+.callout-red .callout-label{color:var(--red);}
+
+.math-block{background:#0a0a0e;border:1px solid var(--border);border-radius:8px;
+  padding:16px 20px;margin:20px 0;font-family:var(--font-m);font-size:13px;
+  color:var(--cyan);line-height:1.8;overflow-x:auto;}
+.math-comment{color:var(--t3);}
+
+table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px;}
+th{background:var(--card);color:var(--t2);font-family:var(--font-h);font-weight:600;
+  text-align:left;padding:10px 14px;border-bottom:2px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);}
+tr:hover td{background:rgba(255,255,255,.02);}
+td:first-child{color:var(--t1);font-weight:500;}
+.td-orange{color:var(--orange) !important;}
+.td-green{color:var(--green) !important;}
+.td-cyan{color:var(--cyan) !important;}
+.td-gold{color:var(--gold) !important;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:24px 0;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.stat-val{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--orange);}
+.stat-lbl{font-size:12px;color:var(--t2);margin-top:4px;}
+.stat-ctx{font-size:11px;color:var(--t3);margin-top:3px;font-style:italic;}
+
+.invest-box{background:linear-gradient(135deg,rgba(255,119,51,.07),rgba(12,12,15,0));
+  border:1px solid rgba(255,119,51,.2);border-radius:12px;padding:28px;margin-top:24px;}
+.invest-box h3{color:var(--orange);margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--orange);font-size:9px;top:5px;}
+
+.page-nav{max-width:960px;margin:0 auto;padding:32px 24px;
+  display:flex;justify-content:space-between;border-top:1px solid var(--border);}
+.page-nav a{font-size:14px;color:var(--t3);transition:color .2s;}
+.page-nav a:hover{color:var(--orange);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span> · M3: Networking</div>
+  <div class="nav-links">
+    <a href="module-03-networking.html">Hub</a>
+    <a href="module-3-1-cluster-architecture.html" class="active">3.1</a>
+    <a href="module-3-2-infiniband.html">3.2</a>
+    <a href="module-3-3-ethernet.html">3.3</a>
+    <a href="module-3-4-optical.html">3.4</a>
+    <a href="module-3-5-storage.html">3.5</a>
+    <a href="module-3-6-networking-investment.html">3.6</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb">The AI Stack › <span>Module 3: Networking & Systems</span> › Sub-Module 3.1</div>
+  <h1>How <em>AI Clusters</em><br>Work</h1>
+  <p class="hero-sub">Fat-tree topologies, DGX cluster design, all-reduce communication primitives, and why the network fabric determines training efficiency as much as raw GPU FLOPS at scale.</p>
+  <div class="hero-tags">
+    <span class="tag">Fat-Tree Topology</span>
+    <span class="tag">All-Reduce</span>
+    <span class="tag">DGX SuperPOD</span>
+    <span class="tag">Rail Optimization</span>
+    <span class="tag">Bandwidth vs Latency</span>
+    <span class="tag">Collective Communications</span>
+  </div>
+</div>
+
+<!-- SECTION 1: THE PROBLEM -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.1</span>
+    <h2>Why Networking Constrains AI Training</h2>
+  </div>
+
+  <p>A naive view of AI training: more GPUs means more speed. The reality is far more complex. Training a large language model requires constant synchronization — every GPU must agree on updated model weights after every iteration. This communication is not optional or asynchronous; it is the fundamental mechanism by which a model learns from data distributed across thousands of chips.</p>
+
+  <p>The key insight is <strong style="color:var(--orange);">Amdahl's Law applied to distributed training</strong>: if the communication step takes longer than the compute step, adding more GPUs doesn't increase throughput — it reduces it. Network bandwidth and latency directly bound the scalable range of a training cluster.</p>
+
+  <!-- SVG: Compute vs Communication balance -->
+  <svg viewBox="0 0 800 200" style="width:100%;max-width:800px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="400" y="28" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">Training Iteration Timeline: Compute vs. Communication</text>
+    <!-- GPU timeline label -->
+    <text x="20" y="65" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">Ideal</text>
+    <text x="20" y="105" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">Bandwidth</text>
+    <text x="20" y="117" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">Limited</text>
+    <text x="20" y="157" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">Latency</text>
+    <text x="20" y="169" fill="#a0a0b8" font-family="JetBrains Mono" font-size="11">Limited</text>
+    <!-- Ideal: compute > communication -->
+    <rect x="90" y="48" width="380" height="26" rx="4" fill="rgba(0,232,122,.25)" stroke="#00e87a" stroke-width="1"/>
+    <text x="280" y="65" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">Forward + Backward Pass (Compute)</text>
+    <rect x="474" y="48" width="80" height="26" rx="4" fill="rgba(255,119,51,.25)" stroke="#ff7733" stroke-width="1"/>
+    <text x="514" y="65" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11">AllReduce</text>
+    <text x="580" y="65" fill="#00e87a" font-family="JetBrains Mono" font-size="11">← Ideal (>80% compute)</text>
+    <!-- Bandwidth limited -->
+    <rect x="90" y="90" width="310" height="26" rx="4" fill="rgba(0,232,122,.2)" stroke="#00e87a" stroke-width="1"/>
+    <text x="245" y="107" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11">Compute</text>
+    <rect x="404" y="90" width="200" height="26" rx="4" fill="rgba(255,119,51,.35)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="504" y="107" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">AllReduce (bandwidth limited)</text>
+    <text x="620" y="107" fill="#ff7733" font-family="JetBrains Mono" font-size="11">← Wasted GPU time</text>
+    <!-- Latency limited -->
+    <rect x="90" y="132" width="310" height="26" rx="4" fill="rgba(0,232,122,.2)" stroke="#00e87a" stroke-width="1"/>
+    <text x="245" y="149" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11">Compute</text>
+    <rect x="404" y="132" width="60" height="26" rx="4" fill="rgba(255,68,68,.35)" stroke="#ff4444" stroke-width="1"/>
+    <text x="434" y="149" text-anchor="middle" fill="#f0f0f5" font-family="JetBrains Mono" font-size="9">sync</text>
+    <rect x="468" y="132" width="250" height="26" rx="4" fill="rgba(255,68,68,.2)" stroke="#ff4444" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="593" y="149" text-anchor="middle" fill="#ff4444" font-family="Space Grotesk" font-size="11">GPU idle — waiting for stragglers</text>
+    <text x="732" y="149" fill="#ff4444" font-family="JetBrains Mono" font-size="11">← Bad</text>
+  </svg>
+
+  <div class="callout">
+    <div class="callout-label">The GPU Utilization Problem</div>
+    <p>In a poorly networked cluster, GPUs can spend 30–50% of their time waiting for gradient synchronization to complete. A100 GPUs cost ~$10,000–15,000 each and consume 400W at full load. A 10,000-GPU cluster at $10K/GPU = $100M in hardware idling 40% of the time is $40M of wasted capital per year, not counting power costs. This is why customers pay the 3–5× premium for InfiniBand over standard Ethernet.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-val">30–50%</div>
+      <div class="stat-lbl">GPU utilization loss from poor networking</div>
+      <div class="stat-ctx">vs ~5–8% with InfiniBand</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">~400 ns</div>
+      <div class="stat-lbl">InfiniBand NDR fabric latency</div>
+      <div class="stat-ctx">vs 1–5 µs standard Ethernet</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">3.2 Tb/s</div>
+      <div class="stat-lbl">NVIDIA NVLink 5.0 (72-GPU island)</div>
+      <div class="stat-ctx">Non-blocking all-to-all</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">~5:1</div>
+      <div class="stat-lbl">Network-to-GPU capex ratio</div>
+      <div class="stat-ctx">Cables, switches, NICs, DPUs</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: COLLECTIVE COMMUNICATIONS -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.2</span>
+    <h2>Collective Communication Primitives</h2>
+  </div>
+
+  <p>Distributed training relies on a set of well-defined communication patterns called <em>collectives</em>. Understanding these is essential to understanding why network topology matters — different patterns impose different bandwidth requirements on different parts of the fabric.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Collective</th>
+        <th>What It Does</th>
+        <th>When Used</th>
+        <th>Bandwidth Profile</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-orange">All-Reduce</td>
+        <td>Sum gradients across all GPUs, broadcast result to all</td>
+        <td>Data parallel gradient sync</td>
+        <td>Most demanding — all GPUs send and receive simultaneously</td>
+      </tr>
+      <tr>
+        <td class="td-cyan">All-Gather</td>
+        <td>Each GPU sends its shard; every GPU receives the full tensor</td>
+        <td>ZeRO-3 optimizer, Megatron MP</td>
+        <td>Gathers along one dimension; sequential across shards</td>
+      </tr>
+      <tr>
+        <td class="td-gold">Reduce-Scatter</td>
+        <td>Sum across all GPUs, distribute result in shards</td>
+        <td>ZeRO-2/3 gradient averaging</td>
+        <td>Inverse of all-gather; all-reduce = reduce-scatter + all-gather</td>
+      </tr>
+      <tr>
+        <td>Broadcast</td>
+        <td>One GPU sends data to all others</td>
+        <td>Parameter init, input batch distribution</td>
+        <td>Single-source; relatively low load</td>
+      </tr>
+      <tr>
+        <td>Point-to-Point</td>
+        <td>GPU A sends to GPU B</td>
+        <td>Pipeline parallelism stage handoffs</td>
+        <td>Predictable, point-to-point BW required</td>
+      </tr>
+      <tr>
+        <td>All-to-All</td>
+        <td>Every GPU sends a unique shard to every other GPU</td>
+        <td>Mixture-of-Experts (MoE) routing</td>
+        <td>Maximum fabric stress — N² traffic pattern</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout-gold callout">
+    <div class="callout-label">MoE and All-to-All: The New Challenge</div>
+    <p>Mixture-of-Experts models (Mistral 8×7B, GPT-4 reportedly, Google's Gemini) route tokens to different expert subnetworks. This creates All-to-All communication patterns where every GPU must exchange data with every other GPU simultaneously — the most bandwidth-intensive collective. MoE adoption is surging because it allows parameter scaling without proportional compute scaling, but it demands a full-bisection-bandwidth fabric to avoid becoming the bottleneck.</p>
+  </div>
+
+  <div class="math-block">
+<span class="math-comment"># All-Reduce bandwidth requirement (Ring-AllReduce algorithm)</span>
+# For N GPUs, each with a model of M parameters:
+# Each GPU sends: 2M × (N-1)/N ≈ 2M bytes
+# (factor of 2: reduce-scatter + all-gather phases)
+
+# Example: GPT-3 gradient sync
+# 175B parameters × 2 bytes (BF16) = 350 GB model
+# All-reduce per step ≈ 2 × 350 GB = 700 GB traffic
+# At InfiniBand NDR (400 Gb/s = 50 GB/s per link × 8 links/GPU):
+# AllReduce time ≈ 700 GB / (50 GB/s × 8) ≈ 1.75 seconds
+# At standard Ethernet (25 Gb/s = 3.1 GB/s):
+# AllReduce time ≈ 700 GB / 3.1 GB/s ≈ 226 seconds  ← training bottleneck
+  </div>
+</div>
+
+<!-- SECTION 3: FAT-TREE TOPOLOGY -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.3</span>
+    <h2>Fat-Tree Topology: The Industry Standard</h2>
+  </div>
+
+  <p>The dominant network topology for large AI clusters is the <em>fat-tree</em> (also called Clos network or folded-Clos). It solves the fundamental tension in cluster networking: every pair of nodes needs full bandwidth between them, but building a fully non-blocking crossbar at 10,000+ node scale is physically impossible with current switch port counts.</p>
+
+  <!-- SVG: Fat-tree topology -->
+  <svg viewBox="0 0 820 260" style="width:100%;max-width:820px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="410" y="22" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">3-Tier Fat-Tree (Folded-Clos) Architecture</text>
+
+    <!-- Core layer -->
+    <text x="30" y="58" fill="#ff7733" font-family="JetBrains Mono" font-size="10">CORE</text>
+    <rect x="220" y="42" width="80" height="28" rx="5" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="260" y="60" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Core 1</text>
+    <rect x="370" y="42" width="80" height="28" rx="5" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="410" y="60" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Core 2</text>
+    <rect x="520" y="42" width="80" height="28" rx="5" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="560" y="60" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Core 3</text>
+    <text x="660" y="58" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">Full bisection</text>
+    <text x="660" y="70" fill="#a0a0b8" font-family="JetBrains Mono" font-size="9">bandwidth</text>
+
+    <!-- Aggregation layer -->
+    <text x="30" y="128" fill="#0066ff" font-family="JetBrains Mono" font-size="10">AGGR</text>
+    <rect x="140" y="112" width="80" height="28" rx="5" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="180" y="130" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Aggr 1</text>
+    <rect x="290" y="112" width="80" height="28" rx="5" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="330" y="130" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Aggr 2</text>
+    <rect x="450" y="112" width="80" height="28" rx="5" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="490" y="130" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Aggr 3</text>
+    <rect x="600" y="112" width="80" height="28" rx="5" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="640" y="130" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10" font-weight="600">Aggr 4</text>
+
+    <!-- ToR layer -->
+    <text x="30" y="198" fill="#00ffff" font-family="JetBrains Mono" font-size="10">ToR</text>
+    <rect x="90" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="120" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 1</text>
+    <rect x="200" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="230" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 2</text>
+    <rect x="350" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="380" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 3</text>
+    <rect x="460" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="490" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 4</text>
+    <rect x="590" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="620" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 5</text>
+    <rect x="700" y="182" width="60" height="26" rx="4" fill="rgba(0,255,255,.1)" stroke="#00ffff" stroke-width="1"/>
+    <text x="730" y="198" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="10">ToR 6</text>
+
+    <!-- Servers row -->
+    <text x="30" y="248" fill="#9966ff" font-family="JetBrains Mono" font-size="10">GPU</text>
+    <text x="105" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+    <text x="215" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+    <text x="365" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+    <text x="475" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+    <text x="605" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+    <text x="715" y="248" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">DGX×8</text>
+
+    <!-- Connecting lines Core→Aggr -->
+    <line x1="260" y1="70" x2="180" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+    <line x1="260" y1="70" x2="490" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+    <line x1="410" y1="70" x2="180" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+    <line x1="410" y1="70" x2="640" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+    <line x1="560" y1="70" x2="330" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+    <line x1="560" y1="70" x2="640" y2="112" stroke="#ff7733" stroke-width="1" opacity=".5"/>
+
+    <!-- Connecting lines Aggr→ToR -->
+    <line x1="180" y1="140" x2="120" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+    <line x1="180" y1="140" x2="230" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+    <line x1="330" y1="140" x2="380" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+    <line x1="490" y1="140" x2="380" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+    <line x1="640" y1="140" x2="620" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+    <line x1="640" y1="140" x2="730" y2="182" stroke="#0066ff" stroke-width="1" opacity=".5"/>
+
+    <!-- ToR→Server lines -->
+    <line x1="120" y1="208" x2="105" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+    <line x1="230" y1="208" x2="215" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+    <line x1="380" y1="208" x2="365" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+    <line x1="490" y1="208" x2="475" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+    <line x1="620" y1="208" x2="605" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+    <line x1="730" y1="208" x2="715" y2="235" stroke="#00ffff" stroke-width="1" opacity=".4"/>
+  </svg>
+
+  <p>The key property of a fat-tree is that it provides <strong style="color:var(--orange);">full bisection bandwidth</strong> — the bandwidth between any half of the nodes and the other half equals the bandwidth of the server links themselves. Achieving this in practice requires that every core switch be connected to every aggregation pod, and every aggregation switch be connected upward to all cores and downward to all top-of-rack switches in its pod.</p>
+
+  <div class="two-col">
+    <div class="card card-orange">
+      <h3>Rail Optimization</h3>
+      <p>NVIDIA's DGX SuperPOD design partitions traffic into "rails" — one rail per NVSwitch domain. Each rail handles intra-pod communication within its GPU island. This allows lower-bandwidth inter-pod links without sacrificing performance for the most common all-reduce patterns, which typically fit within a 72-GPU NVLink domain.</p>
+      <p style="font-size:13px;">The critical design decision: are your model's collective operations contained within a rail, or do they require cross-rail traffic? Cross-rail traffic hits the external fabric and can be 10–20× slower than NVLink.</p>
+    </div>
+    <div class="card card-blue">
+      <h3>Dragonfly vs. Fat-Tree</h3>
+      <p>Some HPC systems use a Dragonfly topology — groups of fully-connected routers linked by inter-group links. Dragonfly reduces the number of switches required but introduces higher latency and congestion patterns that are problematic for the all-reduce traffic patterns of AI training. Fat-tree remains dominant for AI workloads because its bisection bandwidth guarantee better matches all-reduce requirements.</p>
+      <p style="font-size:13px;">Microsoft's Eagle AI cluster and Meta's Research SuperCluster use fat-tree variants. Google's TPU pods use their proprietary 3D torus ICI interconnect.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: DGX REFERENCE DESIGN -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.4</span>
+    <h2>NVIDIA DGX Reference Design</h2>
+  </div>
+
+  <p>NVIDIA's DGX SuperPOD is the de facto reference architecture for enterprise AI training clusters. Understanding its design reveals why the networking layer is so central to the overall system economics.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Cluster Unit</th>
+        <th>Composition</th>
+        <th>Internal BW</th>
+        <th>External Link</th>
+        <th>Typical Scale</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-orange">DGX H100 Node</td>
+        <td>8× H100 GPUs + 2× Intel Xeon + NVSwitches</td>
+        <td>900 GB/s NVLink</td>
+        <td>8× 400 Gb/s ConnectX-7</td>
+        <td>1 server</td>
+      </tr>
+      <tr>
+        <td class="td-cyan">DGX POD (NVL32)</td>
+        <td>4× DGX nodes + NVSwitch 3.0</td>
+        <td>1.8 TB/s intra-pod</td>
+        <td>32× 400 Gb/s IB ports</td>
+        <td>32 GPUs</td>
+      </tr>
+      <tr>
+        <td class="td-gold">GB200 NVL72</td>
+        <td>36× Grace CPUs + 72× B200 GPUs</td>
+        <td>1.8 TB/s NVLink 5.0</td>
+        <td>72× 400 Gb/s NDR ports</td>
+        <td>72 GPUs / 1 rack</td>
+      </tr>
+      <tr>
+        <td>SuperPOD (H100)</td>
+        <td>32× DGX H100 + Quantum-2 IB fabric</td>
+        <td>Fat-tree NDR</td>
+        <td>400 Gb/s uplinks per node</td>
+        <td>256 GPUs</td>
+      </tr>
+      <tr>
+        <td>Hyperscale Cluster</td>
+        <td>Multiple SuperPODs + spine layer</td>
+        <td>Multi-tier IB or Ethernet</td>
+        <td>800G/1.6T uplinks</td>
+        <td>10K–100K GPUs</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout-cyan callout">
+    <div class="callout-label">The DGX SuperPOD Economics</div>
+    <p>A 256-GPU DGX H100 SuperPOD costs approximately $10–12M for the GPU hardware alone. The supporting infrastructure — InfiniBand switches (Quantum-2/3), ConnectX-7 NICs, cables, power distribution, cooling, and facilities — adds another $20–30M. The total cost per GPU, all-in, in a complete AI-ready facility runs $80,000–120,000 including facility buildout amortization. This is why cloud providers charging $30–40/GPU-hour for H100s appear expensive but are often economically rational.</p>
+  </div>
+</div>
+
+<!-- SECTION 5: PARALLELISM STRATEGIES -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.5</span>
+    <h2>Parallelism Strategies & Network Implications</h2>
+  </div>
+
+  <p>Training large models requires splitting work across GPUs in multiple ways simultaneously. Each parallelism strategy generates different communication patterns, which must be matched to the fabric topology for efficiency.</p>
+
+  <div class="three-col">
+    <div class="card card-green">
+      <h3>Data Parallelism (DP)</h3>
+      <p>Every GPU holds the full model. Different GPUs process different data batches. After each step, gradients are averaged via All-Reduce across all GPUs.</p>
+      <p style="font-size:13px;color:var(--t3);">Communication: All-Reduce of full model size per step. Works well for smaller models that fit in a single GPU's memory (≤80B params with BF16).</p>
+    </div>
+    <div class="card card-orange">
+      <h3>Tensor Parallelism (TP)</h3>
+      <p>Individual weight matrices are split across GPUs column-wise and row-wise. Each forward pass requires All-Gather and Reduce-Scatter within a tensor-parallel group.</p>
+      <p style="font-size:13px;color:var(--t3);">Communication: Frequent, high-BW collectives within a node. Best done over NVLink (intra-node). Scaling TP beyond 8 GPUs requires crossing the NVLink boundary — expensive.</p>
+    </div>
+    <div class="card card-blue">
+      <h3>Pipeline Parallelism (PP)</h3>
+      <p>Model layers are divided into sequential stages, each on different GPUs. Micro-batches flow through like a pipeline, with Point-to-Point sends between stages.</p>
+      <p style="font-size:13px;color:var(--t3);">Communication: Point-to-point between adjacent stage GPUs. Lower BW than TP but introduces pipeline bubbles (idle time at stage boundaries, typically 5–15% of compute).</p>
+    </div>
+  </div>
+
+  <div class="callout-gold callout">
+    <div class="callout-label">3D Parallelism: The Production Standard</div>
+    <p>Frontier models like GPT-4, Llama 3 405B, and Gemini Ultra are trained with 3D parallelism — TP×PP×DP simultaneously. A typical configuration might be TP=8 (within an 8-GPU node over NVLink), PP=16 (across 16 pipeline stages, over InfiniBand), and DP=100s–1000s (data parallel across many such groups). Each dimension requires a different network layer: NVLink for TP, InfiniBand for PP/DP. This is precisely why mixing networking technologies within a cluster is common and intentional, not a compromise.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: CLUSTER SCALING MATH -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.6</span>
+    <h2>Scaling Efficiency: The Math</h2>
+  </div>
+
+  <p>Understanding cluster scaling efficiency is critical for interpreting training cost claims and evaluating AI infrastructure investments. "MFU" — Model FLOP Utilization — is the standard metric.</p>
+
+  <div class="math-block">
+<span class="math-comment"># Model FLOP Utilization (MFU) Definition</span>
+MFU = (Observed FLOPS/sec) / (Peak hardware FLOPS/sec)
+
+<span class="math-comment"># Where Observed FLOPS = theoretical FLOPS per forward+backward pass</span>
+<span class="math-comment"># For a transformer model: ~6 × N_params × N_tokens per step</span>
+
+<span class="math-comment"># Typical MFU numbers in production:</span>
+H100 with NVLink (intra-node TP=8):  ~50–55% MFU
+H100 SuperPOD (3D parallel):         ~38–45% MFU
+H100 with poor Ethernet fabric:      ~20–30% MFU
+
+<span class="math-comment"># NVIDIA's internal claim: GB200 NVL72 achieves ~50% MFU for LLM training</span>
+<span class="math-comment"># Key insight: Going from 30% to 45% MFU = 50% more throughput from same hardware</span>
+<span class="math-comment"># A $100M H100 cluster at 30% MFU ≈ $150M at 45% MFU in effective compute</span>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>What Kills MFU?</h3>
+      <p style="font-size:14px;">Communication-compute overlap failures (gradient sync blocks compute), load imbalance (pipeline bubbles, stragglers), memory bandwidth stalls, and driver/framework overhead. World-class teams achieve 45–50% MFU; median enterprise deployments run 30–40%.</p>
+    </div>
+    <div class="card">
+      <h3>ZeRO Optimizer Impact</h3>
+      <p style="font-size:14px;">DeepSpeed ZeRO-3 shards optimizer states, gradients, and parameters across GPUs — enabling GPT-3-scale training on commodity hardware. Cost: 3× more All-Gather operations vs. standard DP. ZeRO-Infinity adds NVMe offloading at the cost of I/O latency. Critical for cost-efficient training of large models.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.1.INV</span>
+    <h2>Investor Framework: Cluster Architecture Metrics</h2>
+  </div>
+
+  <p>When evaluating AI infrastructure companies — cloud providers, data center operators, networking vendors, or AI chip companies — cluster architecture literacy translates into better questions and more accurate analysis.</p>
+
+  <div class="invest-box">
+    <h3>🔑 Key Questions for AI Infrastructure Investors</h3>
+    <ul class="invest-list">
+      <li><strong>What is the MFU of their clusters?</strong> Disclosures of "X EXAFLOPS of compute" are nearly meaningless without MFU. Effective compute = raw FLOPS × MFU. A 40% MFU H100 cluster beats a 25% MFU H100 cluster even at identical hardware count.</li>
+      <li><strong>NVLink vs. InfiniBand split?</strong> High NVLink utilization signals large-model training (TP-heavy). High InfiniBand utilization signals data-parallel scaling. The mix indicates what workloads are running and therefore what upgrades matter.</li>
+      <li><strong>Cluster utilization rate:</strong> What % of GPUs are occupied at any time? Below 60% suggests poor demand matching or operational problems. Above 85% may suggest underinvestment in slack capacity for large jobs.</li>
+      <li><strong>Spot vs. reserved GPU revenue:</strong> High spot revenue (60%+) indicates commoditization pressure. High reserved revenue indicates strategic customer lock-in — a quality indicator for cloud AI revenue.</li>
+      <li><strong>Time-to-provision a 1,000-GPU job:</strong> This measures fabric scheduling software quality. Best-in-class (NVIDIA NEMO, Meta RSC) can provision and launch in minutes. Poor orchestration can waste hours of cluster time per job.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-03-networking.html">← Module 3 Hub</a>
+  <a href="module-3-2-infiniband.html">3.2: NVIDIA's Networking Business →</a>
+</div>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

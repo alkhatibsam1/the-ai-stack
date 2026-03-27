@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.6 Enterprise AI Investment Framework — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}.nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-teal{background:rgba(0,204,170,.1);color:var(--teal);border:1px solid rgba(0,204,170,.2)}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+  .thesis-card{background:var(--card);border:1px solid var(--teal-border);border-radius:12px;padding:28px;margin:24px 0;background:linear-gradient(135deg,rgba(0,204,170,.04) 0%,var(--card) 50%)}
+  .thesis-card h3{font-size:1.1rem;margin-bottom:16px;color:var(--teal);margin-top:0}
+  .thesis-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .thesis-list li{display:flex;gap:10px;font-size:.9rem;color:#b8b8d0}
+  .thesis-list li::before{content:'→';color:var(--teal);font-weight:700;flex-shrink:0;margin-top:2px}
+  .module-complete{background:linear-gradient(135deg,rgba(0,232,122,.05) 0%,rgba(0,204,170,.05) 100%);border:1px solid rgba(0,204,170,.25);border-radius:16px;padding:36px 40px;margin:48px 0;text-align:center}
+  .mc-icon{font-size:2.5rem;margin-bottom:12px}
+  .mc-title{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:8px}
+  .mc-sub{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+  .mc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#000;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.9rem;padding:12px 24px;border-radius:8px;text-decoration:none;transition:opacity .2s}
+  .mc-btn:hover{opacity:.85;text-decoration:none}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a><a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a><a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a><a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.6 · Enterprise AI Investment Framework</div>
+  <h1>Investing in<br><em>Enterprise AI</em></h1>
+  <p class="hero-sub">Incumbent re-rating vs. AI-native disruption — how to position a portfolio across the enterprise AI transformation. Valuation frameworks, platform vs. point solution dynamics, and where the compounding value accumulates.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$500B+</div><div class="kpi-label">Enterprise AI software TAM 2028E</div></div>
+    <div class="kpi"><div class="kpi-val">40–60%</div><div class="kpi-label">Potential ARPU uplift for AI-enabled incumbents</div></div>
+    <div class="kpi"><div class="kpi-val">3–5×</div><div class="kpi-label">AI-native ARR multiple premium vs. legacy SaaS</div></div>
+    <div class="kpi"><div class="kpi-val">2026–28</div><div class="kpi-label">Enterprise AI inflection window</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Enterprise AI Investment Map</h2>
+  <p>The enterprise AI opportunity spans three distinct investment categories: incumbent re-rating (existing software companies repriced for AI revenue), AI-native challengers (new companies built AI-first), and platform infrastructure (tools that enable the other two). Each has different risk/reward profiles and investment timelines.</p>
+
+  <div class="math-block">
+<span class="comment">// Enterprise AI Investment Categories — Risk/Return Profile</span>
+
+<span class="highlight">Category 1: Incumbent Re-rating</span>
+  Companies:  Microsoft, Salesforce, ServiceNow, SAP, Oracle, Workday
+  Mechanism:  AI adds $20–50/user/mo → ARPU doubles on existing install base
+  Risk:        Low (proven revenue model, existing contracts)
+  Return:      Moderate (2–4× over 5 years) — already partially priced in
+  Timing:      Now through 2027 as attach rates become measurable in earnings
+
+  Valuation signal:  Forward P/E re-rates when Copilot/Einstein ARR becomes
+                     >5% of total revenue and attach rate inflects upward
+
+<span class="highlight">Category 2: AI-Native Challengers</span>
+  Companies:  Glean, Writer, Harvey, Moveworks, Cohere, Workato
+  Mechanism:  Purpose-built AI workflows with data moats; displace point SaaS
+  Risk:        High (long sales cycles, incumbent response, model risk)
+  Return:      High (10–20× for winners) — most value still to be created
+  Timing:      2025–2028 is the "land and expand" window before incumbents close the gap
+
+  Valuation signal:  NRR >130%, logo expansion into enterprise accounts,
+                     data moat evidence (proprietary training sets)
+
+<span class="highlight">Category 3: Enterprise AI Infrastructure</span>
+  Companies:  Snowflake, Databricks, MongoDB, Elastic, Scale AI, Weights & Biases
+  Mechanism:  Every enterprise AI deployment requires data pipelines, evaluation
+              tooling, and model infrastructure — independent of model provider
+  Risk:        Medium (model provider may vertically integrate)
+  Return:      Good (5–10×) — infrastructure compounds as AI deployment grows
+  Timing:      Now — infrastructure is deployed before applications
+
+<span class="good">Best risk-adjusted: Incumbent re-rating (Tier 1 SaaS with AI attach rate visibility)</span>
+<span class="warn">Best return potential: AI-native challengers with data moats and NRR >130%</span>
+  </div>
+
+  <h2>Incumbent Re-rating — The Math</h2>
+  <p>The most powerful near-term enterprise AI trade is understanding how AI features reprice existing software revenue. The mechanism: AI add-ons increase ARPU meaningfully on the same customer base, with near-zero incremental customer acquisition cost. This is the highest-margin growth possible in software.</p>
+
+  <div class="math-block">
+<span class="comment">// Incumbent Re-rating Model — ServiceNow Example</span>
+
+<span class="highlight">ServiceNow Base Metrics (FY2024 est.):</span>
+  Total revenue:          $10.9B
+  Subscription revenue:   $10.2B
+  Customers (>$1M ACV):   1,900+
+  Avg. ACV per customer:  ~$5.4M
+  Current rev multiple:   ~14× EV/Revenue
+
+<span class="highlight">AI (Now Assist) attach rate scenario:</span>
+
+  Bear (10% of customers attach AI at 20% premium):
+    AI ARR add:   1,900 × 10% × $5.4M × 20% = $205M
+    New rev total:  ~$11.1B (+2%)
+    Multiple expansion:  modest → 15×
+
+  Base (25% attach at 25% premium):
+    AI ARR add:   1,900 × 25% × $5.4M × 25% = $641M
+    New rev total:  ~$11.5B (+6%)
+    Higher NRR signal → multiple 16–17×
+
+  Bull (40% attach at 30% premium):
+    AI ARR add:   1,900 × 40% × $5.4M × 30% = $1.2B
+    New rev total:  ~$12.1B (+11% from AI alone)
+    <span class="good">Multiple expansion to 18–20× → significant upside</span>
+
+<span class="comment">// The same math applies to Salesforce (345M M365 seats → $30/mo Copilot)</span>
+<span class="comment">// and SAP (300M users × Joule premium uplift)</span>
+  </div>
+
+  <h2>AI-Native vs. Legacy SaaS — Valuation Framework</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>Legacy SaaS (no AI)</th><th>AI-Enhanced SaaS</th><th>AI-Native Company</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>NRR</strong></td><td>105–115%</td><td>115–125%</td><td>125–145%</td></tr>
+        <tr><td><strong>Gross Margin</strong></td><td>70–75%</td><td>68–74% (AI cost adds)</td><td>65–75% (model cost embedded)</td></tr>
+        <tr><td><strong>CAC Payback</strong></td><td>18–24 months</td><td>12–18 months (AI reduces churn)</td><td>8–14 months (PLG + AI virality)</td></tr>
+        <tr><td><strong>Rev Growth Rate</strong></td><td>10–20% YoY</td><td>20–35% YoY</td><td>60–150% YoY (early stage)</td></tr>
+        <tr><td><strong>EV/Revenue Multiple</strong></td><td>5–8×</td><td>8–14×</td><td>15–30× (pre-revenue stage) / 10–20× (revenue stage)</td></tr>
+        <tr><td><strong>Key Risk</strong></td><td>Disruption by AI-native competitors</td><td>Model provider adds competing feature</td><td>Scaling challenges; incumbent response</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Platform vs. Point Solution Dynamics</h2>
+  <p>The central strategic tension in enterprise AI is platform vs. point solution. Platforms (Microsoft, Salesforce) win on distribution and integration; point solutions win on depth and domain expertise. The value inflection point: when a point solution's domain depth justifies the procurement friction of adding a new vendor, it becomes a platform acquisition target.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Dynamic</th><th>Near-term (1–3yr)</th><th>Medium-term (3–7yr)</th><th>Investment Implication</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Platform bundling</strong></td>
+          <td>Microsoft bundles Copilot → reduces demand for point solutions in horizontal tasks</td>
+          <td>Platform AI catches up in most horizontal use cases; point solutions survive only in deep verticals</td>
+          <td><span class="badge badge-amber">Avoid horizontal AI point solutions</span></td>
+        </tr>
+        <tr>
+          <td><strong>Vertical depth wins</strong></td>
+          <td>Harvey, Nuance DAX, Tempus AI build domain moats platforms can't quickly replicate</td>
+          <td>Deep verticals become M&A targets or standalone category leaders</td>
+          <td><span class="badge badge-green">Buy/hold vertical AI with data moats</span></td>
+        </tr>
+        <tr>
+          <td><strong>Acquisition wave</strong></td>
+          <td>Moveworks acquired by ServiceNow ($2.85B); Casetext by Thomson Reuters ($650M)</td>
+          <td>Wave of $500M–$5B acquisitions as incumbents buy category leaders to close portfolio gaps</td>
+          <td><span class="badge badge-green">Own category leaders; acquisition premium likely</span></td>
+        </tr>
+        <tr>
+          <td><strong>Open-source pressure</strong></td>
+          <td>Llama 3, Mistral commoditize language model capability at zero marginal cost</td>
+          <td>Commodity model layer → value shifts to data + deployment infra + workflow</td>
+          <td><span class="badge badge-amber">Reduce pure model API exposure; increase data/workflow layer</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Key Indicators to Track</h2>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Copilot Attach Rate</h4>
+      <p>Track Microsoft M365 Copilot attach rate per quarter. Current ~6–8%. Every 5% increase = ~$6B incremental ARR at full-price. The single most important metric for the enterprise AI market</p>
+    </div>
+    <div class="info-card">
+      <h4>AI ARR as % of Total</h4>
+      <p>Watch for AI revenue breaking out as a disclosed metric. Salesforce, ServiceNow, SAP will begin disclosing AI ARR as it becomes material (>5% of total). First disclosures = catalyst event.</p>
+    </div>
+    <div class="info-card">
+      <h4>Enterprise NRR Trends</h4>
+      <p>AI-enabled products show higher NRR than legacy. Track NRR trajectory for both incumbents and AI-native companies. Inflecting NRR > 130% is a strong product-market-fit signal worth re-rating.</p>
+    </div>
+    <div class="info-card">
+      <h4>Foundation Model API Pricing</h4>
+      <p>GPT-4o tokens fell 80% in 2024. Each price cut expands enterprise AI gross margins for application layer companies. Falling API prices are a tailwind for enterprise AI ROI → accelerates adoption → more seats.</p>
+    </div>
+    <div class="info-card">
+      <h4>EU AI Act Compliance Deadlines</h4>
+      <p>Prohibited AI: Feb 2025. High-risk AI: Aug 2026. GPAI model compliance: Aug 2025. Compliance deadlines are procurement catalysts — enterprises need governance vendors BEFORE deadlines, not after.</p>
+    </div>
+    <div class="info-card">
+      <h4>Enterprise AI Procurement Cycles</h4>
+      <p>Track CIO survey data (Gartner, Forrester, IDC) on AI budget allocation. AI moving from "discretionary/pilot" to "operating budget" is the key inflection signal — expected 2026 for most F500.</p>
+    </div>
+  </div>
+
+  <h2>Module 7 Investment Thesis Summary</h2>
+
+  <div class="thesis-card">
+    <h3>The Enterprise AI Investment Thesis</h3>
+    <ul class="thesis-list">
+      <li>The enterprise software market is being repriced for AI — incumbents with large installed bases (Microsoft, Salesforce, ServiceNow, SAP) are the safest way to capture this repricing with the highest certainty of execution.</li>
+      <li>The Copilot attach rate is the most important metric in enterprise software markets for 2025–2028. It will determine whether AI is a $10B or $50B+ ARR product for Microsoft, and the signal generalizes across all incumbent AI products.</li>
+      <li>AI-native challengers who survive 2025–2027 with NRR >130%, data moats, and deep workflow integration will become M&A targets at 3–5× premium to current valuations as incumbents close portfolio gaps.</li>
+      <li>Enterprise AI infrastructure (data platforms, evaluation tooling, governance software) compounds with every new AI deployment — independent of which foundation model wins. This layer benefits from the overall AI adoption curve without model risk concentration.</li>
+      <li>Regulatory complexity (EU AI Act, SR 11-7, FDA) is not a headwind — it is a moat creation mechanism. Companies that have completed certifications, validations, and compliance frameworks before competitors become "must-buy" rather than "nice-to-have."</li>
+      <li>The productivity paradox will delay macro visibility of AI's economic impact by 3–7 years — but enterprise stock market re-rating will happen much faster as AI ARR becomes disclosable and NRR data shows product stickiness. The window between market reality and public measurement is the investment opportunity.</li>
+      <li>Avoid: horizontal AI wrappers without workflow depth, single-model-API businesses with no data moat, and companies whose total value proposition replicates in a Microsoft Copilot feature update. The question to ask of every AI investment: "What happens when GPT-6 is released?" If the answer is "we get stronger," invest. If the answer is "we get competed away," pass.</li>
+    </ul>
+  </div>
+
+  <div class="module-complete">
+    <div class="mc-icon">🎉</div>
+    <div class="mc-title">Module 7 Complete</div>
+    <div class="mc-sub">You've covered the full enterprise AI landscape — adoption dynamics, security and governance, the platform battleground, build vs. buy decisions, ROI frameworks, and investment thesis construction. Module 8 covers AI Cloud Infrastructure — the hyperscaler arms race, GPU economics, and the compute layer investment opportunity.</div>
+    <a href="module-07-enterprise-ai.html" class="mc-btn">← Back to Module 7 Hub</a>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-7-5-roi-business-case.html">← 7.5 ROI & Business Case</a>
+  <a href="module-07-enterprise-ai.html">Module 7 Hub →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

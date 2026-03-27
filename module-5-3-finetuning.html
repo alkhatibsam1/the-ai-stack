@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5.3 Fine-tuning at Scale — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--rose);}
+  .nav-back{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;}.nav-back:hover{color:var(--rose);}
+
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--rose);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;color:var(--t1);overflow-x:auto;line-height:1.8;}
+  .math-block .comment{color:var(--t3);}
+
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--rose);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--rose);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+
+  .callout{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--rose);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+
+  .pipeline{display:flex;align-items:center;gap:0;margin:24px 0;flex-wrap:wrap;}
+  .pipe-step{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;flex:1;min-width:140px;margin:4px 0;}
+  .pipe-arrow{color:var(--rose);font-size:20px;padding:0 8px;flex-shrink:0;}
+  .pipe-step h5{font-family:var(--font-h);font-size:13px;font-weight:600;color:var(--rose);margin-bottom:4px;}
+  .pipe-step p{font-size:12px;color:var(--t2);margin-bottom:0;}
+
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px;}
+  .page-nav a:hover{color:var(--rose);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-05-training-mlops.html" class="nav-back">← Module 5: Training & MLOps</a>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5.3</div>
+  <h1>Fine-tuning <span class="accent">at Scale</span></h1>
+  <p>LoRA, QLoRA, and parameter-efficient methods that allow any organization to customize foundation models — reducing the compute barrier from millions to thousands of dollars.</p>
+</div>
+
+<div class="main">
+
+  <h2>Why Fine-tuning Matters</h2>
+  <p>Foundation models are general-purpose but imperfect for specialized use cases. A legal AI assistant needs to output precisely formatted citations. A code completion tool needs domain-specific APIs. A customer service bot needs company-specific knowledge and tone. <strong>Fine-tuning</strong> adapts a pretrained model to these tasks at a fraction of the cost of training from scratch.</p>
+  <p>The breakthrough of LoRA and QLoRA wasn't just technical efficiency — it was a <strong>business model unlock</strong>. Before 2023, fine-tuning a 65B model required $500K+ in compute. After QLoRA, the same fine-tune runs on a single A100 overnight for ~$100. This democratized enterprise AI customization.</p>
+
+  <h2>The Fine-tuning Spectrum</h2>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <h5>Prompting</h5>
+      <p>No fine-tune. Engineer prompt and few-shot examples. Zero cost, limited control.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h5>RAG</h5>
+      <p>Retrieval-augmented generation. Add external knowledge without updating weights.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h5>PEFT/LoRA</h5>
+      <p>Train small adapter modules. 0.1–1% of parameters. $50–5K compute.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h5>Full Fine-tune</h5>
+      <p>Update all weights. Maximum quality. $10K–$1M+ compute.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h5>Pre-train From Scratch</h5>
+      <p>Custom base model. $10M–$1B. Rarely justified outside frontier labs.</p>
+    </div>
+  </div>
+
+  <h2>LoRA: Low-Rank Adaptation</h2>
+  <p>The core insight of LoRA (Hu et al., 2021): when a model is fine-tuned for a specific task, the change in weights ΔW has <strong>intrinsically low rank</strong>. Instead of updating the full weight matrix W ∈ ℝ^{d×k}, we can approximate ΔW as the product of two small matrices.</p>
+
+  <div class="math-block">
+<span class="comment">// LoRA core formulation</span>
+Original: W₀ ∈ ℝ^{d×k}  (frozen during fine-tuning)
+LoRA delta: ΔW = B · A,  where B ∈ ℝ^{d×r},  A ∈ ℝ^{r×k},  r ≪ min(d,k)
+
+Forward pass: h = W₀x + ΔWx = W₀x + BAx
+              α/r scaling factor applied (α is hyperparameter, typically r or 2r)
+
+<span class="comment">// Parameter count comparison (example: d=k=4096, r=16)</span>
+Full matrix:  4096 × 4096 = 16.8M parameters
+LoRA (r=16):  4096×16 + 16×4096 = 131K parameters  ← 128× fewer
+
+<span class="comment">// Typical LoRA targets (applied to attention layers)</span>
+q_proj, k_proj, v_proj, o_proj  ← attention weight matrices
+gate_proj, up_proj, down_proj   ← MLP/FFN matrices (optional, more params)
+
+Trainable params: ~0.5–2% of total model params (with attention only)
+  </div>
+
+  <p>After training, the LoRA adapters can be merged back into the base model weights (W = W₀ + BA) with zero inference overhead. Or they can be kept separate and swapped at runtime — enabling one base model to serve many fine-tuned variants simultaneously (<strong>multi-LoRA serving</strong>).</p>
+
+  <h2>QLoRA: Quantized LoRA</h2>
+  <p>QLoRA (Dettmers et al., 2023) combines LoRA with 4-bit quantization of the base model, enabling fine-tuning of 70B+ models on a single consumer GPU. The key insight: quantization during inference is well-studied, but quantization during training (backpropagation through quantized weights) requires special handling.</p>
+
+  <div class="math-block">
+<span class="comment">// QLoRA memory requirements</span>
+Base model (4-bit NF4):        70B × 0.5 bytes = 35 GB
+LoRA adapters (FP16, r=64):    ~0.5 GB
+Optimizer states (AdamW):      ~1 GB  (only LoRA params)
+Activations (with checkpointing): ~2–4 GB
+
+Total: ~39 GB → fits in 2× RTX 4090 (24 GB each) or 1× A100 (80 GB)
+
+<span class="comment">// Without QLoRA: full fine-tune 70B requirements</span>
+Model (FP16): 140 GB
+Gradients:    140 GB
+Adam states:  280 GB
+Total: ~560 GB → needs 7× H100 (80 GB) minimum
+  </div>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>NF4: NormalFloat4 Quantization</h4>
+      <p>QLoRA uses a novel 4-bit data type, NF4, that is information-theoretically optimal for normally distributed weights. Standard INT4 assumes uniform distribution — NF4 places quantization bins according to the quantiles of a standard normal distribution, matching the typical weight distribution in neural networks.</p>
+    </div>
+    <div class="info-card">
+      <h4>Double Quantization</h4>
+      <p>QLoRA further quantizes the quantization constants themselves — the per-block scaling factors for NF4. This "double quantization" reduces the memory overhead of quantization constants from ~0.5 bytes/param to ~0.37 bytes/param. Saves ~1 GB on 70B models.</p>
+    </div>
+  </div>
+
+  <h2>Other PEFT Methods</h2>
+
+  <table>
+    <tr><th>Method</th><th>Approach</th><th>Trainable Params</th><th>Best For</th></tr>
+    <tr><td>LoRA</td><td>Low-rank decomposition of weight deltas</td><td>0.1–2%</td><td>General fine-tuning; most widely used</td></tr>
+    <tr><td>QLoRA</td><td>LoRA + 4-bit quantized base model</td><td>0.1–2%</td><td>Memory-constrained environments</td></tr>
+    <tr><td>Adapter Layers</td><td>Insert small bottleneck FFN layers between transformer blocks</td><td>1–5%</td><td>Task-specific heads; NLP classification</td></tr>
+    <tr><td>Prefix Tuning</td><td>Prepend trainable "virtual tokens" to each attention layer's KV cache</td><td>~0.1%</td><td>Low-resource tasks; preserves base model</td></tr>
+    <tr><td>IA³</td><td>Scale activations with learned vectors (3 vectors per layer)</td><td>&lt;0.01%</td><td>Ultra-low resource; few-shot</td></tr>
+    <tr><td>DoRA</td><td>Decompose weight updates into magnitude + direction (weight decomposition)</td><td>~1%</td><td>Typically outperforms LoRA; newer</td></tr>
+    <tr><td>Full Fine-tune + FSDP</td><td>All parameters updated; FSDP for memory efficiency</td><td>100%</td><td>When quality is paramount; enterprise budget</td></tr>
+  </table>
+
+  <h2>Fine-tuning Data: The Critical Variable</h2>
+  <p>The limiting factor in fine-tuning is almost never compute — it's <strong>data quality</strong>. A well-curated dataset of 1,000 examples often outperforms a noisy dataset of 100,000. Key principles:</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Data quality vs quantity tradeoff -->
+      <text x="380" y="22" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="13" font-weight="600">Fine-tuning Data Quality vs. Quantity</text>
+      <!-- Axes -->
+      <line x1="60" y1="150" x2="700" y2="150" stroke="#2a2a38" stroke-width="1.5"/>
+      <line x1="60" y1="150" x2="60" y2="40" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="380" y="170" text-anchor="middle" fill="#606078" font-family="Inter" font-size="11">Dataset Size (log scale)</text>
+      <text x="30" y="95" text-anchor="middle" fill="#606078" font-family="Inter" font-size="11" transform="rotate(-90,30,95)">Model Quality</text>
+      <!-- Curve: High quality data - steep early gain, flattens -->
+      <path d="M80,130 C150,80 250,55 400,46 C550,40 650,38 700,37" stroke="#ff4488" stroke-width="2.5" fill="none"/>
+      <text x="560" y="32" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="500">High-quality data</text>
+      <!-- Curve: Low quality data - slow gain, noisy ceiling -->
+      <path d="M80,140 C150,120 280,105 400,100 C520,97 620,95 700,95" stroke="#2a2a38" stroke-width="2" fill="none" stroke-dasharray="5,4"/>
+      <text x="560" y="92" fill="#606078" font-family="Inter" font-size="11">Low-quality / noisy</text>
+      <!-- Markers: key thresholds -->
+      <circle cx="200" cy="72" r="4" fill="#ff4488"/>
+      <text x="205" y="68" fill="#a0a0b8" font-family="Inter" font-size="10">~1K curated</text>
+      <circle cx="400" cy="46" r="4" fill="#ff4488"/>
+      <text x="405" y="42" fill="#a0a0b8" font-family="Inter" font-size="10">~50K curated</text>
+      <!-- x-axis labels -->
+      <text x="80" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">100</text>
+      <text x="200" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">1K</text>
+      <text x="320" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">10K</text>
+      <text x="440" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">100K</text>
+      <text x="560" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">1M</text>
+      <text x="680" y="163" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="10">10M</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Instruction Tuning Datasets</h4>
+      <p>FLAN, Alpaca (GPT-4 generated), Dolly-15K (human), OpenOrca, ShareGPT. Quality varies enormously. The best datasets are human-annotated or GPT-4 distilled with strong filtering. Volume above 100K rarely helps for instruction following — diversity and quality dominate.</p>
+    </div>
+    <div class="info-card">
+      <h4>Domain-Specific Data</h4>
+      <p>For specialized fine-tuning (medical, legal, code, finance), use domain-specific corpora. PubMed, legal databases, GitHub Issues, financial filings. Continued pre-training on domain text before instruction fine-tuning typically outperforms instruction-only fine-tuning alone.</p>
+    </div>
+    <div class="info-card">
+      <h4>Synthetic Data Generation</h4>
+      <p>Use a strong model (GPT-4, Claude) to generate training data for a weaker model — "teacher-student" distillation. Effective when (1) the teacher model's outputs are better than the target task's available human labels, or (2) for rare/expensive-to-label tasks. Risks: hallucination contamination, mode collapse.</p>
+    </div>
+    <div class="info-card">
+      <h4>Data Deduplication & Filtering</h4>
+      <p>Near-duplicate removal (MinHash), quality filtering (perplexity scoring, classifier-based), and formatting standardization. Deduplicated, filtered data at 10K examples often outperforms unfiltered 1M examples. LLM-based scoring ("is this a good assistant response?") dramatically improves dataset quality.</p>
+    </div>
+  </div>
+
+  <h2>DPO Fine-tuning in Practice</h2>
+  <p>Direct Preference Optimization (covered in Module 4.3) is increasingly used as a final fine-tuning step after SFT — not just for full RLHF training. In production pipelines:</p>
+
+  <div class="math-block">
+<span class="comment">// DPO fine-tuning pipeline (enterprise use case)</span>
+Step 1: Start with SFT checkpoint (instruction-tuned model)
+Step 2: Collect preference pairs for your domain:
+         {prompt, chosen_response, rejected_response}
+         Can use humans, GPT-4 judge, or rule-based scoring
+
+Step 3: Apply DPO loss on top of SFT model (SFT model = reference π_ref)
+         Loss: -log σ(β(log π_θ(y_w|x) - log π_ref(y_w|x))
+                      - β(log π_θ(y_l|x) - log π_ref(y_l|x)))
+
+Step 4: β hyperparameter controls strength of preference learning
+         β=0.1: gentle alignment; β=0.5: strong (may reduce task performance)
+
+<span class="comment">// Resource requirements (DPO on 70B via QLoRA)</span>
+Training:  2× A100 (80GB), ~8 hours for 10K preference pairs
+Cost:      ~$50–150 on cloud GPU spot
+  </div>
+
+  <h2>Multi-LoRA Serving</h2>
+  <p>Enterprise AI deployments often need dozens of fine-tuned variants (one per customer, use case, or language) without deploying separate model copies for each. <strong>Multi-LoRA serving</strong> stores one base model in GPU memory and dynamically loads LoRA adapters per request.</p>
+
+  <div class="info-card">
+    <h4>S-LoRA (Stanford, 2023)</h4>
+    <p>Demonstrated serving 2,000+ LoRA adapters on a single server using unified paging and tensor parallelism across adapters. LoRA adapters are fetched from CPU memory on demand (they're tiny — typically 10–100 MB each). Base model stays resident in GPU. Enables per-customer fine-tuning at scale — the key architectural pattern for enterprise AI platforms like Together AI, Fireworks, Predibase.</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">🏢 Enterprise Fine-tuning Market</div>
+    <p>Every major enterprise SaaS vendor (Salesforce, ServiceNow, SAP, Workday) is building fine-tuned vertical AI. The pattern: start with Llama 3 or Mistral base, fine-tune on proprietary domain data, serve via internal or cloud API. The infrastructure to do this — fine-tuning compute, data pipelines, model management, serving — is a multi-billion dollar market. Key vendors: Predibase (LoRA fine-tuning as a service), Together AI (cloud fine-tuning + inference), Weights & Biases (MLOps for fine-tuning workflows), and AWS/Azure/GCP (managed fine-tuning endpoints).</p>
+  </div>
+
+  <h2>Catastrophic Forgetting & Regularization</h2>
+  <p>Fine-tuning risks causing the model to "forget" general capabilities — a phenomenon called <strong>catastrophic forgetting</strong>. Mitigation strategies:</p>
+
+  <table>
+    <tr><th>Strategy</th><th>Mechanism</th><th>Trade-off</th></tr>
+    <tr><td>Low learning rate</td><td>Small gradient steps preserve original weights</td><td>Slower convergence, may underfit</td></tr>
+    <tr><td>LoRA (inherently)</td><td>Frozen base weights; only adapters change</td><td>Limited expressiveness for large shifts</td></tr>
+    <tr><td>Data mixing</td><td>Include general instruction data in fine-tune dataset (10–30%)</td><td>More data required; reduces domain specialization slightly</td></tr>
+    <tr><td>EWC (Elastic Weight Consolidation)</td><td>Penalize changes to weights important for previous tasks (Fisher diagonal)</td><td>Compute overhead; used for sequential task learning</td></tr>
+    <tr><td>DARE/TIES merging</td><td>Merge multiple LoRA adapters via weight interpolation with sparsification</td><td>Complex; requires careful tuning of interpolation coefficients</td></tr>
+  </table>
+
+  <div class="page-nav">
+    <a href="module-5-2-inference-optimization.html">← 5.2: Inference Optimization</a>
+    <a href="module-5-4-mlops.html">5.4: MLOps & Experiment Tracking →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

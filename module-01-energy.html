@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1: Energy & Power Infrastructure | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0066ff;--cyan:#00ffff;--bg:#0c0c0f;--bg2:#111116;--card:#15151a;--border:#232329;--t1:#ebebf0;--t2:#8f8fa8;--t3:#52526a;--green:#00e87a;--yellow:#f5c842;--red:#ff4f4f;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.75;}
+nav{position:fixed;top:0;inset-inline:0;z-index:999;height:56px;background:rgba(12,12,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 52px;}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:26px;list-style:none;}
+.nav-links a{color:var(--t3);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-pill{font-size:12px;color:var(--t3);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;}
+.hero{margin-top:56px;padding:88px 80px 72px;background:linear-gradient(155deg,var(--bg) 0%,#080f1e 45%,#060d18 65%,var(--bg) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-80px;width:800px;height:800px;background:radial-gradient(circle at center,rgba(0,102,255,.07) 0%,transparent 62%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-100px;left:30%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,255,255,.03) 0%,transparent 60%);pointer-events:none;}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.28);color:#7aabff;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:28px;}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;line-height:1.07;margin-bottom:22px;max-width:780px;background:linear-gradient(130deg,#fff 25%,#9dbfff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:18px;color:var(--t2);max-width:620px;line-height:1.68;margin-bottom:52px;}
+.hero-kpi{display:flex;gap:52px;}
+.kpi{display:flex;flex-direction:column;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--cyan);line-height:1;margin-bottom:6px;}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.3px;}
+.wrap{max-width:1080px;margin:0 auto;padding:72px 44px 80px;}
+.exec{background:linear-gradient(135deg,rgba(0,102,255,.07),rgba(0,255,255,.04));border:1px solid rgba(0,102,255,.2);border-radius:14px;padding:36px 40px;margin-bottom:76px;}
+.label-sm{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.lbl-blue{color:var(--blue);}
+.lbl-cyan{color:var(--cyan);}
+.exec p{color:var(--t2);font-size:16px;line-height:1.82;margin-bottom:14px;}
+.exec p:last-child{margin-bottom:0;}
+.sec{margin-bottom:84px;}
+.sec-hd{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.sec-n{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;min-width:40px;}
+.sec h2{font-family:'Space Grotesk',sans-serif;font-size:27px;font-weight:700;color:var(--t1);}
+.sec p{color:var(--t2);font-size:15.5px;margin-bottom:18px;}
+.sec p:last-child{margin-bottom:0;}
+.sec h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--t1);margin:30px 0 12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.sc-n{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:5px;}
+.sc-d{font-size:12px;color:var(--t3);line-height:1.5;}
+.cb{color:var(--blue);} .cc{color:var(--cyan);} .cg{color:var(--green);} .cy{color:var(--yellow);} .cr{color:var(--red);}
+.callout{border-left:3px solid var(--cyan);background:rgba(0,255,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;}
+.callout p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-orange{border-left:3px solid var(--yellow);background:rgba(245,200,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-orange .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+.callout-orange p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.dbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin:28px 0;overflow-x:auto;}
+.dtit{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.dsub{font-size:12px;color:var(--t3);margin-bottom:20px;}
+.dbox svg{max-width:100%;display:block;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.ccard h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:10px;}
+.ccard p{font-size:14px;color:var(--t2);margin-bottom:0!important;}
+.ccard ul{font-size:14px;color:var(--t2);padding-left:18px;line-height:1.8;}
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0;}
+.dt th{text-align:left;padding:11px 14px;background:#0f0f13;color:var(--t3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.dt td{padding:11px 14px;border-bottom:1px solid #1a1a20;color:var(--t2);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(0,232,122,.12);color:var(--green);}
+.by{background:rgba(245,200,66,.12);color:var(--yellow);}
+.br{background:rgba(255,79,79,.12);color:var(--red);}
+.bb{background:rgba(0,102,255,.12);color:#7aabff;}
+.inv{background:linear-gradient(135deg,rgba(0,255,255,.035),rgba(0,102,255,.05));border:1px solid rgba(0,255,255,.14);border-radius:14px;padding:40px 44px;margin:64px 0 40px;}
+.inv h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+.inv .inv-sub{font-size:15px;color:var(--t2);margin-bottom:30px;line-height:1.65;}
+.inv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.ic{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.ic-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.ico{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.ico:last-child{border-bottom:none;padding-bottom:0;}
+.ico-n{font-size:14px;color:var(--t1);}
+.ico-t{font-size:12px;font-family:'Space Grotesk',sans-serif;color:var(--t3);font-weight:600;}
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:38px 40px;margin-bottom:64px;}
+.tbox h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:26px;}
+.tk{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #1c1c22;}
+.tk:last-child{border-bottom:none;padding-bottom:0;}
+.tkn{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--blue);min-width:32px;padding-top:1px;}
+.tkb{font-size:15px;color:var(--t2);line-height:1.65;}
+.tkb strong{color:var(--t1);font-weight:600;}
+footer{border-top:1px solid var(--border);padding:34px 80px;display:flex;justify-content:space-between;align-items:center;}
+.ft-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.ft-nav{display:flex;gap:22px;list-style:none;}
+.ft-nav a{color:var(--t3);text-decoration:none;font-size:13px;transition:color .2s;}
+.ft-nav a:hover{color:var(--t1);}
+.ft-copy{font-size:12px;color:var(--t3);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a2a35;border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+/* Sub-module navigation cards */
+.smod{margin-bottom:80px;}
+.smod-hd{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.smod-hd h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--t1);}
+.smod-sub{font-size:14.5px;color:var(--t2);margin-bottom:26px;line-height:1.7;}
+.smod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.sm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 26px;text-decoration:none;display:flex;flex-direction:column;transition:border-color .2s,transform .15s,box-shadow .2s;}
+.sm-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,102,255,.12);}
+.sm-card.available{border-color:rgba(0,232,122,.28);background:linear-gradient(135deg,var(--card),rgba(0,232,122,.03));}
+.sm-card.available:hover{border-color:var(--green);box-shadow:0 8px 32px rgba(0,232,122,.1);}
+.sm-num{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;}
+.sm-card.available .sm-num{color:var(--green);}
+.sm-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--t1);margin-bottom:10px;line-height:1.35;}
+.sm-desc{font-size:13px;color:var(--t2);line-height:1.65;flex:1;}
+.sm-foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;}
+.sm-badge-avail{font-size:11px;font-weight:700;color:var(--green);background:rgba(0,232,122,.1);border:1px solid rgba(0,232,122,.22);padding:3px 10px;border-radius:20px;}
+.sm-badge-soon{font-size:11px;font-weight:600;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid var(--border);padding:3px 10px;border-radius:20px;}
+.sm-arr{font-size:15px;color:var(--blue);}
+.sm-arr-dim{font-size:15px;color:var(--t3);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI Stack</a>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#power-chain">Power Chain</a></li>
+    <li><a href="#cooling">Cooling</a></li>
+    <li><a href="#nuclear">Nuclear</a></li>
+    <li><a href="#renewables">Renewables</a></li>
+    <li><a href="#investor">Investor Lens</a></li>
+    <li><a href="#deep-dives" style="color:var(--green);">Deep Dives ↓</a></li>
+  </ul>
+  <div class="nav-pill">Module 1 of 10</div>
+</nav>
+
+<div class="hero" id="overview">
+  <div class="eyebrow">⚡ Module 01 &mdash; The AI Stack</div>
+  <h1>Energy &amp; Power Infrastructure</h1>
+  <p class="hero-sub">The AI revolution runs on electricity. Understanding the power demands, delivery chain, and emerging energy strategies is essential for anyone investing in or building at the frontier of artificial intelligence.</p>
+  <div class="hero-kpi">
+    <div class="kpi"><span class="kpi-val">260 TWh</span><span class="kpi-lbl">Global DC electricity use, 2023</span></div>
+    <div class="kpi"><span class="kpi-val">~10×</span><span class="kpi-lbl">Projected AI power growth by 2030</span></div>
+    <div class="kpi"><span class="kpi-val">700 W</span><span class="kpi-lbl">Per H100 GPU (thermal design power)</span></div>
+    <div class="kpi"><span class="kpi-val">$1T+</span><span class="kpi-lbl">Planned DC investment through 2030</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="exec">
+  <div class="label-sm lbl-blue">Executive Summary</div>
+  <p>The AI revolution is fundamentally an energy story. Every token generated, every image synthesized, and every recommendation served requires electrical power — and the scale of that demand is growing faster than nearly any other sector in the global economy. The International Energy Agency projects data center electricity consumption could double by 2026, driven almost entirely by AI workloads that were negligible five years ago.</p>
+  <p>For investors, this layer of the AI value chain is not merely technical background — it is the primary constraint determining how fast AI can be deployed, where it will be deployed, and which companies will profit from the infrastructure buildout. The picks-and-shovels opportunity rivals anything seen during the internet build-out of the 1990s, spanning regulated utilities, specialized cooling equipment makers, data center REITs, power conversion hardware, and a revitalized nuclear energy sector.</p>
+  <p>This module explains the full power chain: from grid to GPU, the efficiency metrics that determine profitability, the unsolved cooling challenge driving a hardware revolution, why hyperscalers are signing 20-year nuclear contracts, and the investor landscape across the entire energy infrastructure stack.</p>
+</div>
+
+<!-- ══ DEEP DIVE SUB-MODULES ══ -->
+<div class="smod" id="deep-dives">
+  <div class="smod-hd"><h2>📚 Deep Dive Sub-Modules</h2></div>
+  <p class="smod-sub">Each section of this module has a dedicated deep-dive covering the topic at university-course depth — complete technical derivations, historical context, investor analysis, and primary source data. Click any card to begin.</p>
+  <div class="smod-grid">
+
+    <a href="module-1-1-power-hunger.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.1</div>
+      <div class="sm-title">Why AI Needs So Much Energy</div>
+      <div class="sm-desc">Thermodynamics of computing, Landauer's limit, CMOS energy, Dennard Scaling, GPU power anatomy, transformer FLOPs math, Kaplan &amp; Chinchilla scaling laws, training vs. inference crossover, Jevons Paradox.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-2-power-chain.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.2</div>
+      <div class="sm-title">The Power Delivery Chain</div>
+      <div class="sm-desc">Transmission infrastructure, high-voltage AC, substations, UPS chemistry and economics, PDU design, power conversion losses at each stage, grid interconnection queues, site selection moats.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-3-pue.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.3</div>
+      <div class="sm-title">PUE &amp; Efficiency Metrics</div>
+      <div class="sm-desc">PUE measurement methodology, DCIE, WUE, CUE, ERE. Economics of efficiency gains, hyperscaler benchmarks, how AI workloads are changing the metric, next-gen facility design principles.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-4-cooling.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.4</div>
+      <div class="sm-title">Cooling Technology Deep Dive</div>
+      <div class="sm-desc">Thermal physics of computing, air cooling limits, direct liquid cooling mechanics, single-phase vs. two-phase immersion, rear-door heat exchangers, cooling for GB200 NVL72 racks, waste heat reuse.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-5-nuclear.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.5</div>
+      <div class="sm-title">The Nuclear Renaissance</div>
+      <div class="sm-desc">Nuclear fission fundamentals, existing PPA structures and deal economics, SMR technology comparison (NuScale, Kairos, X-energy, Oklo, TerraPower), uranium supply chain, fusion timeline &amp; risks.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-6-renewables.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.6</div>
+      <div class="sm-title">Renewables &amp; 24/7 Clean Energy</div>
+      <div class="sm-desc">RECs vs. 24/7 CFE accounting, Google's hourly matching framework, PPA economics and structures, battery storage curves, LDES technologies, geothermal, pumped hydro, the residual carbon problem.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+    <a href="module-1-7-hyperscalers.html" class="sm-card available">
+      <div class="sm-num">Sub-Module 1.7</div>
+      <div class="sm-title">The Hyperscaler Land Grab</div>
+      <div class="sm-desc">Hyperscaler capex anatomy, geographic buildout market-by-market, site selection criteria, the Northern Virginia power crisis, international expansion, AI sovereignty driving regional infrastructure.</div>
+      <div class="sm-foot"><span class="sm-badge-avail">✓ Available</span><span class="sm-arr">→</span></div>
+    </a>
+
+  </div>
+</div>
+
+<!-- ══ SECTION 1 ══ -->
+<div class="sec" id="overview2">
+  <div class="sec-hd"><span class="sec-n">01</span><h2>The Power Hunger Problem</h2></div>
+  <p>The numbers are staggering. In 2023, data centers consumed approximately 260 terawatt-hours (TWh) of electricity globally — roughly equivalent to the entire annual electricity consumption of the United Kingdom. That figure is now set to explode. The IEA, Goldman Sachs, and McKinsey all project data center electricity demand could reach 500–800+ TWh by 2026–2030, with AI workloads responsible for virtually all incremental growth. To put that in context: the new AI-driven electricity demand alone would rank among the top 20 national electricity consumers on Earth.</p>
+  <p>Why does AI require so much energy? The answer is matrix multiplication at massive scale. Training and running large neural networks requires executing billions of floating-point math operations simultaneously across thousands of chips. NVIDIA's H100 GPU — today's industry-standard AI accelerator — has a thermal design power (TDP) of 700 watts. A cluster of 10,000 H100s (a common scale for frontier model training) consumes 7 megawatts continuously. Run that cluster for 30 days and you've consumed roughly 5 gigawatt-hours — enough to power 450 average American homes for a full year, burned in a single training run.</p>
+  <p>The underlying driver is what AI researchers call <em>scaling laws</em> — the empirical observation that model capability improves predictably as you increase compute, data, and parameters. Each successive generation of frontier models has required roughly 4–10× more compute than its predecessor. As long as scaling continues to drive improvements, energy demand will grow in near-lockstep. This creates an almost inevitable multi-decade tailwind for everyone in the power supply chain.</p>
+  <div class="g4">
+    <div class="sc"><div class="sc-n cb">260 TWh</div><div class="sc-d">Global data center electricity consumed in 2023 — equal to the UK's entire national grid</div></div>
+    <div class="sc"><div class="sc-n cc">~5 GWh</div><div class="sc-d">Electricity used by a single frontier model training run (e.g. training GPT-4 class models)</div></div>
+    <div class="sc"><div class="sc-n cy">10,000+</div><div class="sc-d">H100 GPUs in a typical large-scale AI training cluster at major labs</div></div>
+    <div class="sc"><div class="sc-n cg">4–10×</div><div class="sc-d">Compute increase required per model generation under current AI scaling laws</div></div>
+  </div>
+  <div class="dbox">
+    <div class="dtit">Global Data Center Electricity Demand (2015–2030E)</div>
+    <div class="dsub">Terawatt-hours per year — historical actuals through 2023; cyan bars are projected &nbsp;|&nbsp; Sources: IEA, Goldman Sachs, McKinsey</div>
+    <svg viewBox="0 0 900 285" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="900" height="285" fill="#15151a" rx="8"/>
+      <line x1="60" y1="245" x2="888" y2="245" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="190" x2="888" y2="190" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="135" x2="888" y2="135" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="80"  x2="888" y2="80"  stroke="#232329" stroke-width="1"/>
+      <text x="54" y="249" text-anchor="end" fill="#52526a" font-size="11">0</text>
+      <text x="54" y="194" text-anchor="end" fill="#52526a" font-size="11">200</text>
+      <text x="54" y="139" text-anchor="end" fill="#52526a" font-size="11">400</text>
+      <text x="54" y="84"  text-anchor="end" fill="#52526a" font-size="11">600</text>
+      <text x="12" y="143" text-anchor="middle" fill="#52526a" font-size="11" transform="rotate(-90,12,143)">TWh / Year</text>
+      <rect x="79"  y="202" width="65" height="43"  fill="#0066ff" rx="3"/>
+      <rect x="183" y="197" width="65" height="48"  fill="#0066ff" rx="3"/>
+      <rect x="286" y="189" width="65" height="56"  fill="#0066ff" rx="3"/>
+      <rect x="390" y="180" width="65" height="65"  fill="#0066ff" rx="3"/>
+      <rect x="493" y="172" width="65" height="73"  fill="#0066ff" rx="3"/>
+      <rect x="596" y="138" width="65" height="107" fill="#00ccee" rx="3" opacity="0.85"/>
+      <rect x="700" y="97"  width="65" height="148" fill="#00ddee" rx="3" opacity="0.7"/>
+      <rect x="803" y="31"  width="65" height="214" fill="#00ffff" rx="3" opacity="0.55"/>
+      <text x="111" y="197" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">155</text>
+      <text x="215" y="192" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">175</text>
+      <text x="318" y="184" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">205</text>
+      <text x="422" y="175" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">235</text>
+      <text x="525" y="167" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">265</text>
+      <text x="628" y="133" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="600">390</text>
+      <text x="732" y="92"  text-anchor="middle" fill="#00ddee" font-size="11" font-weight="600">540</text>
+      <text x="835" y="26"  text-anchor="middle" fill="#00ffff" font-size="11" font-weight="600">780+</text>
+      <text x="111" y="268" text-anchor="middle" fill="#8f8fa8" font-size="12">2015</text>
+      <text x="215" y="268" text-anchor="middle" fill="#8f8fa8" font-size="12">2017</text>
+      <text x="318" y="268" text-anchor="middle" fill="#8f8fa8" font-size="12">2019</text>
+      <text x="422" y="268" text-anchor="middle" fill="#8f8fa8" font-size="12">2021</text>
+      <text x="525" y="268" text-anchor="middle" fill="#8f8fa8" font-size="12">2023</text>
+      <text x="628" y="268" text-anchor="middle" fill="#00ccee" font-size="12">2025E</text>
+      <text x="732" y="268" text-anchor="middle" fill="#00ddee" font-size="12">2027E</text>
+      <text x="835" y="268" text-anchor="middle" fill="#00ffff" font-size="12">2030E</text>
+      <rect x="620" y="8" width="12" height="12" fill="#0066ff" rx="2"/>
+      <text x="637" y="19" fill="#8f8fa8" font-size="11">Historical</text>
+      <rect x="715" y="8" width="12" height="12" fill="#00ccee" rx="2" opacity="0.85"/>
+      <text x="732" y="19" fill="#8f8fa8" font-size="11">Projected</text>
+    </svg>
+  </div>
+  <div class="callout">
+    <div class="ct">Investor Insight</div>
+    <p>This demand growth isn't primarily from cloud services investors already understand — streaming, SaaS, e-commerce. It's almost entirely net-new demand from AI inference and training. Every major hyperscaler has publicly committed to doubling or tripling its data center footprint by 2026–2028. The binding constraint is no longer capital or hardware availability — it is available power capacity on the grid.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: POWER DELIVERY CHAIN ══ -->
+<div class="sec" id="power-chain">
+  <div class="sec-hd"><span class="sec-n">02</span><h2>The Power Delivery Chain: Grid to GPU</h2></div>
+  <p>Before electricity reaches a GPU, it travels through a complex chain of infrastructure — each step introducing inefficiency, latency risks, and capital cost. For investors and operators, understanding this chain reveals both the capital intensity of AI data centers and the formidable moat that well-positioned site operators enjoy over newcomers trying to break in.</p>
+  <p>At the top of the chain, high-voltage alternating current (AC) power — typically 115,000 to 500,000 volts — travels from power plants through transmission lines to a substation near the data center. There, transformers step voltage down to medium voltage (13–69 kV) for campus delivery. Inside the data center, a further series of power conditioning systems convert, regulate, and distribute electricity to the computing hardware. Each conversion step introduces losses, typically 3–8% per stage, meaning only ~77–83% of power drawn from the grid ultimately reaches the chips as usable compute power.</p>
+  <p>The practical site selection implication is enormous. Building a new 100 MW substation and grid connection typically requires 12–36 months of permitting and $20–80M in capital — before a single server is installed. In high-demand markets like Northern Virginia, Phoenix, and Dublin, grid interconnection queues now stretch 3–5 years. This creates a structural, durable moat for operators who secured power-rich sites years before the AI demand surge arrived.</p>
+  <div class="dbox">
+    <div class="dtit">The AI Data Center Power Delivery Chain</div>
+    <div class="dsub">From power generation to GPU — voltage levels, key equipment, and approximate efficiency at each stage</div>
+    <svg viewBox="0 0 960 185" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="960" height="185" fill="#15151a" rx="8"/>
+      <defs>
+        <marker id="arb" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0066ff"/></marker>
+        <marker id="arc" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00ccee"/></marker>
+      </defs>
+      <!-- boxes: w=110 h=54 y=38; gap=44; positions: 20,174,328,482,636,790 -->
+      <rect x="20"  y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="75"  y="59" text-anchor="middle" fill="#7aabff" font-size="20">⚡</text>
+      <text x="75"  y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">Power Grid</text>
+      <text x="75"  y="110" text-anchor="middle" fill="#52526a" font-size="10">115–500 kV AC</text>
+      <rect x="174" y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="229" y="59" text-anchor="middle" fill="#7aabff" font-size="20">🔌</text>
+      <text x="229" y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">Substation</text>
+      <text x="229" y="110" text-anchor="middle" fill="#52526a" font-size="10">13–69 kV step-down</text>
+      <rect x="328" y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="383" y="59" text-anchor="middle" fill="#7aabff" font-size="20">🔋</text>
+      <text x="383" y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">UPS + Gen.</text>
+      <text x="383" y="110" text-anchor="middle" fill="#52526a" font-size="10">Backup &amp; conditioning</text>
+      <rect x="482" y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="537" y="59" text-anchor="middle" fill="#7aabff" font-size="20">📦</text>
+      <text x="537" y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">PDU</text>
+      <text x="537" y="110" text-anchor="middle" fill="#52526a" font-size="10">208–480 V distribution</text>
+      <rect x="636" y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="691" y="59" text-anchor="middle" fill="#00ccee" font-size="20">🖥</text>
+      <text x="691" y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">Server Rack</text>
+      <text x="691" y="110" text-anchor="middle" fill="#52526a" font-size="10">60–100 kW/rack (AI)</text>
+      <rect x="790" y="38" width="110" height="54" rx="8" fill="#0a1628" stroke="#00ffff" stroke-width="1.5"/>
+      <text x="845" y="59" text-anchor="middle" fill="#00ffff" font-size="20">🔬</text>
+      <text x="845" y="76" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="600">GPU / TPU</text>
+      <text x="845" y="110" text-anchor="middle" fill="#52526a" font-size="10">700 W per chip</text>
+      <!-- arrows -->
+      <line x1="132" y1="65" x2="172" y2="65" stroke="#0066ff" stroke-width="2" marker-end="url(#arb)"/>
+      <line x1="286" y1="65" x2="326" y2="65" stroke="#0066ff" stroke-width="2" marker-end="url(#arb)"/>
+      <line x1="440" y1="65" x2="480" y2="65" stroke="#0066ff" stroke-width="2" marker-end="url(#arb)"/>
+      <line x1="594" y1="65" x2="634" y2="65" stroke="#0066ff" stroke-width="2" marker-end="url(#arb)"/>
+      <line x1="748" y1="65" x2="788" y2="65" stroke="#00ccee" stroke-width="2" marker-end="url(#arc)"/>
+      <!-- eff labels -->
+      <text x="152" y="136" text-anchor="middle" fill="#f5c842" font-size="10">~99% eff.</text>
+      <text x="306" y="136" text-anchor="middle" fill="#f5c842" font-size="10">~97% eff.</text>
+      <text x="460" y="136" text-anchor="middle" fill="#f5c842" font-size="10">~93% eff.</text>
+      <text x="614" y="136" text-anchor="middle" fill="#f5c842" font-size="10">~97% eff.</text>
+      <text x="768" y="136" text-anchor="middle" fill="#f5c842" font-size="10">~90% eff.</text>
+      <text x="480" y="170" text-anchor="middle" fill="#52526a" font-size="11">Net chain efficiency ≈ 77–83% — for every 1 MW drawn from the grid, ~800 kW reaches the computing chips</text>
+    </svg>
+  </div>
+  <div class="g2">
+    <div class="ccard">
+      <h3>🔋 UPS Systems — The Hidden Cost Center</h3>
+      <p>Uninterruptible Power Supplies protect against grid instability and bridge power to diesel generators during outages. Most hyperscale data centers maintain 48–72 hours of on-site diesel fuel. Modern lithium-ion UPS systems achieve 95–97% efficiency but represent $5–15M in capital per 10 MW of protected load. The UPS is also a major heat source — adding directly to cooling load and operating cost.</p>
+    </div>
+    <div class="ccard">
+      <h3>⏱ The Grid Interconnection Bottleneck</h3>
+      <p>New grid connections in high-demand areas like Northern Virginia, Phoenix, and Dublin now face queues stretching 3–5 years. The average US interconnection request now waits over 5 years before completion. This is the single biggest constraint on new AI data center supply — not capital, not hardware, but time to connect to the grid. Existing powered sites command extraordinary premiums as a result.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: PUE ══ -->
+<div class="sec" id="pue">
+  <div class="sec-hd"><span class="sec-n">03</span><h2>Power Usage Effectiveness (PUE): The Efficiency Metric That Matters</h2></div>
+  <p>Power Usage Effectiveness (PUE) is the single most important efficiency metric in data center operations — and one of the most important metrics for evaluating an operator's competitive position. Defined as total facility power divided by IT equipment power, a PUE of 1.0 represents theoretical perfection, where every watt drawn from the grid goes directly to computing. In practice, cooling systems, lighting, UPS losses, and power distribution overhead push PUE above 1.0.</p>
+  <p>The gap between leaders and laggards is enormous. Google and Meta have achieved average fleet PUEs of 1.09–1.10 — meaning roughly 9–10% overhead. The global industry average sits around 1.55–1.58, meaning more than a third of all electricity consumed in average data centers is wasted on non-computing overhead. For a 100 MW facility, closing the gap from 1.5 to 1.1 PUE saves ~40 MW of power — equivalent to eliminating the need for an entire 40 MW power contract.</p>
+  <p>For AI workloads specifically, PUE pressure intensifies further. GPU clusters generate vastly more heat per square foot than traditional server workloads — pushing air-cooled facilities toward their physical limits and accelerating adoption of liquid cooling architectures that achieve dramatically better PUE. New AI-optimized hyperscale facilities are being designed from the ground up to achieve PUE of 1.05–1.15, while legacy colocation facilities retrofitting for AI workloads struggle to get below 1.4–1.5.</p>
+  <div class="dbox">
+    <div class="dtit">PUE Comparison — Leading Operators vs. Industry Average</div>
+    <div class="dsub">Lower is better — PUE 1.0 is theoretical maximum efficiency &nbsp;|&nbsp; Scale: 1.0 baseline to 2.0+</div>
+    <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="260" fill="#15151a" rx="8"/>
+      <!-- baseline label -->
+      <text x="148" y="240" text-anchor="middle" fill="#52526a" font-size="10">1.0 (perfect)</text>
+      <text x="548" y="240" text-anchor="middle" fill="#52526a" font-size="10">2.0 (very poor)</text>
+      <!-- vertical guide line at x=148 (baseline 1.0) -->
+      <line x1="148" y1="15" x2="148" y2="225" stroke="#232329" stroke-width="1" stroke-dasharray="4,4"/>
+      <!-- scale: 400px = 1.0 PUE overhead; baseline x=148 -->
+      <!-- rows: y centers at 32,70,108,146,184,222 ; bar height=22 -->
+      <!-- Meta: 1.09 → (0.09)*400=36px -->
+      <text x="142" y="37" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Meta</text>
+      <rect x="148" y="22" width="36" height="22" fill="#00e87a" rx="3" opacity="0.85"/>
+      <text x="192" y="37" fill="#00e87a" font-size="12" font-weight="700">1.09</text>
+      <text x="280" y="37" fill="#52526a" font-size="11">Best-in-class custom silicon + liquid cooling</text>
+      <!-- Google: 1.10 → 40px -->
+      <text x="142" y="75" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Google</text>
+      <rect x="148" y="60" width="40" height="22" fill="#00e87a" rx="3" opacity="0.8"/>
+      <text x="196" y="75" fill="#00e87a" font-size="12" font-weight="700">1.10</text>
+      <text x="280" y="75" fill="#52526a" font-size="11">Decades of custom facility optimization</text>
+      <!-- Microsoft: 1.12 → 48px -->
+      <text x="142" y="113" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Microsoft</text>
+      <rect x="148" y="98" width="48" height="22" fill="#00e87a" rx="3" opacity="0.75"/>
+      <text x="204" y="113" fill="#00e87a" font-size="12" font-weight="700">1.12</text>
+      <text x="280" y="113" fill="#52526a" font-size="11">Strong sustainability focus, newer facilities</text>
+      <!-- AWS: 1.20 → 80px -->
+      <text x="142" y="151" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">AWS</text>
+      <rect x="148" y="136" width="80" height="22" fill="#f5c842" rx="3" opacity="0.75"/>
+      <text x="236" y="151" fill="#f5c842" font-size="12" font-weight="700">1.20</text>
+      <text x="280" y="151" fill="#52526a" font-size="11">Large legacy footprint drags fleet average higher</text>
+      <!-- Industry Avg: 1.58 → 232px -->
+      <text x="142" y="189" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Industry Avg.</text>
+      <rect x="148" y="174" width="232" height="22" fill="#ff4f4f" rx="3" opacity="0.65"/>
+      <text x="388" y="189" fill="#ff4f4f" font-size="12" font-weight="700">1.58</text>
+      <text x="430" y="189" fill="#52526a" font-size="11">Older facilities with legacy air cooling</text>
+      <!-- Old Legacy: 2.0 → 400px but cap at visible area -->
+      <text x="142" y="227" text-anchor="end" fill="#8f8fa8" font-size="13" font-weight="600">Old Legacy DC</text>
+      <rect x="148" y="212" width="380" height="22" fill="#ff4f4f" rx="3" opacity="0.45"/>
+      <text x="536" y="227" fill="#ff4f4f" font-size="12" font-weight="700">2.0+</text>
+      <text x="575" y="227" fill="#52526a" font-size="11">Pre-2010 builds, minimal optimization</text>
+    </svg>
+  </div>
+  <div class="callout-orange">
+    <div class="ct">Why PUE matters for investors</div>
+    <p>A data center operator running 1.1 PUE vs. 1.5 PUE on the same 100 MW IT load saves ~36 MW of power — at $50/MWh that's roughly $15M in annual electricity savings. At scale, this becomes a fundamental competitive advantage in pricing colocation and cloud services. Operators with superior PUE can underprice rivals and still earn better margins.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: COOLING ══ -->
+<div class="sec" id="cooling">
+  <div class="sec-hd"><span class="sec-n">04</span><h2>The Cooling Challenge: From Air to Immersion</h2></div>
+  <p>Every watt of electricity consumed by a computing chip must be removed as heat. Cooling is therefore not a peripheral concern — it is the physical constraint that sets the ceiling on how much compute can be packed into a given space, and how cheaply that compute can be operated. The AI boom has turned the cooling industry upside down.</p>
+  <p>Traditional data centers were built around air cooling: cold air blown across server racks from a raised floor or overhead plenum, hot exhaust air captured and chilled in large CRAC (Computer Room Air Conditioning) units. This approach works reasonably well for rack power densities up to ~15–20 kW. Beyond that, the laws of physics become unforgiving — air simply cannot carry heat away fast enough. A standard H100 GPU server (8 chips) can draw 10–11 kW on its own. A fully populated AI cluster rack with 8 dual-GPU nodes hits 60–100 kW. Air cooling a 100 kW rack requires moving a wall of air at hurricane-level velocities — impractical and expensive.</p>
+  <p>The industry is rapidly transitioning to liquid cooling, which can conduct heat roughly 3,500 times more efficiently than air per unit volume. Two dominant approaches are emerging: <strong>Direct Liquid Cooling (DLC)</strong>, which routes coolant directly to cold plates on the chips via tubes inside the rack; and <strong>Immersion Cooling</strong>, which submerges entire servers in a dielectric (non-conductive) fluid. NVIDIA has designed the H100 SXM module specifically with liquid cooling in mind, and the upcoming B100/B200 Blackwell generation essentially requires it at full load.</p>
+  <div class="dbox">
+    <div class="dtit">Cooling Technology Comparison</div>
+    <div class="dsub">Capabilities, power density limits, and tradeoffs across the three main cooling approaches used in AI data centers</div>
+    <svg viewBox="0 0 900 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="900" height="310" fill="#15151a" rx="8"/>
+      <!-- 3 column cards -->
+      <!-- Air Cooling: x=20 to 290 -->
+      <rect x="20"  y="20" width="270" height="270" rx="10" fill="#0f0f13" stroke="#232329" stroke-width="1.5"/>
+      <rect x="20"  y="20" width="270" height="44"  rx="10" fill="#1a2030" stroke="none"/>
+      <rect x="20"  y="54" width="270" height="10"  fill="#1a2030" stroke="none"/>
+      <text x="155" y="48" text-anchor="middle" fill="#8f8fa8" font-size="14" font-weight="700">💨 Air Cooling</text>
+      <!-- density bar -->
+      <text x="35" y="90" fill="#52526a" font-size="11">Max Rack Density</text>
+      <rect x="35" y="96" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="35" y="96" width="48" height="8" rx="4" fill="#0066ff" opacity="0.7"/>
+      <text x="90" y="107" fill="#7aabff" font-size="10">~20 kW/rack (20%)</text>
+      <!-- pue bar -->
+      <text x="35" y="125" fill="#52526a" font-size="11">Typical PUE Range</text>
+      <rect x="35" y="131" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="35" y="131" width="108" height="8" rx="4" fill="#f5c842" opacity="0.6"/>
+      <text x="150" y="142" fill="#f5c842" font-size="10">1.4–1.8</text>
+      <text x="35" y="168" fill="#ebebf0" font-size="12" font-weight="600">Pros</text>
+      <text x="35" y="185" fill="#00e87a" font-size="12">✓  Lowest upfront capital cost</text>
+      <text x="35" y="203" fill="#00e87a" font-size="12">✓  Simple operations, widely understood</text>
+      <text x="35" y="221" fill="#00e87a" font-size="12">✓  No liquid risk inside rack</text>
+      <text x="35" y="243" fill="#ebebf0" font-size="12" font-weight="600">Cons</text>
+      <text x="35" y="260" fill="#ff4f4f" font-size="12">✗  Cannot support AI GPU densities</text>
+      <text x="35" y="278" fill="#ff4f4f" font-size="12">✗  High PUE, poor energy efficiency</text>
+      <!-- Direct Liquid Cooling: x=315 to 585 -->
+      <rect x="315" y="20" width="270" height="270" rx="10" fill="#0f0f13" stroke="#0066ff" stroke-width="1.5"/>
+      <rect x="315" y="20" width="270" height="44"  rx="10" fill="#0a1628" stroke="none"/>
+      <rect x="315" y="54" width="270" height="10"  fill="#0a1628" stroke="none"/>
+      <text x="450" y="48" text-anchor="middle" fill="#7aabff" font-size="14" font-weight="700">💧 Direct Liquid Cooling</text>
+      <text x="330" y="90" fill="#52526a" font-size="11">Max Rack Density</text>
+      <rect x="330" y="96" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="330" y="96" width="168" height="8" rx="4" fill="#0066ff" opacity="0.85"/>
+      <text x="505" y="107" fill="#7aabff" font-size="10">~100 kW/rack (70%)</text>
+      <text x="330" y="125" fill="#52526a" font-size="11">Typical PUE Range</text>
+      <rect x="330" y="131" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="330" y="131" width="48" height="8" rx="4" fill="#00e87a" opacity="0.8"/>
+      <text x="385" y="142" fill="#00e87a" font-size="10">1.1–1.2</text>
+      <text x="330" y="168" fill="#ebebf0" font-size="12" font-weight="600">Pros</text>
+      <text x="330" y="185" fill="#00e87a" font-size="12">✓  Handles H100 / B200 GPU clusters</text>
+      <text x="330" y="203" fill="#00e87a" font-size="12">✓  Excellent PUE, lower energy cost</text>
+      <text x="330" y="221" fill="#00e87a" font-size="12">✓  Retrofittable into existing facilities</text>
+      <text x="330" y="243" fill="#ebebf0" font-size="12" font-weight="600">Cons</text>
+      <text x="330" y="260" fill="#ff4f4f" font-size="12">✗  Higher upfront cost vs. air (~1.5–2×)</text>
+      <text x="330" y="278" fill="#ff4f4f" font-size="12">✗  Leak risk requires new ops expertise</text>
+      <!-- Immersion Cooling: x=610 to 880 -->
+      <rect x="610" y="20" width="270" height="270" rx="10" fill="#0f0f13" stroke="#00ffff" stroke-width="1.5"/>
+      <rect x="610" y="20" width="270" height="44"  rx="10" fill="#061520" stroke="none"/>
+      <rect x="610" y="54" width="270" height="10"  fill="#061520" stroke="none"/>
+      <text x="745" y="48" text-anchor="middle" fill="#00ffff" font-size="14" font-weight="700">🛢 Immersion Cooling</text>
+      <text x="625" y="90" fill="#52526a" font-size="11">Max Rack Density</text>
+      <rect x="625" y="96" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="625" y="96" width="228" height="8" rx="4" fill="#00ffff" opacity="0.7"/>
+      <text x="860" y="107" fill="#00ffff" font-size="10" text-anchor="end">200+ kW (95%+)</text>
+      <text x="625" y="125" fill="#52526a" font-size="11">Typical PUE Range</text>
+      <rect x="625" y="131" width="240" height="8" rx="4" fill="#232329"/>
+      <rect x="625" y="131" width="19" height="8" rx="4" fill="#00e87a" opacity="0.9"/>
+      <text x="651" y="142" fill="#00e87a" font-size="10">1.02–1.08 (near perfect)</text>
+      <text x="625" y="168" fill="#ebebf0" font-size="12" font-weight="600">Pros</text>
+      <text x="625" y="185" fill="#00e87a" font-size="12">✓  Near-perfect efficiency</text>
+      <text x="625" y="203" fill="#00e87a" font-size="12">✓  Extreme density, small footprint</text>
+      <text x="625" y="221" fill="#00e87a" font-size="12">✓  Very quiet, no airflow needed</text>
+      <text x="625" y="243" fill="#ebebf0" font-size="12" font-weight="600">Cons</text>
+      <text x="625" y="260" fill="#ff4f4f" font-size="12">✗  High cost, niche expertise required</text>
+      <text x="625" y="278" fill="#ff4f4f" font-size="12">✗  Hardware compatibility still limited</text>
+    </svg>
+  </div>
+  <div class="g3">
+    <div class="sc"><div class="sc-n cc">Vertiv</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;">NYSE: VRT — The dominant maker of liquid cooling, UPS, and thermal management infrastructure for AI data centers. Direct beneficiary of the GPU density surge.</div></div>
+    <div class="sc"><div class="sc-n cg">Eaton Corp.</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;">NYSE: ETN — Power management leader supplying PDUs, UPS systems, and electrical switching gear. AI buildout is a major growth driver in their data center segment.</div></div>
+    <div class="sc"><div class="sc-n cy">nVent Electric</div><div class="sc-d" style="color:#8f8fa8;font-size:13px;">NYSE: NVT — Specializes in thermal management and enclosures for high-density computing. Growing liquid cooling product line targeting AI infrastructure.</div></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: NUCLEAR RENAISSANCE ══ -->
+<div class="sec" id="nuclear">
+  <div class="sec-hd"><span class="sec-n">05</span><h2>The Nuclear Renaissance: Why Big Tech Is Going Atomic</h2></div>
+  <p>In 2023 and 2024, something remarkable happened: Microsoft, Google, and Amazon — three of the world's most financially sophisticated companies — all signed long-term contracts to purchase power from nuclear plants. Not a combined 50 or 100 megawatts of experimental capacity, but multi-gigawatt commitments stretching 20 years into the future. This is not corporate virtue signaling. It is a rational response to a genuine problem that no other energy source can solve as cleanly.</p>
+  <p>The problem is reliability. AI data centers need power 24 hours a day, 7 days a week, 365 days a year. A model training run interrupted by a grid outage loses hours or days of progress. An inference cluster serving production traffic needs five-nines (99.999%) uptime. Solar generates power roughly 15–25% of the time (capacity factor). Onshore wind: 25–35%. Nuclear: 90–93%. No other carbon-free electricity source even comes close to nuclear's combination of reliability, power density, and zero direct emissions. A single nuclear reactor generating 835 MW of power would require approximately 125,000 acres of solar panels to replicate on a 24/7 basis.</p>
+  <p>The other key factor is co-location. Data centers ideally want to be physically close to their power source to minimize transmission losses and avoid grid congestion. Nuclear plants are typically located away from dense urban areas — exactly where land-hungry, noise-producing, high-power-consuming data centers want to be. Microsoft's deal to restart Three Mile Island Unit 1 in Pennsylvania (20-year, 835 MW contract with Constellation Energy) is the template: a large, reliable, carbon-free power source within transmission distance of the hyperscaler's northeastern data center footprint.</p>
+  <div class="dbox">
+    <div class="dtit">Major Hyperscaler Nuclear Energy Deals (2023–2024)</div>
+    <div class="dsub">Signed power purchase agreements and equity investments — a new model for AI energy procurement</div>
+    <table class="dt">
+      <thead><tr><th>Buyer</th><th>Seller / Project</th><th>Capacity</th><th>Term</th><th>Structure</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Microsoft</strong></td><td>Constellation Energy — Three Mile Island Unit 1 (PA)</td><td>835 MW</td><td>20 years</td><td>Power Purchase Agreement</td><td><span class="badge bg">Signed 2023</span></td></tr>
+        <tr><td><strong>Amazon / AWS</strong></td><td>Talen Energy — Susquehanna campus (PA)</td><td>960 MW</td><td>Long-term</td><td>Data center campus acquisition adjacent to reactor</td><td><span class="badge bg">Closed 2023</span></td></tr>
+        <tr><td><strong>Google</strong></td><td>Kairos Power — SMR fleet (multiple US sites)</td><td>500 MW</td><td>2030–2035</td><td>SMR deployment agreement (first-of-kind)</td><td><span class="badge by">In Development</span></td></tr>
+        <tr><td><strong>Amazon / AWS</strong></td><td>X-energy — SMR fleet</td><td>5 GW target</td><td>2030+</td><td>Equity investment + offtake agreement</td><td><span class="badge by">In Development</span></td></tr>
+        <tr><td><strong>Microsoft</strong></td><td>Helion Energy — Fusion</td><td>50 MW+</td><td>2028 target</td><td>Equity + PPA (first commercial fusion deal)</td><td><span class="badge br">Speculative / Long-term</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dbox">
+    <div class="dtit">Energy Source Suitability for AI Data Centers</div>
+    <div class="dsub">Comparing capacity factor, CO₂ intensity, and data center co-location potential across major generation sources</div>
+    <svg viewBox="0 0 860 255" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="255" fill="#15151a" rx="8"/>
+      <!-- header row -->
+      <text x="155" y="22" text-anchor="middle" fill="#52526a" font-size="11" font-weight="700">CAPACITY FACTOR</text>
+      <text x="420" y="22" text-anchor="middle" fill="#52526a" font-size="11" font-weight="700">CO₂ INTENSITY</text>
+      <text x="660" y="22" text-anchor="middle" fill="#52526a" font-size="11" font-weight="700">24/7 RELIABILITY</text>
+      <text x="790" y="22" text-anchor="middle" fill="#52526a" font-size="11" font-weight="700">CO-LOCATE</text>
+      <!-- rows: y centers at 50,85,120,155,190,225 -->
+      <!-- Nuclear -->
+      <text x="95" y="54" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Nuclear</text>
+      <rect x="100" y="41" width="216" height="20" rx="4" fill="#00e87a" opacity="0.8"/>
+      <text x="322" y="55" fill="#00e87a" font-size="11" font-weight="700">90–93%</text>
+      <rect x="365" y="41" width="15" height="20" rx="4" fill="#00e87a" opacity="0.8"/>
+      <text x="385" y="55" fill="#00e87a" font-size="12">Near zero (lifecycle)</text>
+      <text x="620" y="55" text-anchor="middle" fill="#00e87a" font-size="18">✓</text>
+      <text x="790" y="55" text-anchor="middle" fill="#00e87a" font-size="18">✓</text>
+      <!-- Natural Gas -->
+      <text x="95" y="89" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Natural Gas</text>
+      <rect x="100" y="76" width="196" height="20" rx="4" fill="#f5c842" opacity="0.7"/>
+      <text x="302" y="90" fill="#f5c842" font-size="11" font-weight="700">85%</text>
+      <rect x="365" y="76" width="130" height="20" rx="4" fill="#ff4f4f" opacity="0.6"/>
+      <text x="500" y="90" fill="#ff4f4f" font-size="12">High CO₂</text>
+      <text x="620" y="90" text-anchor="middle" fill="#00e87a" font-size="18">✓</text>
+      <text x="790" y="90" text-anchor="middle" fill="#00e87a" font-size="18">✓</text>
+      <!-- Geothermal -->
+      <text x="95" y="124" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Geothermal</text>
+      <rect x="100" y="111" width="172" height="20" rx="4" fill="#00e87a" opacity="0.65"/>
+      <text x="278" y="125" fill="#00e87a" font-size="11" font-weight="700">74%</text>
+      <rect x="365" y="111" width="18" height="20" rx="4" fill="#00e87a" opacity="0.7"/>
+      <text x="388" y="125" fill="#00e87a" font-size="12">Very low</text>
+      <text x="620" y="125" text-anchor="middle" fill="#00e87a" font-size="18">✓</text>
+      <text x="790" y="125" text-anchor="middle" fill="#f5c842" font-size="18">⚠</text>
+      <!-- Offshore Wind -->
+      <text x="95" y="159" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Offshore Wind</text>
+      <rect x="100" y="146" width="88" height="20" rx="4" fill="#f5c842" opacity="0.6"/>
+      <text x="194" y="160" fill="#f5c842" font-size="11" font-weight="700">38%</text>
+      <rect x="365" y="146" width="12" height="20" rx="4" fill="#00e87a" opacity="0.7"/>
+      <text x="382" y="160" fill="#00e87a" font-size="12">Very low (lifecycle)</text>
+      <text x="620" y="160" text-anchor="middle" fill="#ff4f4f" font-size="18">✗</text>
+      <text x="790" y="160" text-anchor="middle" fill="#ff4f4f" font-size="18">✗</text>
+      <!-- Solar -->
+      <text x="95" y="194" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Solar (utility)</text>
+      <rect x="100" y="181" width="52" height="20" rx="4" fill="#ff4f4f" opacity="0.55"/>
+      <text x="158" y="195" fill="#ff4f4f" font-size="11" font-weight="700">22%</text>
+      <rect x="365" y="181" width="10" height="20" rx="4" fill="#00e87a" opacity="0.7"/>
+      <text x="380" y="195" fill="#00e87a" font-size="12">Very low (lifecycle)</text>
+      <text x="620" y="195" text-anchor="middle" fill="#ff4f4f" font-size="18">✗</text>
+      <text x="790" y="195" text-anchor="middle" fill="#f5c842" font-size="18">⚠</text>
+      <!-- legend note -->
+      <text x="430" y="240" text-anchor="middle" fill="#52526a" font-size="11">✓ = suitable for AI data center use &nbsp; ⚠ = partial/conditional &nbsp; ✗ = not suitable without storage</text>
+    </svg>
+  </div>
+  <h3>Small Modular Reactors (SMRs): The Long Game</h3>
+  <p>The existing nuclear deals leverage currently operating plants. The more transformative (and speculative) opportunity lies in Small Modular Reactors — factory-built, modular nuclear units generating 50–300 MW each, designed to be deployed near demand centers. Companies like NuScale (NYSE: SMR), Oklo (NYSE: OKLO), X-energy, Kairos Power, and TerraPower are all racing to commercialize SMR technology. The appeal for data centers is obvious: purpose-built, co-located, scalable carbon-free power. The challenge is timeline and cost — no commercial SMR has yet been built in the US, and first-of-kind costs typically exceed projections. Investors should treat pure-play SMR stocks as long-duration, high-risk technology bets rather than near-term infrastructure plays.</p>
+</div>
+
+<!-- ══ SECTION 6: RENEWABLES ══ -->
+<div class="sec" id="renewables">
+  <div class="sec-hd"><span class="sec-n">06</span><h2>Renewables &amp; The 24/7 Clean Energy Problem</h2></div>
+  <p>All of the major hyperscalers have made public commitments to run on 100% renewable energy — Microsoft by 2025, Google by 2030 (24/7 carbon-free every hour), Meta by 2030, Amazon by 2025 as part of its Climate Pledge. These commitments are real, but the accounting is more complex than it first appears, and the gap between what's pledged and what's physically possible reveals the core challenge of renewable energy for AI workloads.</p>
+  <p>The standard model for "100% renewable" data centers is not actually running on renewable power in real time. Instead, companies buy Renewable Energy Certificates (RECs) or sign Power Purchase Agreements (PPAs) that match their annual consumption megawatt-for-megawatt with renewable generation — often from solar or wind farms located hundreds of miles away. This annual matching approach allows a data center in Virginia to claim "100% renewable" while actually drawing fossil fuel power at 2 AM on a cloudy, windless winter night. Google has pushed further than anyone with its 24/7 Carbon-Free Energy (CFE) initiative, which aims to match every hour of consumption with a carbon-free source in the same grid region — a vastly harder standard that requires a diversified portfolio of storage, nuclear, and firm renewables.</p>
+  <p>The intermittency problem is fundamental. Solar generates during daylight hours. Wind generates when the wind blows. AI clusters run continuously. Bridging this gap requires either massive battery storage (expensive, limited duration), grid-scale long-duration storage (nascent technology), or always-on carbon-free sources like nuclear, geothermal, or hydroelectric. This is precisely why nuclear has become so strategically valuable: it is the only proven, scalable, carbon-free power source that can match the load profile of an AI data center.</p>
+  <div class="dbox">
+    <div class="dtit">The 24/7 Clean Energy Gap</div>
+    <div class="dsub">Illustrative hourly power profile — AI data center demand (flat line) vs. renewable generation availability</div>
+    <svg viewBox="0 0 880 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="880" height="220" fill="#15151a" rx="8"/>
+      <!-- axes -->
+      <line x1="60" y1="180" x2="860" y2="180" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="20"  x2="60"  y2="180" stroke="#232329" stroke-width="1"/>
+      <!-- Y labels -->
+      <text x="54" y="184" text-anchor="end" fill="#52526a" font-size="10">0%</text>
+      <text x="54" y="134" text-anchor="end" fill="#52526a" font-size="10">50%</text>
+      <text x="54" y="84"  text-anchor="end" fill="#52526a" font-size="10">100%</text>
+      <line x1="60" y1="130" x2="860" y2="130" stroke="#232329" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="60" y1="80"  x2="860" y2="80"  stroke="#232329" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- X labels (hours 0-24) -->
+      <text x="60"  y="196" text-anchor="middle" fill="#52526a" font-size="10">12am</text>
+      <text x="227" y="196" text-anchor="middle" fill="#52526a" font-size="10">6am</text>
+      <text x="394" y="196" text-anchor="middle" fill="#52526a" font-size="10">Noon</text>
+      <text x="561" y="196" text-anchor="middle" fill="#52526a" font-size="10">6pm</text>
+      <text x="728" y="196" text-anchor="middle" fill="#52526a" font-size="10">12am</text>
+      <!-- AI Load: flat line at 75% power = y=130-50=105 ... let's say 70% = y=180-0.7*160=180-112=68 ... -->
+      <!-- scale: 160px = 100%; y(100%)=20, y(0%)=180 -->
+      <!-- AI Load at 80%: y = 180-0.8*160 = 52 -->
+      <line x1="60" y1="52" x2="860" y2="52" stroke="#0066ff" stroke-width="2.5" stroke-dasharray="6,3"/>
+      <text x="865" y="56" fill="#0066ff" font-size="11" font-weight="600">AI Load</text>
+      <!-- Solar curve: 0 at night, peak at noon -->
+      <!-- Path: start (60,180), rise from 6am(227,180), peak at noon(394,20), fall to 6pm(561,180), flat to midnight(860,180) -->
+      <path d="M60,180 L227,180 C280,180 330,22 394,22 C458,22 508,180 561,180 L860,180" fill="rgba(245,200,66,0.12)" stroke="#f5c842" stroke-width="2"/>
+      <text x="394" y="15" text-anchor="middle" fill="#f5c842" font-size="11" font-weight="600">☀ Solar Generation</text>
+      <!-- Wind curve: variable, generally present -->
+      <path d="M60,100 C120,60 160,120 220,90 C280,60 320,110 380,80 C440,50 480,100 540,70 C600,40 640,90 700,60 C740,40 780,80 860,65" fill="none" stroke="#00ccee" stroke-width="1.5" opacity="0.7"/>
+      <text x="700" y="35" fill="#00ccee" font-size="11" font-weight="600">💨 Wind Generation (variable)</text>
+      <!-- Gap shading between AI load and solar at night -->
+      <text x="145" y="115" text-anchor="middle" fill="#ff4f4f" font-size="11">Gap: needs storage</text>
+      <text x="145" y="128" text-anchor="middle" fill="#ff4f4f" font-size="11">or nuclear</text>
+      <path d="M60,52 L227,52 L227,180 L60,180 Z" fill="rgba(255,79,79,0.06)"/>
+      <path d="M561,52 L728,52 L728,180 L561,180 Z" fill="rgba(255,79,79,0.06)"/>
+      <text x="645" y="115" text-anchor="middle" fill="#ff4f4f" font-size="11">Gap: needs storage</text>
+      <text x="645" y="128" text-anchor="middle" fill="#ff4f4f" font-size="11">or nuclear</text>
+    </svg>
+  </div>
+  <div class="callout">
+    <div class="ct">The Storage Equation</div>
+    <p>Lithium-ion battery storage can bridge gaps of 2–4 hours economically. Seasonal storage — bridging weeks of low solar/wind in winter — remains prohibitively expensive at scale. Long-duration storage technologies (iron-air batteries, pumped hydro, hydrogen) are promising but pre-commercial. Until cost-effective multi-day storage exists, nuclear remains the only proven path to genuinely 24/7 carbon-free AI power.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: HYPERSCALERS ══ -->
+<div class="sec" id="hyperscalers">
+  <div class="sec-hd"><span class="sec-n">07</span><h2>The Hyperscaler Land Grab for Power</h2></div>
+  <p>The Big Three cloud providers — Microsoft, Google, and Amazon — plus Meta and emerging challengers like Oracle and xAI are engaged in one of the most capital-intensive infrastructure buildouts in human history. This is not a gradual ramp; it is a simultaneous, coordinated surge. Microsoft committed to spending $80 billion on data centers in fiscal year 2025 alone. Amazon's 2024 capex guidance exceeded $75 billion with data centers as the primary driver. Google announced $50 billion+ in 2025 capital expenditure, predominantly for AI infrastructure.</p>
+  <p>The geographic concentration of this buildout is striking. Northern Virginia (Loudoun County, known as "Data Center Alley") hosts over 70% of the world's internet traffic and remains the world's single largest data center market — but power constraints have turned it into a cautionary tale. Dominion Energy, the primary utility serving Northern Virginia, faces a 90-month (7.5 year) queue for new large power connections. New markets have emerged as a result: Columbus (Ohio), Phoenix (Arizona), Dallas–Fort Worth, Atlanta, and Chicago are all absorbing massive data center investment, largely because they still have available grid capacity.</p>
+  <p>International markets are equally contested. Microsoft, Google, and Amazon have each announced multi-billion dollar commitments in Japan, India, the UK, Germany, Spain, and the Middle East. The UAE and Saudi Arabia are making massive state-level investments, partly motivated by AI sovereignty concerns — the desire to have domestic AI infrastructure rather than routing sensitive data through US-controlled clouds.</p>
+  <div class="dbox">
+    <div class="dtit">Hyperscaler Data Center Capital Expenditure (2024–2025E)</div>
+    <div class="dsub">Annual capex guidance or reported spend — data center infrastructure as primary driver</div>
+    <svg viewBox="0 0 860 200" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="200" fill="#15151a" rx="8"/>
+      <!-- scale: max $100B = 600px bar width; base x=160 -->
+      <!-- Microsoft: $80B = 480px -->
+      <text x="154" y="47" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Microsoft</text>
+      <rect x="160" y="30" width="480" height="28" rx="4" fill="#0066ff" opacity="0.8"/>
+      <text x="648" y="49" fill="#0066ff" font-size="13" font-weight="700">$80B</text>
+      <text x="730" y="49" fill="#52526a" font-size="12">FY2025 total capex</text>
+      <!-- Amazon: $75B = 450px -->
+      <text x="154" y="96" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Amazon</text>
+      <rect x="160" y="79" width="450" height="28" rx="4" fill="#0066ff" opacity="0.7"/>
+      <text x="618" y="98" fill="#0066ff" font-size="13" font-weight="700">$75B+</text>
+      <text x="695" y="98" fill="#52526a" font-size="12">2024 capex guidance</text>
+      <!-- Google: $50B = 300px -->
+      <text x="154" y="145" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Google</text>
+      <rect x="160" y="128" width="300" height="28" rx="4" fill="#00ccee" opacity="0.7"/>
+      <text x="468" y="147" fill="#00ccee" font-size="13" font-weight="700">$50B+</text>
+      <text x="545" y="147" fill="#52526a" font-size="12">2025 guidance</text>
+      <!-- Meta: $40B = 240px -->
+      <text x="154" y="194" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Meta</text>
+      <rect x="160" y="177" width="240" height="28" rx="4" fill="#00ccee" opacity="0.55"/>
+      <text x="408" y="196" fill="#00ccee" font-size="13" font-weight="700">$37–40B</text>
+      <text x="490" y="196" fill="#52526a" font-size="12">2025 guidance</text>
+    </svg>
+  </div>
+  <div class="callout-orange">
+    <div class="ct">The Virginia Lesson</div>
+    <p>Northern Virginia's data center market is so power-constrained that some hyperscalers have been forced to pause construction of completed buildings while waiting for utility connections. This is the future of every major data center market unless significant grid investment occurs. Companies that own already-powered, permitted land near major load centers hold assets that are nearly irreplaceable on any reasonable timeline.</p>
+  </div>
+</div>
+
+<!-- ══ INVESTOR LENS ══ -->
+<div class="inv" id="investor">
+  <div class="label-sm lbl-cyan">Investor Lens</div>
+  <h2>Where the Money Flows in AI Energy Infrastructure</h2>
+  <p class="inv-sub">The AI energy theme is one of the broadest and most durable investment themes in the current cycle. Unlike pure-play AI model companies where winner-take-all dynamics are fierce and valuations are extreme, the infrastructure layer offers more traditional picks-and-shovels exposure — businesses that benefit from AI growth regardless of which model company wins.</p>
+  <div class="inv-g">
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--cyan);">⚡ Power &amp; Utilities</div>
+      <div class="ico"><span class="ico-n">Constellation Energy</span><span class="ico-t">CEG</span></div>
+      <div class="ico"><span class="ico-n">Vistra Energy</span><span class="ico-t">VST</span></div>
+      <div class="ico"><span class="ico-n">NextEra Energy</span><span class="ico-t">NEE</span></div>
+      <div class="ico"><span class="ico-n">Dominion Energy</span><span class="ico-t">D</span></div>
+      <div class="ico"><span class="ico-n">NRG Energy</span><span class="ico-t">NRG</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--blue);">🔧 Cooling &amp; Power Infra</div>
+      <div class="ico"><span class="ico-n">Vertiv Holdings</span><span class="ico-t">VRT</span></div>
+      <div class="ico"><span class="ico-n">Eaton Corporation</span><span class="ico-t">ETN</span></div>
+      <div class="ico"><span class="ico-n">Hubbell Inc.</span><span class="ico-t">HUBB</span></div>
+      <div class="ico"><span class="ico-n">nVent Electric</span><span class="ico-t">NVT</span></div>
+      <div class="ico"><span class="ico-n">Powell Industries</span><span class="ico-t">POWL</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--green);">🏢 Data Center REITs</div>
+      <div class="ico"><span class="ico-n">Equinix</span><span class="ico-t">EQIX</span></div>
+      <div class="ico"><span class="ico-n">Digital Realty</span><span class="ico-t">DLR</span></div>
+      <div class="ico"><span class="ico-n">Iron Mountain</span><span class="ico-t">IRM</span></div>
+      <div class="ico"><span class="ico-n">CyrusOne</span><span class="ico-t">Private</span></div>
+      <div class="ico"><span class="ico-n">Switch (now Eiichi)</span><span class="ico-t">Acquired</span></div>
+    </div>
+  </div>
+  <div class="inv-g">
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--yellow);">⚛ Nuclear / SMR (Speculative)</div>
+      <div class="ico"><span class="ico-n">Oklo Inc.</span><span class="ico-t">OKLO</span></div>
+      <div class="ico"><span class="ico-n">NuScale Power</span><span class="ico-t">SMR</span></div>
+      <div class="ico"><span class="ico-n">Uranium Energy Corp</span><span class="ico-t">UEC</span></div>
+      <div class="ico"><span class="ico-n">Cameco Corporation</span><span class="ico-t">CCJ</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--red);">⚠ Key Risks to Watch</div>
+      <div class="ico"><span class="ico-n">Grid permitting delays</span><span class="ico-t" style="color:var(--red);">HIGH</span></div>
+      <div class="ico"><span class="ico-n">Regulation / rate caps</span><span class="ico-t" style="color:var(--yellow);">MED</span></div>
+      <div class="ico"><span class="ico-n">SMR cost overruns</span><span class="ico-t" style="color:var(--red);">HIGH</span></div>
+      <div class="ico"><span class="ico-n">AI capex cycle reversal</span><span class="ico-t" style="color:var(--yellow);">MED</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--blue);">🏗 Construction &amp; Engineering</div>
+      <div class="ico"><span class="ico-n">Quanta Services</span><span class="ico-t">PWR</span></div>
+      <div class="ico"><span class="ico-n">MYR Group</span><span class="ico-t">MYRG</span></div>
+      <div class="ico"><span class="ico-n">Comfort Systems</span><span class="ico-t">FIX</span></div>
+      <div class="ico"><span class="ico-n">EMCOR Group</span><span class="ico-t">EME</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ KEY TAKEAWAYS ══ -->
+<div class="tbox">
+  <h2>🎯 Key Takeaways</h2>
+  <div class="tk"><div class="tkn">1</div><div class="tkb"><strong>AI is creating an energy demand supercycle.</strong> Data center electricity consumption is on track to double by 2026 and potentially 3–5× by 2030. This is one of the most predictable demand curves in energy history — the capital is committed, the hardware is ordered, the only variable is how fast power can be delivered.</div></div>
+  <div class="tk"><div class="tkn">2</div><div class="tkb"><strong>Power availability — not capital or hardware — is the binding constraint.</strong> Grid interconnection queues in major markets stretch 3–7 years. Companies and investors who secured power-rich sites early hold structural advantages that cannot be replicated quickly. Watch for data center operators with large "powered shell" inventories.</div></div>
+  <div class="tk"><div class="tkn">3</div><div class="tkb"><strong>Cooling is a hardware revolution in progress.</strong> Traditional air cooling cannot support modern AI GPU clusters. Liquid cooling (especially direct-to-chip) is rapidly becoming the industry standard for AI infrastructure. Vertiv (VRT) is the most direct public beneficiary; watch for liquid cooling partnerships with NVIDIA and others.</div></div>
+  <div class="tk"><div class="tkn">4</div><div class="tkb"><strong>Nuclear is back — and AI is the reason.</strong> Microsoft, Google, and Amazon's nuclear deals are not PR moves. They represent a rational response to the impossibility of meeting 24/7 AI power demand with intermittent renewables alone. Nuclear-adjacent utilities (CEG, VST) and uranium producers (CCJ, UEC) are direct beneficiaries of this structural shift.</div></div>
+  <div class="tk"><div class="tkn">5</div><div class="tkb"><strong>The picks-and-shovels opportunity is broad and durable.</strong> Power equipment makers (ETN, HUBB, NVT, POWL), electrical contractors (PWR, EME, FIX), data center REITs (EQIX, DLR), and utilities serving data center clusters (D, CEG) all benefit from the AI buildout with less binary risk than betting on individual AI model companies.</div></div>
+  <div class="tk"><div class="tkn">6</div><div class="tkb"><strong>PUE is a competitive moat.</strong> Operators running 1.10 PUE vs. the industry average of 1.58 save tens of millions in annual electricity costs per 100 MW facility. As power costs rise and carbon pricing expands, efficiency leaders will enjoy lasting pricing advantages that are very difficult for legacy operators to close.</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <div class="ft-brand">The AI Stack</div>
+  <ul class="ft-nav">
+    <li><a href="#deep-dives">Deep Dive Sub-Modules</a></li>
+    <li><a href="module-1-1-power-hunger.html">1.1: Why AI Needs Energy →</a></li>
+    <li><a href="#overview">Top ↑</a></li>
+  </ul>
+  <div class="ft-copy">Module 1 of 10 &nbsp;·&nbsp; Energy &amp; Power Infrastructure</div>
+</footer>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

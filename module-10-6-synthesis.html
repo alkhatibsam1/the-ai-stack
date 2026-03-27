@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.6 Curriculum Capstone | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;--red:#ff4444;--purple:#9966ff;
+  --lime:#aaff44;--magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:900px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,44px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:17px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:900px;margin:0 auto 52px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.thesis-card{background:linear-gradient(135deg,rgba(255,68,170,.06),rgba(153,102,255,.06));
+  border:1px solid rgba(255,68,170,.25);border-radius:14px;padding:28px;margin:16px 0}
+.thesis-card h3{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);margin-bottom:16px}
+.thesis-item{display:flex;gap:12px;margin-bottom:12px;font-size:14px;color:var(--t2);line-height:1.65}
+.thesis-item::before{content:"→";color:var(--magenta);font-weight:700;flex-shrink:0;margin-top:1px}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,170,.03)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card-sm h4{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:8px}
+.card-sm p{font-size:13px;color:var(--t2);line-height:1.6}
+.card-sm .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:16px 20px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.mono .hl2{color:var(--green)}
+.mono .hl3{color:var(--lime)}
+.checklist{list-style:none;padding:0;margin:12px 0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--t2);
+  padding:8px 0;border-bottom:1px solid rgba(30,30,40,.5);line-height:1.6}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+.mod-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;
+  display:flex;flex-direction:column;gap:6px}
+.mod-card .num{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta)}
+.mod-card h4{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--t1)}
+.mod-card p{font-size:12px;color:var(--t3);line-height:1.5}
+.complete-banner{background:linear-gradient(135deg,rgba(0,232,122,.08),rgba(255,68,170,.08));
+  border:1px solid rgba(0,232,122,.2);border-radius:16px;padding:40px;text-align:center;margin:24px 0}
+.complete-banner h2{font-family:var(--font-h);font-size:28px;font-weight:700;color:var(--t1);margin-bottom:12px}
+.complete-banner p{font-size:16px;color:var(--t2);max-width:560px;margin:0 auto 24px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-btn{padding:12px 24px;border-radius:8px;font-weight:700;font-size:14px;
+  background:rgba(255,68,170,.15);border:1px solid rgba(255,68,170,.3);color:var(--magenta)}
+.cta-btn.primary{background:var(--magenta);color:#0c0c0f;border-color:var(--magenta)}
+.page-nav{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:24px 32px 40px;border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="done">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html" class="done">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html" class="done">10.3 Safety</a>
+  <a href="module-10-4-labor.html" class="done">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html" class="done">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html" class="current">10.6 Capstone</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.6 · Curriculum Capstone</div>
+  <h1>The Complete<br><span>AI Stack Framework</span></h1>
+  <p>The final synthesis across all 10 modules — integrating the technical, economic, competitive, geopolitical, and social dimensions into a unified investment framework for the AI decade. This is the capstone of the curriculum.</p>
+</div>
+
+<div class="section">
+  <h2>1. The Full Curriculum at a Glance</h2>
+  <p class="body">The AI Stack curriculum was designed around a single insight: <em>to invest in AI you must understand the entire value chain</em>. No single layer of the stack can be analyzed in isolation — chip margins affect cloud economics, cloud pricing affects model economics, model costs affect application viability, and application outcomes determine whether the entire infrastructure buildout generates a return.</p>
+
+  <div class="module-grid">
+    <div class="mod-card">
+      <div class="num">Module 1</div>
+      <h4>Foundations of AI</h4>
+      <p>What LLMs are, how they work, why scale matters, emergence, reasoning</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 2</div>
+      <h4>AI Models</h4>
+      <p>Architecture landscape, benchmark interpretation, GPT vs Gemini vs Claude</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 3</div>
+      <h4>Training at Scale</h4>
+      <p>Compute costs, data pipelines, RLHF, fine-tuning, Chinchilla laws</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 4</div>
+      <h4>Inference & Deployment</h4>
+      <p>Serving infrastructure, latency vs. throughput, KV cache, quantization</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 5</div>
+      <h4>AI Data</h4>
+      <p>Web crawl, synthetic data, RLHF pipelines, data moats, labeling economics</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 6</div>
+      <h4>Applications</h4>
+      <p>Enterprise AI, vertical SaaS, agentic workflows, copilots, RAG systems</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 7</div>
+      <h4>AI Hardware</h4>
+      <p>GPU architecture, NVDA moat, TSMC manufacturing, HBM memory, networking</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 8</div>
+      <h4>Cloud Infrastructure</h4>
+      <p>Hyperscaler strategies, AI cloud economics, sovereign cloud, power buildout</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 9</div>
+      <h4>AI Economics</h4>
+      <p>Unit economics, competitive dynamics, business models, startup financing</p>
+    </div>
+    <div class="mod-card">
+      <div class="num">Module 10</div>
+      <h4>Policy & The Future</h4>
+      <p>Regulation, geopolitics, safety, labor, long-term scenarios, this capstone</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2. The Integrated AI Stack Investment Thesis</h2>
+
+  <div class="thesis-card">
+    <h3>Core Conviction Statements</h3>
+    <div class="thesis-item">The AI buildout is the largest capital expenditure cycle in technology history — $200–300B annually through 2027 — and it is structurally underpinned by hyperscaler competitive necessity, not speculative demand. The infrastructure layer (silicon, power, networking) has the clearest near-term earnings visibility.</div>
+    <div class="thesis-item">NVIDIA's GPU monopoly is durable for 3–5 years. CUDA's software lock-in, NVLink's networking advantage, and the 2–3 year design cycle for competitive alternatives create a high switching cost moat that AMD, Intel, and Google cannot overcome quickly. NVDA is the "toll road" of the AI buildout.</div>
+    <div class="thesis-item">The application layer will eventually capture the majority of AI value creation — but the timing is uncertain (3–7 years) and the winners are not yet determined. The company that builds Microsoft Office-level workflow lock-in with AI gets the prize. That competition is still wide open.</div>
+    <div class="thesis-item">Price deflation at the model/API layer is structural and permanent — driven by hardware efficiency, algorithmic efficiency, open-source, and competition. This deflation is bullish for application companies and the overall market (Jevons paradox), but is fatal to companies whose value proposition is model access without differentiation.</div>
+    <div class="thesis-item">Data flywheels are the most durable long-term moat. Companies that accumulate proprietary behavioral data from AI interactions (Microsoft Copilot, Salesforce, ServiceNow) are building compounding advantages that pure model capability cannot replicate.</div>
+    <div class="thesis-item">Geopolitical risk is real but often mispriced in individual names. NVDA's China exposure is ~5–7% of revenue (manageable). TSMC's Taiwan concentration is a low-probability catastrophic tail risk. These risks deserve explicit position-sizing attention, not portfolio avoidance.</div>
+    <div class="thesis-item">Regulatory risk is an incumbent moat builder, not a market killer. The EU AI Act and US sector rules create compliance costs that disproportionately burden smaller competitors and new entrants. Well-capitalized incumbents (MSFT, Google, Salesforce) can absorb compliance costs that are existential for startups.</div>
+    <div class="thesis-item">The productivity dividend is real but slower than bulls predict and more concentrated than bears fear. AI will meaningfully accelerate GDP growth over 10 years. But the 2025–2027 period is adoption infrastructure buildout — the productivity surge comes 2028–2035 as applications reach workflow depth.</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. The Full-Stack Decision Framework</h2>
+  <p class="body">Before making any AI investment, run through this five-question framework that integrates all 10 modules of the curriculum.</p>
+
+  <div class="mono">
+<span class="hl">Q1: Where in the AI value chain? (Modules 1–4, 7–8)</span>
+  Silicon (hardware) → Cloud (infrastructure) → Models (software) → Apps (distribution)
+  Each layer has different: margin structure, moat type, risk profile, time horizon
+  Infrastructure = near-term earnings clarity; Apps = long-term value optionality
+
+<span class="hl2">Q2: What is the moat? (Module 9.2)</span>
+  Data flywheel? Distribution/integration? Custom silicon? Network effects?
+  How strong? Self-reinforcing or time-decaying?
+  Is OSS a substitution threat? (Always ask for model-layer investments)
+
+<span class="hl">Q3: What does unit economics look like at scale? (Module 9.1, 9.3)</span>
+  Can this company be profitable at current/projected API pricing?
+  Does gross margin improve or degrade with AI cost as % revenue?
+  What is the NRR and compute payback period?
+
+<span class="hl3">Q4: What are the regulatory and geopolitical risk factors? (Module 10.1-2)</span>
+  EU AI Act tier? High-risk = compliance cost drag; prohibited = market exclusion
+  China revenue exposure? Taiwan supply chain concentration?
+  Export control vulnerability?
+
+<span class="hl2">Q5: Which scenario does this investment require? (Module 10.5)</span>
+  Does the thesis require Scenario B (rapid acceleration) to work?
+  Or does it deliver acceptable returns even in Scenario C (plateau)?
+  Position size: scale down if thesis requires specific scenario outcome
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. Risk Watchlist (Cross-Curriculum)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Risk</th><th>Source Module</th><th>Probability</th><th>Severity</th><th>Early Warning Signals</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Capex ROIC Disappointment</td>
+          <td>M8, M9.4</td>
+          <td>Low-Med (20%)</td>
+          <td>High — hyperscaler repricing</td>
+          <td>Cloud revenue growth decelerating below 25%; AI workload attach rate misses</td>
+        </tr>
+        <tr>
+          <td>DeepSeek-style efficiency shock</td>
+          <td>M9.1, M7</td>
+          <td>Med (35%)</td>
+          <td>Med — NVDA demand reduction</td>
+          <td>Training FLOPs per capability declining faster than expected; OSS model parity announcements</td>
+        </tr>
+        <tr>
+          <td>Export control escalation</td>
+          <td>M10.2</td>
+          <td>Med (25%)</td>
+          <td>High — global supply chain</td>
+          <td>New BIS rules, Dutch ASML restrictions tightened, China retaliation measures</td>
+        </tr>
+        <tr>
+          <td>AI safety incident</td>
+          <td>M10.3</td>
+          <td>Low (10%)</td>
+          <td>Very High — emergency regulation</td>
+          <td>Model-attributed harm event covered by major media; congressional hearings called</td>
+        </tr>
+        <tr>
+          <td>Taiwan contingency</td>
+          <td>M10.2</td>
+          <td>Low (8%)</td>
+          <td>Catastrophic — TSMC disruption</td>
+          <td>PLA exercises near Taiwan; US-China trade negotiations collapse; TSMC accelerates AZ fabs</td>
+        </tr>
+        <tr>
+          <td>Application adoption plateau</td>
+          <td>M6, M9.3</td>
+          <td>Med-High (40%)</td>
+          <td>Med — long AI winter in apps</td>
+          <td>Enterprise AI project cancellation rates rising; NRR for AI-native SaaS below 100%</td>
+        </tr>
+        <tr>
+          <td>Antitrust breakup (MSFT, GOOGL)</td>
+          <td>M10.1</td>
+          <td>Low (8%)</td>
+          <td>Med — structural repricing</td>
+          <td>DOJ filing, EU DMA enforcement actions targeting AI bundling</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. What You Can Now Do</h2>
+  <p class="body">Completing The AI Stack curriculum means you can now:</p>
+
+  <ul class="checklist">
+    <li>Read an AI company's earnings call and understand whether their claims about "AI-driven growth" are real or marketing — because you understand token economics, utilization rates, and what genuine AI revenue looks like vs. reclassified cloud revenue.</li>
+    <li>Evaluate whether an AI startup's business model is viable — because you understand GPU burn rates, consumption economics, NRR benchmarks, and what a "fundraise to train" treadmill looks like at scale.</li>
+    <li>Assess NVIDIA's competitive position with nuance — understanding not just that "AI needs GPUs" but why CUDA's lock-in is durable, where AMD/Intel have genuine paths, and what a DeepSeek-class efficiency shock actually means for demand.</li>
+    <li>Size geopolitical risk correctly — neither dismissing export controls as noise nor treating them as portfolio-ending events, but understanding the probability-weighted revenue impact and supply chain concentration in TSMC specifically.</li>
+    <li>Identify which AI companies have durable moats vs. API-layer commodities — by asking the data flywheel, distribution lock-in, and custom silicon questions that distinguish structural winners from pass-through revenue plays.</li>
+    <li>Read regulatory news as investment signal — understanding that EU AI Act enforcement against a major US company is a compliance moat signal for incumbents, not just a cost news story.</li>
+    <li>Construct a scenario-weighted AI portfolio — with appropriate concentration in infrastructure (near-term clarity), tactical exposure to application moats, and speculative allocation to long-dated productivity plays.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <div class="complete-banner">
+    <div style="font-size:48px;margin-bottom:16px">🎓</div>
+    <h2>Curriculum Complete</h2>
+    <p>You've completed all 10 modules of The AI Stack — the most comprehensive AI curriculum for business and investment audiences. You now have the full-stack framework to analyze AI companies, evaluate AI investments, and navigate the AI decade with clarity.</p>
+    <div class="cta-row">
+      <a href="index.html" class="cta-btn primary">View All Modules →</a>
+      <a href="module-10-policy.html" class="cta-btn">← Module 10 Hub</a>
+    </div>
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-5-scenarios.html">← 10.5 Long-Term Scenarios</a>
+  <a href="index.html">Curriculum Home →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

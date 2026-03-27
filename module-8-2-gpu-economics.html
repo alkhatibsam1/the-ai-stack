@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.2 GPU Economics & Compute Markets | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+/* NAV */
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+/* HERO */
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+/* CONTENT */
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+/* STAT ROW */
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+/* GPU COMPARISON GRID */
+.gpu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:24px 0; }
+.gpu-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.gpu-card .gpu-hdr { padding:14px 18px; border-bottom:1px solid var(--border); }
+.gpu-card.h100 .gpu-hdr { border-top:3px solid #76b0ff; }
+.gpu-card.h200 .gpu-hdr { border-top:3px solid #a855f7; }
+.gpu-card.b200 .gpu-hdr { border-top:3px solid var(--green); }
+.gpu-card.mi300 .gpu-hdr { border-top:3px solid #ef4444; }
+.gpu-card .gen { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:3px; }
+.gpu-card .gpu-name { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; }
+.gpu-card.h100 .gpu-name { color:#76b0ff; }
+.gpu-card.h200 .gpu-name { color:#a855f7; }
+.gpu-card.b200 .gpu-name { color:var(--green); }
+.gpu-card.mi300 .gpu-name { color:#ef4444; }
+.gpu-card .gpu-body { padding:14px 18px; }
+.gpu-card .spec { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:12.5px; }
+.gpu-card .spec:last-child { border-bottom:none; }
+.gpu-card .spec .sk { color:var(--muted); }
+.gpu-card .spec .sv { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:500; color:var(--text); }
+
+/* MATH BLOCK */
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .warn { color:#ffd54f; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+/* TABLE */
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+.badge.nvda { background:rgba(118,176,255,.08); color:#76b0ff; border:1px solid rgba(118,176,255,.18); }
+
+/* CALLOUT */
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+.callout.green { border-left-color:var(--green); background:var(--green-dim); }
+.callout.green strong { color:var(--green); }
+
+/* MOAT DIAGRAM */
+.moat-layers { margin:24px 0; display:flex; flex-direction:column; gap:0; }
+.moat-layer { padding:16px 24px; font-size:13px; display:flex; align-items:center; gap:16px; }
+.moat-layer:nth-child(1) { background:#111120; border:1px solid var(--border); border-radius:10px 10px 0 0; border-bottom:none; }
+.moat-layer:nth-child(2) { background:#0f0f1e; border:1px solid var(--border); border-bottom:none; }
+.moat-layer:nth-child(3) { background:#0d0d1c; border:1px solid var(--border); border-bottom:none; }
+.moat-layer:nth-child(4) { background:#0c0c1a; border:1px solid var(--border); border-bottom:none; }
+.moat-layer:nth-child(5) { background:#0a0a18; border:1px solid var(--border); border-radius:0 0 10px 10px; }
+.moat-layer .ml-icon { font-size:20px; min-width:32px; text-align:center; }
+.moat-layer .ml-name { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; color:var(--text); min-width:180px; }
+.moat-layer .ml-desc { color:var(--muted); flex:1; }
+.moat-layer .ml-moat { font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px; white-space:nowrap; }
+.moat-layer.critical .ml-moat { background:rgba(68,119,255,.1); color:var(--indigo); border:1px solid rgba(68,119,255,.2); }
+.moat-layer.high .ml-moat { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.moat-layer.medium .ml-moat { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+
+/* INFO GRID */
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+/* PAGE NAV */
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.2 GPU Economics & Compute Markets</div>
+  <div class="mod-badge">💻 Sub-module 8.2</div>
+  <h1><em>GPU Economics</em> & Compute Markets</h1>
+  <p class="hero-sub">The GPU is the oil of the AI economy — but unlike oil, it has a single dominant supplier with a 70-year software moat. Understanding NVIDIA's competitive position, GPU pricing dynamics, utilization math, and the economics of compute arbitrage is essential for AI infrastructure investing.</p>
+  <div class="tag-row">
+    <span class="tag">NVIDIA CUDA</span>
+    <span class="tag">H100 / Blackwell</span>
+    <span class="tag">GPU Pricing</span>
+    <span class="tag">Compute Utilization</span>
+    <span class="tag">AI Chips</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- STAT ROW -->
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">$40k</span><span class="lbl">H100 SXM5 street price (2024)</span></div>
+    <div class="stat-box"><span class="val">~80%</span><span class="lbl">NVIDIA data center GPU market share</span></div>
+    <div class="stat-box"><span class="val">$47B</span><span class="lbl">NVIDIA data center revenue (FY2024)</span></div>
+    <div class="stat-box"><span class="val">70%+</span><span class="lbl">NVIDIA gross margin (data center)</span></div>
+    <div class="stat-box"><span class="val">~30K</span><span class="lbl">H100s in GPT-4 training run (est.)</span></div>
+  </div>
+
+  <h2>The GPU Landscape: From H100 to Blackwell</h2>
+  <p>NVIDIA has released three generations of AI-focused data center GPUs since the current AI wave began. Each generation delivers roughly 2–3× performance improvement, but the pricing dynamics, availability, and use case fit differ materially.</p>
+
+  <div class="gpu-grid">
+    <div class="gpu-card h100">
+      <div class="gpu-hdr">
+        <div class="gen">NVIDIA · Hopper · 2022</div>
+        <div class="gpu-name">H100 SXM5</div>
+      </div>
+      <div class="gpu-body">
+        <div class="spec"><span class="sk">FP8 Performance</span><span class="sv">3,958 TFLOPS</span></div>
+        <div class="spec"><span class="sk">HBM3 Memory</span><span class="sv">80 GB</span></div>
+        <div class="spec"><span class="sk">Memory BW</span><span class="sv">3.35 TB/s</span></div>
+        <div class="spec"><span class="sk">TDP</span><span class="sv">700W</span></div>
+        <div class="spec"><span class="sk">Street Price</span><span class="sv">~$30–40k</span></div>
+        <div class="spec"><span class="sk">Cloud Spot (hr)</span><span class="sv">~$2.00–3.50/hr</span></div>
+        <div class="spec"><span class="sk">Status</span><span class="sv">Market standard</span></div>
+      </div>
+    </div>
+    <div class="gpu-card h200">
+      <div class="gpu-hdr">
+        <div class="gen">NVIDIA · Hopper+ · 2024</div>
+        <div class="gpu-name">H200 SXM</div>
+      </div>
+      <div class="gpu-body">
+        <div class="spec"><span class="sk">FP8 Performance</span><span class="sv">3,958 TFLOPS</span></div>
+        <div class="spec"><span class="sk">HBM3e Memory</span><span class="sv">141 GB</span></div>
+        <div class="spec"><span class="sk">Memory BW</span><span class="sv">4.8 TB/s</span></div>
+        <div class="spec"><span class="sk">TDP</span><span class="sv">700W</span></div>
+        <div class="spec"><span class="sk">Street Price</span><span class="sv">~$45–55k</span></div>
+        <div class="spec"><span class="sk">Cloud Spot (hr)</span><span class="sv">~$3.00–4.50/hr</span></div>
+        <div class="spec"><span class="sk">Status</span><span class="sv">LLM inference focus</span></div>
+      </div>
+    </div>
+    <div class="gpu-card b200">
+      <div class="gpu-hdr">
+        <div class="gen">NVIDIA · Blackwell · 2024–25</div>
+        <div class="gpu-name">B200 SXM</div>
+      </div>
+      <div class="gpu-body">
+        <div class="spec"><span class="sk">FP8 Performance</span><span class="sv">~18,000 TFLOPS</span></div>
+        <div class="spec"><span class="sk">HBM3e Memory</span><span class="sv">192 GB</span></div>
+        <div class="spec"><span class="sk">Memory BW</span><span class="sv">8.0 TB/s</span></div>
+        <div class="spec"><span class="sk">TDP</span><span class="sv">1,000W</span></div>
+        <div class="spec"><span class="sk">Street Price</span><span class="sv">~$60–80k est.</span></div>
+        <div class="spec"><span class="sk">Cloud Spot (hr)</span><span class="sv">~$5.00–8.00/hr est.</span></div>
+        <div class="spec"><span class="sk">Status</span><span class="sv">GA 2025, constrained</span></div>
+      </div>
+    </div>
+    <div class="gpu-card mi300">
+      <div class="gpu-hdr">
+        <div class="gen">AMD · CDNA3 · 2024</div>
+        <div class="gpu-name">MI300X</div>
+      </div>
+      <div class="gpu-body">
+        <div class="spec"><span class="sk">FP8 Performance</span><span class="sv">~5,200 TFLOPS</span></div>
+        <div class="spec"><span class="sk">HBM3 Memory</span><span class="sv">192 GB</span></div>
+        <div class="spec"><span class="sk">Memory BW</span><span class="sv">5.3 TB/s</span></div>
+        <div class="spec"><span class="sk">TDP</span><span class="sv">750W</span></div>
+        <div class="spec"><span class="sk">Street Price</span><span class="sv">~$15–20k</span></div>
+        <div class="spec"><span class="sk">Cloud Spot (hr)</span><span class="sv">~$1.50–2.50/hr</span></div>
+        <div class="spec"><span class="sk">Status</span><span class="sv">ROCm adoption growing</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Memory Bandwidth: The Hidden Bottleneck</strong>
+    <p>Modern LLM inference is memory bandwidth-bound, not compute-bound. The H200's value vs. H100 is almost entirely from its 4.8 TB/s vs. 3.35 TB/s bandwidth — enabling larger KV caches and higher token throughput. The MI300X's 192GB + 5.3 TB/s makes it competitive for inference even with lower raw FLOPS, which is why Microsoft has deployed it at scale.</p>
+  </div>
+
+  <h2>The CUDA Moat: Why NVIDIA Wins</h2>
+  <p>NVIDIA's competitive position is not primarily about GPU performance — it's about CUDA. The CUDA software ecosystem represents ~15 years of developer investment and is the single most important switching cost in enterprise AI infrastructure.</p>
+
+  <div class="moat-layers">
+    <div class="moat-layer critical">
+      <span class="ml-icon">🏗️</span>
+      <span class="ml-name">CUDA Platform (2007)</span>
+      <span class="ml-desc">Core parallel computing API. 15+ years of developer familiarity. Every ML framework runs on CUDA natively. Porting to ROCm (AMD) or OpenCL requires significant engineering effort.</span>
+      <span class="ml-moat critical">CRITICAL MOAT</span>
+    </div>
+    <div class="moat-layer critical">
+      <span class="ml-icon">📚</span>
+      <span class="ml-name">cuDNN / cuBLAS / NCCL</span>
+      <span class="ml-desc">Optimized libraries for deep learning (cuDNN), linear algebra (cuBLAS), and multi-GPU communication (NCCL). Years of hand-tuning — impossible to replicate quickly. NCCL in particular is essential for multi-GPU training.</span>
+      <span class="ml-moat critical">CRITICAL MOAT</span>
+    </div>
+    <div class="moat-layer high">
+      <span class="ml-icon">🔧</span>
+      <span class="ml-name">Framework Integration</span>
+      <span class="ml-desc">PyTorch, TensorFlow, JAX all default to CUDA. Thousands of pre-built model repos assume CUDA. Researchers use CUDA-only features (FlashAttention, Triton kernels). Switching means forking entire codebases.</span>
+      <span class="ml-moat high">STRONG MOAT</span>
+    </div>
+    <div class="moat-layer high">
+      <span class="ml-icon">🧑‍💻</span>
+      <span class="ml-name">Developer Talent Pool</span>
+      <span class="ml-desc">Millions of GPU programmers trained on CUDA. University courses teach CUDA. The "CUDA programmer" is a recognized specialty. ROCm has < 5% of the developer mindshare.</span>
+      <span class="ml-moat high">STRONG MOAT</span>
+    </div>
+    <div class="moat-layer medium">
+      <span class="ml-icon">⚙️</span>
+      <span class="ml-name">Hardware Performance</span>
+      <span class="ml-desc">H100/B200 still lead on training performance. But this is eroding — AMD MI300X competitive on inference, Google TPUs competitive on training efficiency. Hardware moat alone is insufficient.</span>
+      <span class="ml-moat medium">NARROWING</span>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="section">CUDA Switching Cost Estimate</span>
+<span class="comment">// What it costs an enterprise to migrate from CUDA → ROCm (AMD)</span>
+
+Engineering Effort:
+  ML engineer cost:         $250k/yr fully loaded
+  Migration team size:       4–8 engineers
+  Estimated migration time:  6–18 months
+  Direct labor cost:         $500k–$3M+
+
+Hidden Costs:
+  Performance regression (during migration):  15–30% typical
+  Retraining team on ROCm:                   2–4 months
+  Third-party library compatibility gaps:     significant
+  CI/CD pipeline rebuilds:                   1–3 months
+
+<span class="comment">// Total switching cost estimate for a mid-sized AI team</span>
+Direct costs:              $1–3M
+Opportunity cost (delay):  $2–10M (depending on revenue at stake)
+<span class="result">Total: $3–13M+ switching cost → explains why CUDA lock-in is durable</span>
+  </div>
+
+  <h2>GPU Pricing Dynamics: Spot, Reserved, On-Demand</h2>
+  <p>Cloud GPU pricing follows a tiered structure: on-demand (highest, most flexible), reserved (committed capacity, 30–60% discount), and spot/preemptible (cheapest, interruptible). Understanding each tier's economics is essential for AI cost modeling.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>GPU</th><th>Cloud</th><th>On-Demand (hr)</th><th>1-yr Reserved (hr)</th><th>3-yr Reserved (hr)</th><th>Spot Range (hr)</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>H100 80GB SXM</strong></td>
+          <td>AWS p4de/p5</td>
+          <td>$5.00–8.00</td>
+          <td>$3.00–4.50</td>
+          <td>$2.00–3.00</td>
+          <td>$1.80–3.50</td>
+          <td>Training, fine-tuning</td>
+        </tr>
+        <tr>
+          <td><strong>H100 80GB SXM</strong></td>
+          <td>Azure NDv5</td>
+          <td>$5.00–7.00</td>
+          <td>$2.80–4.00</td>
+          <td>$1.90–2.80</td>
+          <td>$1.50–3.00</td>
+          <td>Training, OpenAI models</td>
+        </tr>
+        <tr>
+          <td><strong>H100 80GB</strong></td>
+          <td>GCP A3</td>
+          <td>$5.00–7.50</td>
+          <td>$2.90–4.20</td>
+          <td>$1.95–2.90</td>
+          <td>$1.60–3.20</td>
+          <td>Gemini training</td>
+        </tr>
+        <tr>
+          <td><strong>A100 80GB</strong></td>
+          <td>All 3</td>
+          <td>$3.00–4.50</td>
+          <td>$1.80–2.80</td>
+          <td>$1.20–1.90</td>
+          <td>$0.80–2.00</td>
+          <td>Fine-tuning, inference</td>
+        </tr>
+        <tr>
+          <td><strong>L40S 48GB</strong></td>
+          <td>AWS/Azure</td>
+          <td>$1.50–2.20</td>
+          <td>$0.90–1.40</td>
+          <td>$0.60–0.90</td>
+          <td>$0.50–1.00</td>
+          <td>Inference, light fine-tuning</td>
+        </tr>
+        <tr>
+          <td><strong>T4 16GB</strong></td>
+          <td>All 3</td>
+          <td>$0.35–0.50</td>
+          <td>$0.20–0.32</td>
+          <td>$0.14–0.22</td>
+          <td>$0.10–0.25</td>
+          <td>Small model inference, dev/test</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Spot Instance Gotcha</strong>
+    <p>Spot/preemptible GPUs are interrupted with 2 minutes notice (AWS) or 30 seconds (GCP). Training runs must implement robust checkpointing or they lose all progress. Suitable for stateless inference, fault-tolerant batch workloads, and hyperparameter search — not for production training runs without careful engineering.</p>
+  </div>
+
+  <h2>GPU Utilization Math: The Real Cost of Compute</h2>
+  <p>Raw GPU hourly rates are misleading. The true cost of AI compute depends critically on utilization — what percentage of the GPU's theoretical performance is actually being used. Poor utilization multiplies effective cost by 2–5×.</p>
+
+  <div class="math-block">
+<span class="section">GPU Utilization Economics</span>
+<span class="comment">// Scenario: Training a 7B parameter LLM on 8× H100 cluster</span>
+<span class="comment">// On-demand cost: 8 × $6.00/hr = $48/hr</span>
+
+Theoretical H100 MFU (Model FLOP Utilization):
+  Peak theoretical:    312 TFLOPS (BF16)
+  State-of-the-art:    ~45–55% MFU (GPT-3 reported ~50%)
+  Typical enterprise:  ~30–40% MFU
+  Poor implementation: ~10–20% MFU
+
+<span class="comment">// Effect on training cost for 1T token training run</span>
+Training compute:  ~1.4 × 10^23 FLOPs (7B model, 1T tokens)
+
+At 50% MFU:  ~$150k in compute cost
+At 35% MFU:  ~$214k in compute cost (1.43× more)
+At 20% MFU:  ~$375k in compute cost (2.5× more)
+
+<span class="comment">// Inference utilization (separate concern)</span>
+GPU batch utilization:
+  Ideal (batched, high QPS): 70–90% GPU util
+  Typical production:        40–60%
+  Underloaded (dev/test):    5–15%
+
+<span class="comment">// Rule of thumb for cost modeling</span>
+<span class="result">Effective $/token = (GPU$/hr × hours) / (tokens_generated × actual_util)</span>
+<span class="warn">Low utilization is the #1 hidden cost in enterprise AI deployments</span>
+  </div>
+
+  <h3>Batch Inference: The Economics of Token Generation</h3>
+
+  <div class="math-block">
+<span class="section">Inference Cost Model: GPT-4o class model (70B params) on H100</span>
+<span class="comment">// H100 inference throughput estimates</span>
+H100 peak throughput (FP8, batch=64): ~10,000–15,000 tokens/sec
+H100 peak throughput (FP16, batch=64): ~5,000–8,000 tokens/sec
+Real-world (variable batch, 40% util): ~2,000–4,000 tokens/sec
+
+<span class="comment">// Single H100 economics at $3/hr reserved</span>
+GPU cost per second:    $3.00 / 3600 = $0.00083/sec
+Tokens per second:      3,000 (mid estimate)
+Cost per 1,000 tokens:  ($0.00083 / 3,000) × 1,000 = ~$0.00028
+
+<span class="comment">// Cloud API markup to end customer</span>
+OpenAI GPT-4o (est. H100 cost):  ~$0.0003–0.0008 per 1k tokens
+OpenAI GPT-4o list price:        $0.005 per 1k input tokens
+Implied gross margin:             ~85–94%
+
+<span class="comment">// But model servers have overhead: routing, API infra, safety, monitoring</span>
+More realistic API margin:        60–75%
+<span class="result">Insight: Foundation model APIs are extremely high-margin at scale</span>
+  </div>
+
+  <h2>The Emerging Compute Market: Coreweave, Lambda, Vast.ai</h2>
+  <p>A new category of "GPU cloud" companies emerged to serve the AI boom — independent compute providers with fewer restrictions, faster provisioning, and sometimes lower prices than hyperscalers. These companies matter both as infrastructure enablers and as alternative investment vectors.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Provider</th><th>Type</th><th>GPU Focus</th><th>Valuation / Status</th><th>Key Customers</th><th>Investment Angle</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>CoreWeave</strong></td>
+          <td>GPU Cloud</td>
+          <td>H100/H200, large clusters</td>
+          <td>$19B (pre-IPO 2024)</td>
+          <td>Microsoft, Inflection, Stability</td>
+          <td><span class="badge high">IPO 2025</span></td>
+        </tr>
+        <tr>
+          <td><strong>Lambda Labs</strong></td>
+          <td>GPU Cloud</td>
+          <td>H100, A100, H200</td>
+          <td>$1.5B valuation</td>
+          <td>ML researchers, startups</td>
+          <td>Developer-focused moat</td>
+        </tr>
+        <tr>
+          <td><strong>Vast.ai</strong></td>
+          <td>GPU Marketplace</td>
+          <td>Consumer GPUs + enterprise</td>
+          <td>Private, early stage</td>
+          <td>Hobbyists, researchers</td>
+          <td>Spot compute arbitrage</td>
+        </tr>
+        <tr>
+          <td><strong>Together AI</strong></td>
+          <td>Inference Cloud</td>
+          <td>H100 clusters</td>
+          <td>$1.25B valuation</td>
+          <td>OSS model users</td>
+          <td>Open-source inference bet</td>
+        </tr>
+        <tr>
+          <td><strong>Crusoe Energy</strong></td>
+          <td>GPU Cloud</td>
+          <td>H100, green power focus</td>
+          <td>$1B+ valuation</td>
+          <td>AI labs, enterprises</td>
+          <td>Stranded energy + AI compute</td>
+        </tr>
+        <tr>
+          <td><strong>Nebius (Yandex)</strong></td>
+          <td>GPU Cloud</td>
+          <td>H100, European DC focus</td>
+          <td>~$4B (NASDAQ listed)</td>
+          <td>EU AI companies</td>
+          <td>Sovereign AI infrastructure</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Why GPU Clouds Exist (And the Hyperscaler Response)</strong>
+    <p>GPU clouds emerged because: (1) hyperscalers had GPU supply constraints 2022–2024; (2) hyperscalers required full-stack commitment (database, networking, IAM); (3) pricing was opaque. The risk: hyperscalers are rapidly closing the gap — longer-term reserved capacity, simpler GPU-only offerings, and supply normalization all compress the GPU cloud moat.</p>
+  </div>
+
+  <h2>NVIDIA Competitive Positioning</h2>
+  <p>Understanding whether NVIDIA's premium is sustainable requires analyzing the competitive dynamics across training vs. inference, and near-term vs. long-term.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Dimension</th><th>NVIDIA Position</th><th>Key Threat</th><th>Threat Timeline</th><th>Assessment</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Training (frontier)</strong></td>
+          <td>Dominant — H100/B200 standard</td>
+          <td>Google TPU v5p (internal)</td>
+          <td>2–3 years for external access</td>
+          <td><span class="badge high">STRONG</span></td>
+        </tr>
+        <tr>
+          <td><strong>Inference (large models)</strong></td>
+          <td>Strong — memory BW advantage</td>
+          <td>AMD MI300X (192GB HBM)</td>
+          <td>Now — ROCm maturity is gating factor</td>
+          <td><span class="badge med">MODERATE</span></td>
+        </tr>
+        <tr>
+          <td><strong>Inference (small models)</strong></td>
+          <td>Moderate — overkill for small models</td>
+          <td>AWS Inferentia, Google TPU</td>
+          <td>Now — already competitive</td>
+          <td><span class="badge med">MODERATE</span></td>
+        </tr>
+        <tr>
+          <td><strong>CUDA Software Stack</strong></td>
+          <td>Near-monopoly</td>
+          <td>ROCm + HIP (AMD)</td>
+          <td>3–5 years to material threat</td>
+          <td><span class="badge high">STRONG</span></td>
+        </tr>
+        <tr>
+          <td><strong>Hyperscaler Custom Silicon</strong></td>
+          <td>Still buys NVIDIA too</td>
+          <td>Trainium2, TPU, Maia</td>
+          <td>Gradual — 3–7 years to 30% displacement</td>
+          <td><span class="badge med">MANAGEABLE</span></td>
+        </tr>
+        <tr>
+          <td><strong>Pricing Power</strong></td>
+          <td>70%+ gross margins</td>
+          <td>Competition + customer alternatives</td>
+          <td>2–3 years before margin pressure</td>
+          <td><span class="badge med">WATCH</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="math-block">
+<span class="section">NVIDIA Valuation Framework (2024–2025)</span>
+<span class="comment">// Key financial metrics</span>
+FY2025 Revenue (est.):    ~$130B
+FY2025 Data Center Rev:   ~$110B (85% of total)
+Gross Margin:             ~74–75%
+Operating Margin:         ~55–60%
+Free Cash Flow:           ~$60B+ annually
+
+<span class="comment">// Growth drivers</span>
+Training spend:           ~$40B annually, growing
+Inference scaling:        multi-year secular tailwind
+Networking (Spectrum-X):  $5–10B+ incremental
+Software (NIM, CUDA):     just beginning to monetize
+
+<span class="comment">// Valuation at different revenue multiples</span>
+At 20× FY26 revenue ($180B est.):  ~$3.6T market cap
+At 15× FY26 revenue ($180B est.):  ~$2.7T market cap
+At 10× FY26 revenue ($180B est.):  ~$1.8T market cap
+
+<span class="comment">// Bear case: AMD ROCm + custom silicon takes 25% share by 2027</span>
+Bear case FY27 revenue:   ~$140B
+Bear case EV/Rev 10×:     ~$1.4T market cap
+
+<span class="result">Key debate: Is NVIDIA a cyclical chip company (10× P/S) or a platform company (20× P/S)?</span>
+  </div>
+
+  <h2>The Inference Scaling Thesis</h2>
+  <p>The next phase of GPU demand may be even larger than the training phase. As models shift from being trained to being deployed at scale, inference compute requirements grow with user adoption — and "test-time compute" techniques (chain-of-thought, reasoning, search) multiply inference demand further.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>📈 Test-Time Compute Scaling</h4>
+      <p style="font-size:13px;">Models like OpenAI o1/o3 and Google Gemini Thinking use extended inference (reasoning chains) to improve quality. This multiplies GPU demand per query by 10–100×. Every improvement in reasoning capability triggers more inference compute demand.</p>
+    </div>
+    <div class="info-card">
+      <h4>🤖 AI Agents</h4>
+      <p style="font-size:13px;">Agentic workflows execute 5–50 LLM calls per task (vs. 1 for simple chat). As agents proliferate in enterprise workflows, inference volume grows non-linearly with agent adoption. Each "background agent" running continuously represents persistent GPU demand.</p>
+    </div>
+    <div class="info-card">
+      <h4>🌐 Multimodal Expansion</h4>
+      <p style="font-size:13px;">Video understanding, image generation, speech-to-text at scale all require different GPU profiles but collectively expand the addressable inference market. Video inference in particular is compute-intensive — one video minute ≈ 1,000 image frames.</p>
+    </div>
+    <div class="info-card">
+      <h4>📱 On-Device AI</h4>
+      <p style="font-size:13px;">Apple M4, Qualcomm Snapdragon X — on-device inference reduces some cloud GPU demand for simple queries. But offloads only the simplest tasks; complex reasoning, large model calls still require cloud. Net effect on cloud GPU demand: modest reduction.</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Investment Signal: Inference > Training Long-Term</strong>
+    <p>Training is a one-time (or periodic) cost per model. Inference is recurring and scales with users. As AI penetration increases, inference compute grows continuously. The secular GPU demand story persists even when hyperscaler training capex decelerates — because inference spend accelerates. This is the most important structural tailwind for GPU demand through 2030.</p>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-8-1-hyperscaler-race.html">← 8.1 Hyperscaler Race</a>
+    <a href="module-8-3-datacenter-architecture.html" class="next">8.3 Data Center Architecture →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

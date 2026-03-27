@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 7: Enterprise AI — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --card: #16161c;
+    --border: #1e1e28;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --teal: #00ccaa;
+    --teal-dim: rgba(0,204,170,.08);
+    --teal-border: rgba(0,204,170,.2);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}
+  .nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+
+  .hero{padding:72px 40px 56px;max-width:900px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:700;line-height:1.1;letter-spacing:-1.5px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75;margin-bottom:40px}
+
+  .kpi-strip{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:48px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:140px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.65rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.75rem;color:var(--muted);margin-top:5px}
+
+  /* ADOPTION LADDER SVG */
+  .diagram-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:48px;overflow-x:auto}
+
+  /* SUB-MODULE GRID */
+  h2.section{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:24px}
+  .sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;margin-bottom:56px}
+  .sub-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;transition:border-color .2s;position:relative}
+  .sub-card:hover{border-color:var(--teal-border)}
+  .sub-card a{color:inherit;display:block;text-decoration:none}
+  .sub-card a:hover{text-decoration:none}
+  .card-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--teal);opacity:.7;margin-bottom:8px}
+  .sub-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin-bottom:8px;color:var(--text)}
+  .sub-card p{font-size:.87rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:.68rem;padding:3px 8px;border-radius:5px;background:rgba(0,204,170,.06);border:1px solid rgba(0,204,170,.15);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .arrow-badge{position:absolute;top:24px;right:22px;color:var(--teal);font-size:1rem;opacity:.5;transition:opacity .2s}
+  .sub-card:hover .arrow-badge{opacity:1}
+
+  /* PREREQS */
+  .prereq-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 24px;display:flex;align-items:center;gap:16px;margin-bottom:48px;flex-wrap:wrap}
+  .prereq-label{font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}
+  .prereq-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .ptag{font-size:.75rem;padding:4px 12px;border-radius:6px;background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.18);color:#00e87a;font-family:'Space Grotesk',sans-serif;font-weight:600}
+
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:900px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 36px}.sub-grid{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="module-08-cloud-infrastructure.html" style="color:#4477ff;border-color:rgba(68,119,255,.25);background:rgba(68,119,255,.07);">M8: Cloud Infra →</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7 · Enterprise AI</div>
+  <h1>AI Meets the<br><em>Enterprise</em></h1>
+  <p class="hero-sub">How large organizations adopt, govern, and deploy AI at scale — and why the $500B enterprise software market is being repriced. From CIO decision frameworks to AI governance, vendor landscapes to ROI modeling.</p>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-val">92%</div><div class="kpi-label">Fortune 500 using AI tools (2024)</div></div>
+    <div class="kpi"><div class="kpi-val">$500B</div><div class="kpi-label">Enterprise AI software TAM 2028E</div></div>
+    <div class="kpi"><div class="kpi-val">18mo</div><div class="kpi-label">Avg. enterprise AI pilot-to-production</div></div>
+    <div class="kpi"><div class="kpi-val">$4.6T</div><div class="kpi-label">Potential annual AI productivity value (McKinsey)</div></div>
+    <div class="kpi"><div class="kpi-val">67%</div><div class="kpi-label">Enterprises cite data quality as top AI blocker</div></div>
+  </div>
+
+  <div class="diagram-wrap">
+    <svg width="800" height="190" viewBox="0 0 800 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr7" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#00ccaa"/>
+        </marker>
+      </defs>
+      <!-- Enterprise AI Adoption Ladder -->
+      <text x="400" y="18" text-anchor="middle" fill="#666680" font-family="Space Grotesk" font-size="12" font-weight="600" letter-spacing="1">ENTERPRISE AI ADOPTION LADDER</text>
+
+      <!-- Five stages as ascending steps -->
+      <!-- Stage 1 -->
+      <rect x="20" y="145" width="130" height="38" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="85" y="159" text-anchor="middle" fill="#888890" font-family="Space Grotesk" font-size="10" font-weight="600">STAGE 1</text>
+      <text x="85" y="174" text-anchor="middle" fill="#666680" font-family="Inter" font-size="10">Exploration</text>
+      <text x="85" y="140" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">Pilots, shadow IT</text>
+
+      <!-- Stage 2 -->
+      <rect x="175" y="115" width="130" height="38" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="240" y="129" text-anchor="middle" fill="#888890" font-family="Space Grotesk" font-size="10" font-weight="600">STAGE 2</text>
+      <text x="240" y="144" text-anchor="middle" fill="#666680" font-family="Inter" font-size="10">Deployment</text>
+      <text x="240" y="110" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">1–3 use cases in prod</text>
+
+      <!-- Stage 3 -->
+      <rect x="330" y="85" width="130" height="38" rx="6" fill="#1e1e2c" stroke="#333348" stroke-width="1"/>
+      <text x="395" y="99" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">STAGE 3</text>
+      <text x="395" y="114" text-anchor="middle" fill="#aaaabc" font-family="Inter" font-size="10">Scaling</text>
+      <text x="395" y="80" text-anchor="middle" fill="#777790" font-family="Inter" font-size="9">AI platform + governance</text>
+
+      <!-- Stage 4 -->
+      <rect x="485" y="55" width="130" height="38" rx="6" fill="rgba(0,204,170,.08)" stroke="rgba(0,204,170,.2)" stroke-width="1"/>
+      <text x="550" y="69" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="10" font-weight="600">STAGE 4</text>
+      <text x="550" y="84" text-anchor="middle" fill="#00ccaa" font-family="Inter" font-size="10">Transformation</text>
+      <text x="550" y="50" text-anchor="middle" fill="#00aa88" font-family="Inter" font-size="9">AI-native workflows</text>
+
+      <!-- Stage 5 -->
+      <rect x="640" y="28" width="140" height="38" rx="6" fill="rgba(0,204,170,.12)" stroke="rgba(0,204,170,.3)" stroke-width="1.5"/>
+      <text x="710" y="42" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="10" font-weight="700">STAGE 5</text>
+      <text x="710" y="57" text-anchor="middle" fill="#00ccaa" font-family="Inter" font-size="10">AI-Native Org</text>
+      <text x="710" y="23" text-anchor="middle" fill="#00ccaa" font-family="Inter" font-size="9">Competitive moat</text>
+
+      <!-- Arrow between stages -->
+      <line x1="152" y1="160" x2="173" y2="133" stroke="#00ccaa" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr7)"/>
+      <line x1="307" y1="130" x2="328" y2="103" stroke="#00ccaa" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr7)"/>
+      <line x1="462" y1="100" x2="483" y2="73" stroke="#00ccaa" stroke-width="1.5" marker-end="url(#arr7)"/>
+      <line x1="617" y1="72" x2="638" y2="47" stroke="#00ccaa" stroke-width="1.5" marker-end="url(#arr7)"/>
+
+      <!-- % of Fortune 500 at each stage -->
+      <text x="85" y="188" text-anchor="middle" fill="#444458" font-family="JetBrains Mono" font-size="9">~35%</text>
+      <text x="240" y="188" text-anchor="middle" fill="#444458" font-family="JetBrains Mono" font-size="9">~40%</text>
+      <text x="395" y="188" text-anchor="middle" fill="#666680" font-family="JetBrains Mono" font-size="9">~18%</text>
+      <text x="550" y="188" text-anchor="middle" fill="#00aa88" font-family="JetBrains Mono" font-size="9">~6%</text>
+      <text x="710" y="188" text-anchor="middle" fill="#00ccaa" font-family="JetBrains Mono" font-size="9">~1%</text>
+      <text x="5" y="188" fill="#444458" font-family="Inter" font-size="9">F500:</text>
+    </svg>
+  </div>
+
+  <div class="prereq-bar">
+    <div class="prereq-label">Prerequisites</div>
+    <div class="prereq-tags">
+      <span class="ptag">M4: Foundation Models</span>
+      <span class="ptag">M5: Training & MLOps</span>
+      <span class="ptag">M6: Applications</span>
+    </div>
+  </div>
+
+  <h2 class="section">Module 7 Sub-Modules</h2>
+  <div class="sub-grid">
+
+    <div class="sub-card">
+      <a href="module-7-1-adoption-strategy.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.1</div>
+        <h3>Enterprise Adoption & Strategy</h3>
+        <p>The 5-stage adoption ladder, CIO decision frameworks, change management, AI center of excellence design, and the organizational dynamics of enterprise AI transformation.</p>
+        <div class="tag-row">
+          <span class="tag">Adoption Ladder</span>
+          <span class="tag">AI CoE</span>
+          <span class="tag">Change Mgmt</span>
+          <span class="tag">CIO Strategy</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-7-2-security-governance.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.2</div>
+        <h3>AI Security, Privacy & Governance</h3>
+        <p>Data privacy in AI deployments, model security (prompt injection, jailbreaking, data poisoning), responsible AI frameworks, and emerging global AI regulation landscape.</p>
+        <div class="tag-row">
+          <span class="tag">AI Governance</span>
+          <span class="tag">EU AI Act</span>
+          <span class="tag">Data Privacy</span>
+          <span class="tag">Red Teaming</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-7-3-platform-landscape.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.3</div>
+        <h3>Enterprise AI Platform Landscape</h3>
+        <p>Microsoft Copilot, Google Workspace AI, Salesforce Einstein, ServiceNow AI, SAP Joule — how incumbent software platforms are AI-enabling their suites and what it means for pure-play AI vendors.</p>
+        <div class="tag-row">
+          <span class="tag">Microsoft Copilot</span>
+          <span class="tag">Salesforce Einstein</span>
+          <span class="tag">Google Workspace</span>
+          <span class="tag">ServiceNow</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-7-4-build-vs-buy.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.4</div>
+        <h3>Build vs. Buy — AI Vendor Evaluation</h3>
+        <p>The enterprise AI procurement decision tree: when to fine-tune your own models, when to use APIs, when to buy vertical SaaS, and how to evaluate AI vendors on model quality, security, and total cost.</p>
+        <div class="tag-row">
+          <span class="tag">Build vs Buy</span>
+          <span class="tag">Vendor RFP</span>
+          <span class="tag">TCO Analysis</span>
+          <span class="tag">Model Eval</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-7-5-roi-business-case.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.5</div>
+        <h3>AI ROI & Business Case Construction</h3>
+        <p>How to model the financial impact of enterprise AI deployments — productivity uplift math, cost avoidance calculations, time-to-value, and building a CFO-ready business case with realistic assumptions.</p>
+        <div class="tag-row">
+          <span class="tag">ROI Modeling</span>
+          <span class="tag">Productivity Math</span>
+          <span class="tag">Cost Avoidance</span>
+          <span class="tag">Business Case</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-7-6-enterprise-investment.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">7.6</div>
+        <h3>Enterprise AI Investment Framework</h3>
+        <p>Investment thesis for enterprise AI — incumbent re-rating vs. AI-native disruption, platform vs. point solution dynamics, evaluating AI feature revenue vs. AI-native ARR, and portfolio positioning.</p>
+        <div class="tag-row">
+          <span class="tag">Incumbent Re-rating</span>
+          <span class="tag">AI-Native vs Legacy</span>
+          <span class="tag">Platform Dynamics</span>
+          <span class="tag">Portfolio Thesis</span>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-06-applications.html">← Module 6: Applications</a>
+  <a href="module-7-1-adoption-strategy.html">Start Module 7 →</a>
+</div>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

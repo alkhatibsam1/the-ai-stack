@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.1 Enterprise AI Adoption & Strategy — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}
+  .nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px;color:var(--text)}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}
+  p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-teal{background:rgba(0,204,170,.1);color:var(--teal);border:1px solid rgba(0,204,170,.2)}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .diagram-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:10px;padding:24px;margin:24px 0;overflow-x:auto}
+  .stage-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:24px 0}
+  .stage-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 14px;text-align:center;transition:border-color .2s}
+  .stage-card.active{border-color:var(--teal-border);background:var(--teal-dim)}
+  .stage-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--teal);margin-bottom:6px}
+  .stage-card h4{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:6px}
+  .stage-card p{font-size:.75rem;color:var(--muted);margin:0}
+  .stage-pct{font-family:'Space Grotesk',sans-serif;font-size:.72rem;color:var(--teal);margin-top:8px;font-weight:600}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+  .col-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .col-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--teal);margin-bottom:8px}
+  .col-card p{font-size:.82rem;color:var(--muted);margin:0}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.stage-grid{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.1 · Enterprise AI Adoption & Strategy</div>
+  <h1>From Pilot to<br><em>Transformation</em></h1>
+  <p class="hero-sub">Why 70% of enterprise AI pilots fail to reach production — and how the 30% that succeed build AI into organizational infrastructure that compounds over time.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">70%</div><div class="kpi-label">AI pilots that never reach production</div></div>
+    <div class="kpi"><div class="kpi-val">18mo</div><div class="kpi-label">Avg pilot-to-production timeline</div></div>
+    <div class="kpi"><div class="kpi-val">3.4×</div><div class="kpi-label">Revenue growth: AI leaders vs. laggards</div></div>
+    <div class="kpi"><div class="kpi-val">$900B</div><div class="kpi-label">Annual AI value from knowledge work (McKinsey)</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Five-Stage Adoption Ladder</h2>
+  <p>Enterprise AI adoption follows a predictable progression. Most large organizations are currently at Stage 1–2; the gap between Stage 2 (deployed) and Stage 3 (scaled) is where the majority of AI investment is lost. Understanding which stage a company occupies is the first step in any enterprise AI strategy assessment.</p>
+
+  <div class="stage-grid">
+    <div class="stage-card">
+      <div class="stage-num">STAGE 1</div>
+      <h4>Exploration</h4>
+      <p>Ad hoc pilots, shadow IT AI tools, no governance. Individual teams experiment independently.</p>
+      <div class="stage-pct">~35% of F500</div>
+    </div>
+    <div class="stage-card">
+      <div class="stage-num">STAGE 2</div>
+      <h4>Deployment</h4>
+      <p>1–3 use cases in production. Proof of concept validated. No enterprise-wide strategy.</p>
+      <div class="stage-pct">~40% of F500</div>
+    </div>
+    <div class="stage-card active">
+      <div class="stage-num">STAGE 3</div>
+      <h4>Scaling</h4>
+      <p>AI platform + governance in place. Cross-functional AI program. 10+ use cases live.</p>
+      <div class="stage-pct">~18% of F500</div>
+    </div>
+    <div class="stage-card active">
+      <div class="stage-num">STAGE 4</div>
+      <h4>Transformation</h4>
+      <p>AI-native workflows across business units. Workforce restructured around AI augmentation.</p>
+      <div class="stage-pct">~6% of F500</div>
+    </div>
+    <div class="stage-card active">
+      <div class="stage-num">STAGE 5</div>
+      <h4>AI-Native</h4>
+      <p>AI embedded in strategy, products, and operations. Sustainable competitive moat.</p>
+      <div class="stage-pct">~1% of F500</div>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// Why Pilots Fail — The "Valley of Death" (Stage 2 → 3)</span>
+
+<span class="highlight">Top reasons enterprise AI pilots don't reach production:</span>
+
+  1. Data quality issues         67%   <span class="bad">✗ "Our CRM data is too messy to use"</span>
+  2. No clear ROI measurement    54%   <span class="bad">✗ "Hard to quantify productivity gains"</span>
+  3. Integration complexity      48%   <span class="bad">✗ "Can't connect to our ERP/CRM systems"</span>
+  4. Security / compliance risk  44%   <span class="bad">✗ "Legal won't approve sending data to OpenAI"</span>
+  5. Change management failure   41%   <span class="bad">✗ "Employees don't trust or use the tool"</span>
+  6. Lack of AI talent           38%   <span class="bad">✗ "No one to maintain or improve the model"</span>
+  7. Vendor/model lock-in fear   31%   <span class="bad">✗ "What happens if OpenAI changes pricing?"</span>
+
+<span class="highlight">What Stage 3+ companies do differently:</span>
+  <span class="good">✓</span> Central AI platform team owns data pipelines and model serving
+  <span class="good">✓</span> Use case portfolio managed like an investment portfolio (kill losers fast)
+  <span class="good">✓</span> AI governance committee with CISO, CLO, CDO, CHRO representation
+  <span class="good">✓</span> Dedicated change management and AI literacy training programs
+  <span class="good">✓</span> Clear "AI-ready data" certification criteria before pilots begin
+  </div>
+
+  <h2>The AI Center of Excellence (CoE)</h2>
+  <p>The AI Center of Excellence is the organizational unit responsible for scaling AI from pilots to enterprise-wide deployment. The most effective CoE structures are "hub-and-spoke" — a central platform team that builds shared infrastructure and tooling, combined with embedded AI product managers in each business unit.</p>
+
+  <div class="diagram-wrap">
+    <svg width="720" height="260" viewBox="0 0 720 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="coe-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="rgba(0,204,170,.6)"/>
+        </marker>
+      </defs>
+      <!-- Central Hub -->
+      <rect x="270" y="95" width="180" height="70" rx="8" fill="rgba(0,204,170,.1)" stroke="rgba(0,204,170,.35)" stroke-width="1.5"/>
+      <text x="360" y="124" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="12" font-weight="700">AI CoE HUB</text>
+      <text x="360" y="140" text-anchor="middle" fill="#00aa88" font-family="Inter" font-size="10">Platform · Governance · Talent</text>
+      <text x="360" y="154" text-anchor="middle" fill="#009977" font-family="Inter" font-size="9">Data Infra · Model Library · Standards</text>
+
+      <!-- Spokes — Business Units -->
+      <!-- Left spokes -->
+      <rect x="20" y="30" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="90" y="50" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Finance AI</text>
+      <text x="90" y="65" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">FP&A automation, fraud</text>
+      <line x1="162" y1="55" x2="268" y2="115" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <rect x="20" y="105" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="90" y="125" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">HR / People AI</text>
+      <text x="90" y="140" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Recruiting, L&D, workforce</text>
+      <line x1="162" y1="130" x2="268" y2="130" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <rect x="20" y="180" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="90" y="200" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Legal / Compliance</text>
+      <text x="90" y="215" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Contract review, reg filing</text>
+      <line x1="162" y1="205" x2="268" y2="148" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <!-- Right spokes -->
+      <rect x="560" y="30" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="630" y="50" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Product / Engineering</text>
+      <text x="630" y="65" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">AI features, coding AI</text>
+      <line x1="558" y1="55" x2="452" y2="115" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <rect x="560" y="105" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="630" y="125" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Customer Success</text>
+      <text x="630" y="140" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Support AI, CX analytics</text>
+      <line x1="558" y1="130" x2="452" y2="130" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <rect x="560" y="180" width="140" height="50" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="630" y="200" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Sales & Marketing</text>
+      <text x="630" y="215" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Lead scoring, content AI</text>
+      <line x1="558" y1="205" x2="452" y2="148" stroke="rgba(0,204,170,.35)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#coe-arr)"/>
+
+      <!-- Embedded AI PMs label -->
+      <text x="360" y="245" text-anchor="middle" fill="#445566" font-family="Inter" font-size="10">Each BU has an embedded AI Product Manager who owns use case portfolio and CoE coordination</text>
+    </svg>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>CoE Role</th><th>Responsibility</th><th>Reports To</th><th>Key Output</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Chief AI Officer (CAIO)</strong></td><td>AI strategy, board-level reporting, external AI partnerships</td><td>CEO / Board</td><td>AI roadmap, risk framework</td></tr>
+        <tr><td><strong>AI Platform Lead</strong></td><td>Model serving, vector DB, MLOps infra, internal AI tooling</td><td>CAIO / CTO</td><td>Internal AI platform</td></tr>
+        <tr><td><strong>AI Governance Lead</strong></td><td>Responsible AI policy, EU AI Act compliance, model auditing</td><td>CAIO / CLO</td><td>AI policy & audit reports</td></tr>
+        <tr><td><strong>Embedded AI PM (×BU)</strong></td><td>Use case discovery, stakeholder alignment, ROI tracking</td><td>BU Head + CAIO dotted line</td><td>Use case pipeline</td></tr>
+        <tr><td><strong>AI Enablement Lead</strong></td><td>Training programs, AI literacy, prompt engineering playbooks</td><td>CHRO / CAIO</td><td>Workforce AI adoption</td></tr>
+        <tr><td><strong>ML Engineer (×2–5)</strong></td><td>Fine-tuning, RAG pipelines, evaluation frameworks</td><td>AI Platform Lead</td><td>Production AI systems</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Use Case Prioritization Framework</h2>
+  <p>Not all AI use cases are worth pursuing. The most effective enterprise AI programs treat their use case portfolio like a venture fund — prioritizing high-impact, high-feasibility projects and killing low-conviction pilots quickly. The "AI Use Case Matrix" maps impact vs. feasibility.</p>
+
+  <div class="math-block">
+<span class="comment">// AI Use Case Scoring — Priority Matrix</span>
+
+<span class="highlight">Score each candidate use case (1–5 on each dimension):</span>
+
+  Dimension             Weight   Score    Weighted
+  ─────────────────────────────────────────────────
+  Business Impact         30%    × 1–5  = 0.3–1.5
+    (revenue, cost, risk)
+  Implementation Speed    20%    × 1–5  = 0.2–1.0
+    (weeks vs. months)
+  Data Readiness          20%    × 1–5  = 0.2–1.0
+    (clean, accessible, labeled)
+  AI Feasibility          15%    × 1–5  = 0.15–0.75
+    (proven AI task type)
+  User Adoption Ease      15%    × 1–5  = 0.15–0.75
+    (workflow disruption level)
+  ─────────────────────────────────────────────────
+  Max Score:              100%            5.0
+
+<span class="highlight">Priority Tiers:</span>
+  4.0–5.0:  <span class="good">Flagship (start immediately)</span>
+  3.0–3.9:  <span class="warn">Pipeline (build toward)</span>
+  2.0–2.9:  Research (need more data)
+  &lt;2.0:    <span class="bad">Deprioritize (not now)</span>
+
+<span class="highlight">Quick-win use cases (almost always score high):</span>
+  Document summarization:  impact=4, speed=5, data=5  → <span class="good">4.5 — start now</span>
+  Meeting notes / action items: same profile           → <span class="good">4.3 — start now</span>
+  First-draft content generation: speed=5, data=4     → <span class="good">4.1 — start now</span>
+  Customer support triage: impact=4, adoption=3       → <span class="warn">3.7 — pipeline</span>
+  Autonomous contract negotiation: feasibility=2      → <span class="bad">2.2 — not yet</span>
+  </div>
+
+  <h2>The CIO Decision Framework</h2>
+  <p>CIOs face five core decisions when deploying enterprise AI. Each decision involves trade-offs between speed, control, cost, and vendor risk. Understanding these decisions helps predict enterprise software purchasing behavior — and which vendors win enterprise contracts.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Decision</th><th>Options</th><th>Trade-off</th><th>Current Enterprise Preference</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Model hosting</strong></td>
+          <td>Public API / Private cloud / On-premise</td>
+          <td>Cost & speed vs. data sovereignty</td>
+          <td><span class="badge badge-teal">Private cloud (Azure/AWS/GCP VPC)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Model selection</strong></td>
+          <td>Single vendor / Multi-model / Open-source self-hosted</td>
+          <td>Simplicity vs. best-of-breed vs. cost</td>
+          <td><span class="badge badge-amber">Multi-model (primary + fallback)</span></td>
+        </tr>
+        <tr>
+          <td><strong>AI procurement</strong></td>
+          <td>Platform license / Point solutions / Build internal</td>
+          <td>Integration vs. best-in-class vs. control</td>
+          <td><span class="badge badge-teal">Platform (via existing MSFT/Salesforce/SAP)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Data governance</strong></td>
+          <td>Allow model training on data / No training / Synthetic only</td>
+          <td>Performance improvement vs. IP risk</td>
+          <td><span class="badge badge-amber">No training (contractual opt-out)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Workforce strategy</strong></td>
+          <td>Augment / Partially automate / Full automation</td>
+          <td>Change management vs. ROI maximization</td>
+          <td><span class="badge badge-teal">Augment (AI copilot model, near-term)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Change Management — The Human Layer</h2>
+  <p>The most common failure mode in enterprise AI is not technical — it is human. Employees who fear job displacement, middle managers who feel disintermediated, and legal teams who default to "no" are the real blockers. Effective enterprise AI programs treat adoption as a product launch with dedicated user research and feedback loops.</p>
+
+  <div class="three-col">
+    <div class="col-card">
+      <h4>AI Literacy Programs</h4>
+      <p>Microsoft's AI Skills Initiative trained 2.5M people in 2024. Google's AI Essentials certificate. Internal "prompt engineering" workshops for each job function. Goal: every knowledge worker uses at least one AI tool daily within 12 months.</p>
+    </div>
+    <div class="col-card">
+      <h4>AI Champion Network</h4>
+      <p>Identify 1–2 enthusiastic early adopters in each team to become internal AI ambassadors. Champions provide peer support, collect feedback, and demonstrate real workflow changes. More effective than top-down mandates.</p>
+    </div>
+    <div class="col-card">
+      <h4>Fear Mitigation</h4>
+      <p>Job security fears are the #1 adoption blocker. Best practice: communicate that AI handles tasks, not roles. Redeploy saved time to higher-value work. Example: JPMorgan trained displaced workers in AI-adjacent roles rather than layoffs.</p>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// Enterprise AI Adoption Benchmarks — What Good Looks Like</span>
+
+<span class="highlight">Daily Active Usage (DAU) by role — Target 6 months post-launch:</span>
+
+  Knowledge workers (general):    60–70% using AI tool ≥1×/day
+  Software engineers:             75–85% (GitHub Copilot adoption is highest)
+  Customer service reps:          80–90% (AI drafts, human reviews)
+  Legal / compliance:             40–60% (higher skepticism, slower adoption)
+  Senior executives (C-suite):    30–50% (use AI for synthesis and briefings)
+
+<span class="highlight">Productivity measurement framework:</span>
+  Control group (no AI):    Track baseline task completion time × sample
+  Treatment group (AI):     Same tasks with AI tool, same sample size
+  Measure:                  Time savings, quality delta, error rate, satisfaction
+  Timeline:                 8-week randomized controlled trial → extrapolate
+  <span class="good">Typical result: 20–40% task time reduction for writing-heavy roles</span>
+  <span class="warn">Common mistake: Measuring tool adoption, not actual productivity change</span>
+  </div>
+
+  <h2>Workforce Restructuring — The Long-Term Picture</h2>
+  <p>Beyond productivity uplift, advanced AI deployment changes headcount mix — not necessarily through layoffs, but through hiring freezes that redirect AI-freed capacity. The historical analog is ATMs and bank tellers: ATMs reduced cost-per-transaction but total teller headcount rose 40% as bank branches opened more locations. AI may follow a similar path, but with a faster cycle time.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Role Category</th><th>Near-term (1–2 yr)</th><th>Medium-term (3–5 yr)</th><th>Historical Analog</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Software engineers</strong></td><td><span class="badge badge-teal">+productivity</span> (AI writes boilerplate)</td><td><span class="badge badge-amber">Headcount flat-to-down</span> as AI handles junior tasks</td><td>Excel → fewer analysts, same work volume</td></tr>
+        <tr><td><strong>Customer service</strong></td><td><span class="badge badge-teal">Tier-1 deflection</span> (chatbot handles 60%)</td><td><span class="badge badge-amber">Role redefined</span> to complex case specialist</td><td>IVR → fewer reps, but new roles</td></tr>
+        <tr><td><strong>Legal / paralegal</strong></td><td><span class="badge badge-teal">Document review faster</span></td><td><span class="badge badge-amber">Fewer paralegals</span>, more AI-native lawyers</td><td>Westlaw → fewer research associates</td></tr>
+        <tr><td><strong>Financial analysts</strong></td><td><span class="badge badge-teal">Report generation faster</span></td><td><span class="badge badge-amber">Headcount reduction</span> at junior analyst level</td><td>Bloomberg terminals → smaller research desks</td></tr>
+        <tr><td><strong>Radiologists</strong></td><td><span class="badge badge-teal">AI assists, humans confirm</span></td><td><span class="badge badge-amber">Volume increase</span> offsets productivity gains</td><td>Digital imaging → same headcount, more scans</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Investment Signal: The "AI Diffusion" Timeline</div>
+    <p>Enterprise AI adoption follows an S-curve. We are currently in the early-majority phase for horizontal tools (Copilot, coding AI) and early-adopter phase for vertical AI. The inflection point — where AI-native workflows become table stakes rather than differentiators — is estimated at 2026–2028. Companies and investors positioned in the infrastructure layer (platform, governance, data) before that inflection capture disproportionate value.</p>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-07-enterprise-ai.html">← Module 7 Hub</a>
+  <a href="module-7-2-security-governance.html">7.2 Security & Governance →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

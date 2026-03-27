@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9.4 Hyperscaler Economics — The AI Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--bg2:#16161c;--bg3:#1c1c24;--border:#1e1e28;--border2:#2a2a38;
+  --t1:#f0f0f8;--t2:#b0b0c8;--t3:#6e6e88;--lime:#aaff44;--green:#00e87a;--gold:#f5c842;
+  --cyan:#00ffff;--red:#ff4444;--purple:#9966ff;--blue:#0066ff;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.7}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:20px;height:52px;font-size:13px}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--lime)}
+.nav-bc{display:flex;gap:8px;align-items:center;color:var(--t3);margin-left:8px}
+.nav-bc .sep{color:var(--border2)}
+.nav-sections{display:flex;gap:18px;margin-left:auto}
+.nav-sections a{color:var(--t3);font-size:12px;font-weight:500;transition:color .2s}
+.nav-sections a:hover{color:var(--lime)}
+.hero{padding:60px 40px 44px;max-width:1060px;margin:0 auto}
+.mod-badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;
+  background:rgba(170,255,68,.08);border:1px solid rgba(170,255,68,.2);color:var(--lime)}
+h1{font-family:var(--font-h);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--lime)}
+.hero-sub{font-size:17px;color:var(--t2);max-width:600px;line-height:1.6}
+main{max-width:1060px;margin:0 auto;padding:0 40px 80px}
+.sec{margin-bottom:56px}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-n{font-family:var(--font-h);font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(170,255,68,.1);border:1px solid rgba(170,255,68,.2);padding:3px 10px;border-radius:12px}
+.sec-hd h2{font-family:var(--font-h);font-size:22px;font-weight:700}
+p{color:var(--t2);margin-bottom:16px;font-size:15px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.dtit{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.dsub{font-size:14px;color:var(--t2);line-height:1.6}
+.math{background:#0a0a10;border:1px solid var(--border2);border-left:3px solid var(--lime);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9}
+.math .eq{color:var(--lime)}
+.math .comment{color:var(--t3)}
+.callout{background:rgba(170,255,68,.04);border:1px solid rgba(170,255,68,.2);
+  border-radius:10px;padding:16px 20px;margin:20px 0;font-size:14px;color:var(--t2)}
+.callout strong{color:var(--lime)}
+.callout-gold{background:rgba(245,200,66,.04);border-color:rgba(245,200,66,.25)}
+.callout-gold strong{color:var(--gold)}
+.callout-red{background:rgba(255,68,68,.04);border-color:rgba(255,68,68,.25)}
+.callout-red strong{color:var(--red)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+.tbl th{text-align:left;padding:10px 14px;background:rgba(170,255,68,.06);color:var(--lime);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tbl .hl{color:var(--t1);font-weight:600}
+.tbl tr:hover td{background:rgba(170,255,68,.02)}
+/* Cloud company cards */
+.cloud-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:20px 0}
+.cloud-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px}
+.cloud-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cloud-name{font-family:var(--font-h);font-size:18px;font-weight:800}
+.cloud-ticker{font-size:12px;font-weight:700;color:var(--t3);background:var(--bg3);padding:3px 9px;border-radius:8px}
+.cloud-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cs{background:var(--bg3);border-radius:8px;padding:10px 12px}
+.cs-val{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--lime)}
+.cs-lbl{font-size:11px;color:var(--t3);margin-top:2px}
+.cloud-body{font-size:13px;color:var(--t2);line-height:1.5}
+.page-nav{display:flex;justify-content:space-between;padding:24px 0;border-top:1px solid var(--border);margin-top:40px}
+.page-nav a{font-size:14px;font-weight:600;color:var(--t3);transition:color .2s}
+.page-nav a:hover{color:var(--lime)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">⚡ The AI Stack</a>
+  <div class="nav-bc">
+    <a href="module-09-economics.html">Module 9</a>
+    <span class="sep">›</span>
+    <span style="color:var(--lime)">9.4 Hyperscaler Economics</span>
+  </div>
+  <div class="nav-sections">
+    <a href="#overview">Overview</a>
+    <a href="#aws">AWS</a>
+    <a href="#azure">Azure</a>
+    <a href="#gcp">GCP</a>
+    <a href="#capex-roic">Capex ROIC</a>
+    <a href="#investment">Investor Lens</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 9.4 · Hyperscaler Economics</div>
+  <h1>The $200B<br><span>Capex Bet</span></h1>
+  <p class="hero-sub">AWS, Azure, and GCP are each committing $50–80B/year to AI infrastructure. Understanding their P&L structures, AI revenue breakouts, and the ROIC math behind the bet is essential for evaluating the cloud sector.</p>
+</div>
+
+<main>
+  <!-- Overview -->
+  <div class="sec" id="overview">
+    <div class="sec-hd"><span class="sec-n">9.4.1</span><h2>Hyperscaler P&L: The AI Transformation</h2></div>
+    <p>The three major public cloud providers (AWS, Azure, GCP) collectively represent the most important infrastructure for AI deployment. Their financial profiles differ significantly despite surface-level similarities — and AI is affecting each differently.</p>
+
+    <div class="cloud-grid">
+      <div class="cloud-card">
+        <div class="cloud-head">
+          <span class="cloud-name" style="color:#ff9900">AWS</span>
+          <span class="cloud-ticker">AMZN</span>
+        </div>
+        <div class="cloud-stats">
+          <div class="cs"><div class="cs-val">$108B</div><div class="cs-lbl">FY2024 revenue</div></div>
+          <div class="cs"><div class="cs-val">~38%</div><div class="cs-lbl">Segment op. margin</div></div>
+          <div class="cs"><div class="cs-val">$40–50B</div><div class="cs-lbl">2025E capex</div></div>
+          <div class="cs"><div class="cs-val">~31%</div><div class="cs-lbl">Global cloud share</div></div>
+        </div>
+        <div class="cloud-body">Most profitable cloud, widening margins as AI workloads come online at higher ASPs. Amazon custom silicon (Trainium/Inferentia) reduces GPU dependency. Bedrock multi-model marketplace is the AI strategy. Generative AI contributing "several billion dollars" ARR in 2024.</div>
+      </div>
+      <div class="cloud-card">
+        <div class="cloud-head">
+          <span class="cloud-name" style="color:#00a4ef">Azure</span>
+          <span class="cloud-ticker">MSFT</span>
+        </div>
+        <div class="cloud-stats">
+          <div class="cs"><div class="cs-val">$142B</div><div class="cs-lbl">Cloud rev. FY2025E</div></div>
+          <div class="cs"><div class="cs-val">~43%</div><div class="cs-lbl">Cloud op. margin</div></div>
+          <div class="cs"><div class="cs-val">$75–80B</div><div class="cs-lbl">2025 total capex</div></div>
+          <div class="cs"><div class="cs-val">~22%</div><div class="cs-lbl">Global cloud share</div></div>
+        </div>
+        <div class="cloud-body">Highest capex intensity due to OpenAI partnership and Copilot buildout. Azure OpenAI Service is fastest-growing AI product in cloud history. Microsoft 365 Copilot adds high-margin SaaS layer on top of cloud. AI reported as ~6 points of Azure growth acceleration in FY2025.</div>
+      </div>
+      <div class="cloud-card">
+        <div class="cloud-head">
+          <span class="cloud-name" style="color:#4285f4">GCP</span>
+          <span class="cloud-ticker">GOOGL</span>
+        </div>
+        <div class="cloud-stats">
+          <div class="cs"><div class="cs-val">$43B</div><div class="cs-lbl">FY2024 revenue</div></div>
+          <div class="cs"><div class="cs-val">~12%</div><div class="cs-lbl">Segment op. margin</div></div>
+          <div class="cs"><div class="cs-val">$52–60B</div><div class="cs-lbl">2025E capex</div></div>
+          <div class="cs"><div class="cs-val">~12%</div><div class="cs-lbl">Global cloud share</div></div>
+        </div>
+        <div class="cloud-body">Lowest margin due to aggressive investment cycle. TPU custom silicon gives 2–3× cost advantage on Gemini workloads. Vertex AI is the model platform. Strong AI research heritage (DeepMind, Brain). The Search-AI conflict is the key investor risk — could cannibalize $150B+ ads business.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capex ROIC -->
+  <div class="sec" id="capex-roic">
+    <div class="sec-hd"><span class="sec-n">9.4.2</span><h2>The Capex ROIC Math — Does the Bet Pay Off?</h2></div>
+    <p>The defining financial question for the 2025–2028 period: will hyperscalers earn adequate returns on $200B+ in annual AI capex? This is the most important debate in all of tech investing.</p>
+
+    <div class="math">
+<span class="comment">// Hyperscaler AI Capex ROIC Framework</span>
+
+<span class="comment">// Combined capex: Microsoft + Amazon + Google + Meta ≈ $300B in 2025</span>
+<span class="eq">Microsoft:  $80B / year (2025 guidance)</span>
+<span class="eq">Amazon:     $75B / year (2025 guidance)</span>
+<span class="eq">Google:     $75B / year (2025 guidance)</span>
+<span class="eq">Meta:       $65B / year (2025 guidance)</span>
+<span class="eq">TOTAL:      ~$295B capex in 2025</span>
+
+<span class="comment">// Historical cloud capex ROIC (AWS 2015–2020 cycle):</span>
+<span class="eq">Capex deployed:    $50B (cumulative 2015–2018)</span>
+<span class="eq">Incremental rev:   $40B+/year by 2022 from that cohort</span>
+<span class="eq">ROIC:              ~35–40% — exceptional infrastructure returns</span>
+
+<span class="comment">// Bull case for AI cycle ROIC:</span>
+<span class="eq">$295B capex × 35% ROIC = $103B incremental revenue by 2028</span>
+<span class="comment">// Already seeing validation: Azure AI = $10B+ ARR, AWS AI = $5B+ ARR (2025)</span>
+
+<span class="comment">// Bear case: AI capex efficiency is lower than prior cloud cycle</span>
+<span class="comment">// GPUs depreciate 3× faster than servers (3yr vs 10yr useful life)</span>
+<span class="eq">$40B GPU capex × 3yr life = $13.3B/yr depreciation alone</span>
+<span class="comment">// Risk: if AI demand growth slows or prices collapse, overcapacity destroys returns</span>
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--green)">Bull Case: AI Clouds are the New AWS (2015 analog)</div>
+        <div class="dsub">AWS invested heavily in 2015–2018 when cloud adoption seemed uncertain — and earned 35–40% ROIC on that capex. AI is similarly a platform shift: every enterprise application will be rebuilt with AI. The $300B capex cohort will generate $100B+ in incremental revenue by 2028–2029. Microsoft's Copilot, Azure OpenAI, and AWS Bedrock are already growing at &gt;100% YoY. DeepSeek-style efficiency makes AI cheaper to serve → more demand → higher utilization of existing capex.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--red)">Bear Case: GPU Overcapacity Cycle</div>
+        <div class="dsub">Semiconductor cycles rhyme. Hyperscalers are committing to GPU fleets 18–24 months in advance, based on demand projections that could be wrong. Historical parallels: telco fiber overbuild (2001), cloud storage overbuild (2015–2016), crypto GPU boom-bust (2018, 2022). If demand growth disappoints or DeepSeek-style efficiency means fewer GPUs needed, utilization falls below break-even. GPU depreciation (3yr) doesn't flex — the losses are locked in.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-gold">
+      <strong>Key Watchpoint — "Capex ROIC" Quarter:</strong> Investors expect hyperscalers to begin demonstrating positive ROIC on 2023–2024 AI capex cohorts by late 2025. The specific signals: (1) Azure AI revenue growing faster than Azure overall, (2) AWS operating margin expanding despite higher AI mix, (3) GCP reaching 20%+ operating margins. Any deceleration in these metrics would spark a "capex efficiency crisis" narrative in markets.
+    </div>
+  </div>
+
+  <!-- AI Revenue Breakout -->
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-n">9.4.3</span><h2>AI Revenue Attribution — What's Real</h2></div>
+
+    <div class="math">
+<span class="comment">// Estimating AI-attributable cloud revenue (FY2025E)</span>
+
+<span class="comment">// Microsoft — most transparent:</span>
+<span class="eq">Azure OpenAI Service:   ~$8–12B ARR (fast-growing, most disclosed)</span>
+<span class="eq">M365 Copilot:          ~$3–6B ARR (12–15M seats × $30/mo)</span>
+<span class="eq">GitHub Copilot:        ~$500M–1B ARR (2–3M enterprise seats)</span>
+<span class="eq">Dynamics/Power AI:     ~$500M–1B ARR</span>
+<span class="eq">Total MSFT AI ARR:     ~$12–20B (est. FY2025)</span>
+
+<span class="comment">// Amazon — least disclosed:</span>
+<span class="eq">AWS Bedrock + AI services:  "several billion dollars" (2024), growing fast</span>
+<span class="eq">Trainium/Inferentia usage:  displacing NVIDIA → margin neutral to positive</span>
+<span class="eq">Total AWS AI ARR est:        ~$5–10B (FY2025E)</span>
+
+<span class="comment">// Google — complex due to Search risk:</span>
+<span class="eq">Vertex AI + Gemini API:     ~$3–5B ARR (est. FY2025)</span>
+<span class="eq">Workspace AI features:      ~$2–4B ARR (Google One AI Premium)</span>
+<span class="eq">Search AI (Overviews):      Incremental revenue or cannibalization? TBD</span>
+<span class="eq">Total GCP AI ARR est:        ~$5–9B (FY2025E)</span>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Company</th><th>AI Revenue Est. 2025</th><th>As % Total Rev</th><th>Key Product</th><th>Investor Debate</th></tr></thead>
+      <tbody>
+        <tr><td class="hl">Microsoft</td><td>$12–20B ARR</td><td>~10–15%</td><td>Azure OpenAI, M365 Copilot</td><td>Copilot attach rate pace vs. $80B capex</td></tr>
+        <tr><td class="hl">Amazon</td><td>$5–10B ARR</td><td>~4–7%</td><td>AWS Bedrock, Nova models</td><td>Trainium ROI, margin impact of AI mix</td></tr>
+        <tr><td class="hl">Google</td><td>$5–9B ARR</td><td>~3–5%</td><td>Vertex AI, Workspace AI</td><td>Search cannibalization risk, TPU ROIC</td></tr>
+        <tr><td class="hl">Meta</td><td>$0 (AI is cost center)</td><td>—</td><td>Llama, internal ad targeting</td><td>AI capex enabling ad revenue, not direct AI rev</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Investor Lens -->
+  <div class="sec" id="investment">
+    <div class="sec-hd"><span class="sec-n">9.4.4</span><h2>Investor Lens: Hyperscaler AI Thesis</h2></div>
+
+    <div class="g3">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Microsoft — Strongest AI Thesis</div>
+        <div class="dsub">OpenAI partnership + Azure distribution + M365 distribution = three compounding vectors. 345M M365 seats are a deployment channel no other cloud has. Copilot attach rate is the most important KPI. At 20% attach = $25B ARR from Copilot alone. Risk: $80B capex / year requires 25%+ Azure growth to maintain ROIC.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Amazon — Efficiency Play</div>
+        <div class="dsub">AWS is already the most profitable cloud. Trainium/Inferentia custom silicon reduces NVIDIA dependency and improves AI margins. Bedrock multi-model marketplace captures spending regardless of which model wins. Risk: least exposed to consumer AI; enterprise focus means slower AI revenue ramp vs. Microsoft.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--gold)">Google — Highest Risk/Reward</div>
+        <div class="dsub">Deepest AI research capability (DeepMind, Brain, Gemini), cheapest custom silicon (TPU), and the unique asset of Search intent data. But: Search revenue ($150B) is existentially threatened by AI assistants. If AI Overviews reduce click-through rates by 15%+, Google loses more than it gains from cloud AI. The internal conflict creates a strategy paralysis risk unlike any competitor.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-9-3-business-models.html">← 9.3 Business Models</a>
+    <a href="module-9-5-startup-financing.html">9.5 Startup Financing →</a>
+  </div>
+</main>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

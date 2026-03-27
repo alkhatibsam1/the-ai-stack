@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.4 Cloud AI Services Landscape | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+  --aws: #ff9900;
+  --azure: #0078d4;
+  --gcp: #4285f4;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+.badge.aws { background:rgba(255,153,0,.1); color:var(--aws); border:1px solid rgba(255,153,0,.2); }
+.badge.azure { background:rgba(0,120,212,.1); color:var(--azure); border:1px solid rgba(0,120,212,.2); }
+.badge.gcp { background:rgba(66,133,244,.1); color:var(--gcp); border:1px solid rgba(66,133,244,.2); }
+
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+
+/* SERVICE CARDS */
+.service-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:24px 0; }
+.service-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+.service-card .sc-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.service-card .sc-icon { font-size:22px; }
+.service-card .sc-names { }
+.service-card .sc-product { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; }
+.service-card .sc-company { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.service-card.aws .sc-company { color:var(--aws); }
+.service-card.azure .sc-company { color:var(--azure); }
+.service-card.gcp .sc-company { color:var(--gcp); }
+.service-card .sc-desc { font-size:13px; color:var(--muted); margin-bottom:12px; }
+.service-card .sc-kv { display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid var(--border); }
+.service-card .sc-kv:last-child { border-bottom:none; }
+.service-card .sc-kv .k { color:var(--muted); }
+.service-card .sc-kv .v { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text); font-weight:500; }
+
+/* VECDB GRID */
+.vecdb-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:20px 0; }
+.vecdb-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.vecdb-card .db-name { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; margin-bottom:4px; }
+.vecdb-card .db-company { font-size:11px; color:var(--muted); margin-bottom:8px; }
+.vecdb-card .db-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+.vecdb-card .db-tag { font-size:10px; padding:1px 7px; border-radius:8px; background:var(--indigo-dim); color:var(--indigo); border:1px solid var(--indigo-border); }
+.vecdb-card .db-desc { font-size:12px; color:var(--muted); }
+
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.4 Cloud AI Services Landscape</div>
+  <div class="mod-badge">☁️ Sub-module 8.4</div>
+  <h1>Cloud AI <em>Services</em> Landscape</h1>
+  <p class="hero-sub">Amazon Bedrock, Azure AI Foundry, and Google Vertex AI have each become billion-dollar platforms in under three years. They abstract infrastructure complexity into API-accessible AI capabilities — foundation models, vector databases, fine-tuning, RAG pipelines, and agent orchestration. Understanding their architectures reveals where AI infrastructure revenue actually accrues.</p>
+  <div class="tag-row">
+    <span class="tag">Amazon Bedrock</span>
+    <span class="tag">Vertex AI</span>
+    <span class="tag">Azure AI Foundry</span>
+    <span class="tag">Vector Databases</span>
+    <span class="tag">MLOps Platforms</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">$10B+</span><span class="lbl">AI API market size 2025E</span></div>
+    <div class="stat-box"><span class="val">100k+</span><span class="lbl">AWS Bedrock active customers</span></div>
+    <div class="stat-box"><span class="val">60%+</span><span class="lbl">Foundation model API gross margin</span></div>
+    <div class="stat-box"><span class="val">10×</span><span class="lbl">Token price drop 2023–2025 (GPT-4 class)</span></div>
+    <div class="stat-box"><span class="val">$1.3B</span><span class="lbl">Vector DB market 2025E</span></div>
+  </div>
+
+  <h2>The Three Platform Giants</h2>
+  <p>Each hyperscaler has built a managed AI platform that sits above raw GPU compute and below application code. These platforms are where model selection, fine-tuning, RAG pipelines, agent orchestration, and safety guardrails are managed — and where the bulk of AI service revenue accrues.</p>
+
+  <div class="service-grid">
+    <div class="service-card aws">
+      <div class="sc-header">
+        <span class="sc-icon">🟠</span>
+        <div class="sc-names">
+          <div class="sc-product">Amazon Bedrock</div>
+          <div class="sc-company">AWS</div>
+        </div>
+      </div>
+      <p class="sc-desc">Multi-model API marketplace. Access Anthropic Claude, Meta Llama, Mistral, Cohere, Stability AI, Amazon Titan — all via a single API. Core philosophy: model agnosticism, customer choice.</p>
+      <div class="sc-kv"><span class="k">Launch</span><span class="v">GA April 2023</span></div>
+      <div class="sc-kv"><span class="k">Models Available</span><span class="v">30+ foundation models</span></div>
+      <div class="sc-kv"><span class="k">Key Feature</span><span class="v">Bedrock Agents (multi-agent)</span></div>
+      <div class="sc-kv"><span class="k">Fine-tuning</span><span class="v">Continued pre-training + RLHF</span></div>
+      <div class="sc-kv"><span class="k">Vector DB</span><span class="v">Amazon Aurora PGVector, OpenSearch</span></div>
+      <div class="sc-kv"><span class="k">Guardrails</span><span class="v">Bedrock Guardrails (content filters)</span></div>
+    </div>
+    <div class="service-card azure">
+      <div class="sc-header">
+        <span class="sc-icon">🔵</span>
+        <div class="sc-names">
+          <div class="sc-product">Azure AI Foundry</div>
+          <div class="sc-company">Microsoft Azure</div>
+        </div>
+      </div>
+      <p class="sc-desc">Enterprise AI development hub (formerly Azure AI Studio + Model Catalog merged). Tight integration with Microsoft 365, GitHub, and Azure OpenAI Service. Strongest enterprise workflow integration.</p>
+      <div class="sc-kv"><span class="k">Launch</span><span class="v">Foundry Nov 2024 (Studio 2023)</span></div>
+      <div class="sc-kv"><span class="k">Models Available</span><span class="v">1,600+ in Model Catalog</span></div>
+      <div class="sc-kv"><span class="k">Key Feature</span><span class="v">Phi-3/4 small models, GPT-4o</span></div>
+      <div class="sc-kv"><span class="k">Fine-tuning</span><span class="v">Azure ML fine-tuning pipelines</span></div>
+      <div class="sc-kv"><span class="k">Vector DB</span><span class="v">Azure AI Search (cognitive search)</span></div>
+      <div class="sc-kv"><span class="k">Differentiator</span><span class="v">Semantic Kernel agent framework</span></div>
+    </div>
+    <div class="service-card gcp">
+      <div class="sc-header">
+        <span class="sc-icon">🔵</span>
+        <div class="sc-names">
+          <div class="sc-product">Vertex AI</div>
+          <div class="sc-company">Google Cloud</div>
+        </div>
+      </div>
+      <p class="sc-desc">End-to-end MLOps + model serving platform. Access Gemini family, PaLM, Code Llama, and 130+ open-source models. Deepest ML infrastructure — Google has been doing this since TensorFlow (2015).</p>
+      <div class="sc-kv"><span class="k">Launch</span><span class="v">GA May 2021 (AI Platform)</span></div>
+      <div class="sc-kv"><span class="k">Models Available</span><span class="v">130+ models in Model Garden</span></div>
+      <div class="sc-kv"><span class="k">Key Feature</span><span class="v">Gemini 1.5 Pro (1M token context)</span></div>
+      <div class="sc-kv"><span class="k">Fine-tuning</span><span class="v">Supervised tuning + RLHF (Gemini)</span></div>
+      <div class="sc-kv"><span class="k">Vector DB</span><span class="v">Vertex AI Vector Search (ScaNN)</span></div>
+      <div class="sc-kv"><span class="k">Differentiator</span><span class="v">Grounding with Google Search</span></div>
+    </div>
+  </div>
+
+  <h2>The API Pricing War: Commoditization in Real Time</h2>
+  <p>Foundation model APIs have undergone extraordinary price deflation since 2023. GPT-4 class capabilities cost $30–60 per million tokens in mid-2023; equivalent or better performance costs $0.50–5 per million tokens in 2025. This deflationary dynamic has massive implications for the value chain.</p>
+
+  <div class="math-block">
+<span class="section">Foundation Model API Price Deflation (GPT-4 Class Quality)</span>
+<span class="comment">// Tracking ~GPT-4 class performance, per 1M tokens (input)</span>
+June 2023 (GPT-4):          $30.00 / 1M tokens (via Azure OpenAI)
+Jan 2024 (GPT-4 Turbo):     $10.00 / 1M tokens (-67%)
+May 2024 (GPT-4o):          $5.00 / 1M tokens (-50%)
+Nov 2024 (GPT-4o latest):   $2.50 / 1M tokens (-50%)
+Jan 2025 (DeepSeek R1):     $0.55 / 1M tokens (-78%)
+Mar 2025 (Claude Haiku 3.5): $0.80 / 1M tokens
+
+<span class="comment">// Rate of deflation</span>
+18-month price decline:     ~98% from June 2023 peak
+Annualized deflation:       ~80% per year (faster than Moore's Law)
+
+<span class="comment">// Implication for enterprise AI economics</span>
+2023: 1B token app = $30,000/month → barely viable
+2025: 1B token app = $800–2,500/month → extremely viable
+
+<span class="comment">// Why prices fell so fast</span>
+1. KV cache optimizations (faster inference per GPU)
+2. Model distillation (smaller models approach GPT-4 quality)
+3. Speculative decoding (parallel token generation)
+4. Competition (Gemini, Claude, Llama all pressuring OpenAI)
+5. GPU supply normalization (lower compute cost)
+<span class="result">Winner: Application developers (cost plummets). Loser: Undifferentiated API providers</span>
+  </div>
+
+  <h2>Vector Databases: The RAG Infrastructure Layer</h2>
+  <p>Retrieval-Augmented Generation (RAG) requires storing and querying embedding vectors at scale. Vector databases emerged as specialized infrastructure optimized for approximate nearest-neighbor search — a fundamentally different query pattern from traditional SQL or NoSQL databases.</p>
+
+  <div class="vecdb-grid">
+    <div class="vecdb-card">
+      <div class="db-name">Pinecone</div>
+      <div class="db-company">Pinecone Systems • $750M valuation</div>
+      <div class="db-tags"><span class="db-tag">Managed</span><span class="db-tag">Serverless</span><span class="db-tag">Production</span></div>
+      <div class="db-desc">First mover in managed vector DB. Serverless tier launched 2024. ~$100M ARR est. Primary risk: being commoditized by hyperscaler native offerings.</div>
+    </div>
+    <div class="vecdb-card">
+      <div class="db-name">Weaviate</div>
+      <div class="db-company">Weaviate BV • ~$100M+ ARR est.</div>
+      <div class="db-tags"><span class="db-tag">Open Source</span><span class="db-tag">Hybrid Search</span><span class="db-tag">GraphQL</span></div>
+      <div class="db-desc">Open-source with enterprise hosted tier. Hybrid search (vector + BM25 keyword). Strong enterprise adoption in financial services, healthcare.</div>
+    </div>
+    <div class="vecdb-card">
+      <div class="db-name">Chroma</div>
+      <div class="db-company">Chroma AI • Early Stage</div>
+      <div class="db-tags"><span class="db-tag">Open Source</span><span class="db-tag">Developer</span><span class="db-tag">Python Native</span></div>
+      <div class="db-desc">Most popular open-source vector DB by developer adoption. Beloved by LangChain/LlamaIndex users. Building managed cloud tier. Primary play: developer mindshare.</div>
+    </div>
+    <div class="vecdb-card">
+      <div class="db-name">Qdrant</div>
+      <div class="db-company">Qdrant Solutions GmbH</div>
+      <div class="db-tags"><span class="db-tag">Open Source</span><span class="db-tag">Rust</span><span class="db-tag">On-Premise</span></div>
+      <div class="db-desc">Rust-based for performance-critical deployments. Gaining traction in sovereign AI / on-premise use cases. Strong filtering capabilities alongside vector search.</div>
+    </div>
+    <div class="vecdb-card">
+      <div class="db-name">pgvector</div>
+      <div class="db-company">PostgreSQL Extension (Open Source)</div>
+      <div class="db-tags"><span class="db-tag">Postgres</span><span class="db-tag">SQL</span><span class="db-tag">Familiar</span></div>
+      <div class="db-desc">Vector search built into PostgreSQL. "Good enough" for most use cases at &lt;10M vectors. Used in AWS Aurora + RDS. Significant threat to dedicated vector DB vendors.</div>
+    </div>
+    <div class="vecdb-card">
+      <div class="db-name">Milvus / Zilliz</div>
+      <div class="db-company">Zilliz • $113M Series C</div>
+      <div class="db-tags"><span class="db-tag">Open Source</span><span class="db-tag">Billion-Scale</span><span class="db-tag">Enterprise</span></div>
+      <div class="db-desc">Purpose-built for billion-scale deployments. FAISS descendant. Zilliz is the commercial managed tier. Strong in Chinese tech + global enterprise requiring extreme scale.</div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>The Vector DB Commoditization Risk</strong>
+    <p>Every major database vendor has added vector capabilities: MongoDB Atlas Vector Search, Redis Vector Sets, Elasticsearch HNSW, PostgreSQL pgvector. The standalone vector database market faces severe commoditization pressure — companies already paying for a database don't want to pay for a second one just for vector search. The survivors will be those offering unique capabilities: multi-modal search, hybrid BM25+vector, sub-10ms at billion-scale, or tight enterprise compliance features.</p>
+  </div>
+
+  <h2>MLOps & Model Serving: The Emerging Platform Layer</h2>
+  <p>Above infrastructure and below applications sits the MLOps layer — model registries, experiment tracking, feature stores, model serving, and observability. This layer has seen dramatic consolidation as hyperscalers bundle it into their AI platforms.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Platform</th><th>Owner</th><th>Revenue / Status</th><th>Strengths</th><th>Strategic Risk</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Weights & Biases (W&B)</strong></td>
+          <td>Independent</td>
+          <td>~$100M ARR est.; $1.25B val</td>
+          <td>Best-in-class experiment tracking; developer love; model lineage</td>
+          <td>Microsoft (MLflow) bundling in Azure ML at $0 incremental</td>
+        </tr>
+        <tr>
+          <td><strong>Databricks (MLflow)</strong></td>
+          <td>Databricks</td>
+          <td>~$1.6B ARR (total Databricks)</td>
+          <td>MLflow is the open-source standard; Unity Catalog data+AI</td>
+          <td>Hyperscaler native ML platforms improving rapidly</td>
+        </tr>
+        <tr>
+          <td><strong>Scale AI</strong></td>
+          <td>Independent</td>
+          <td>~$1B+ ARR; $14B valuation</td>
+          <td>Data labeling, RLHF, model eval; US government AI contracts</td>
+          <td>Foundation model companies building internal labeling pipelines</td>
+        </tr>
+        <tr>
+          <td><strong>Hugging Face</strong></td>
+          <td>Independent</td>
+          <td>~$70M ARR est.; $4.5B val</td>
+          <td>The "GitHub for AI models" — model distribution layer; Transformers library</td>
+          <td>Commoditization of model storage; hyperscaler model catalogs growing</td>
+        </tr>
+        <tr>
+          <td><strong>Anyscale (Ray)</strong></td>
+          <td>Independent</td>
+          <td>~$100M ARR est.</td>
+          <td>Ray OSS framework for distributed AI; Aviary for LLM serving</td>
+          <td>AWS and GCP supporting Ray natively — reduces Anyscale differentiation</td>
+        </tr>
+        <tr>
+          <td><strong>Modal</strong></td>
+          <td>Independent</td>
+          <td>Seed/Series A stage</td>
+          <td>Serverless GPU; best developer experience for inference workloads</td>
+          <td>Very early; competing against hyperscalers + Lambda + CoreWeave</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The RAG Architecture Economics</h2>
+  <p>Retrieval-Augmented Generation is the dominant enterprise AI deployment pattern — connecting LLMs to proprietary data via semantic search. Understanding the cost structure of a production RAG system reveals which infrastructure layers capture value.</p>
+
+  <div class="math-block">
+<span class="section">Production RAG System Cost Breakdown (1M queries/month)</span>
+<span class="comment">// Assumptions: 100-word query, 500-word context retrieved, 300-word answer</span>
+<span class="comment">// Claude 3 Haiku at $0.25/M input + $1.25/M output tokens</span>
+
+Per-query token count:
+  Input tokens (query + context + system):  ~1,200 tokens
+  Output tokens (answer):                   ~300 tokens
+
+Per-query cost (Claude Haiku):
+  Input: 1,200 × $0.00000025 =              $0.00030
+  Output: 300 × $0.00000125 =               $0.000375
+  Total LLM cost per query:                 $0.000675
+
+Monthly LLM cost (1M queries):             $675/month
+
+Vector DB cost (Pinecone serverless):
+  Storage: 10M vectors × $0.08/unit =       $80/month
+  Reads: 1M queries × 5 reads/query =       $2/month approx
+  Total vector DB:                          ~$82/month
+
+Embedding generation (if batched daily):   ~$15/month
+Infrastructure (API gateway, logging):     ~$100/month
+
+<span class="result">Total monthly: ~$872 for 1M AI-powered queries = $0.00087 per query</span>
+<span class="comment">// For context: traditional web search infrastructure cost is ~$0.005–0.05/query</span>
+<span class="comment">// RAG is already competitive at current prices</span>
+  </div>
+
+  <h2>Agent Orchestration Frameworks</h2>
+  <p>AI agents — systems that take multi-step actions with tools — require orchestration frameworks to manage state, tool calls, memory, and multi-agent coordination. This has become one of the hottest categories in AI infrastructure.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>🦜 LangChain / LangGraph</h4>
+      <p style="font-size:13px;">Most popular OSS agent framework (50M+ downloads/mo). LangGraph adds stateful multi-agent graphs. LangSmith for observability. ~$25M ARR est. Risk: developer frustration with complexity; LlamaIndex competition.</p>
+    </div>
+    <div class="info-card">
+      <h4>🦙 LlamaIndex</h4>
+      <p style="font-size:13px;">Focused on RAG + enterprise data ingestion (LlamaCloud). Simpler API than LangChain. 20M+ monthly downloads. LlamaCloud managed service launching enterprise tier with SOC 2.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔵 Semantic Kernel (MSFT)</h4>
+      <p style="font-size:13px;">Microsoft's open-source orchestration framework. First-class Azure/C#/.NET integration. Powers Microsoft's own Copilot agents. Best choice for Microsoft-stack enterprises.</p>
+    </div>
+    <div class="info-card">
+      <h4>☁️ AWS Bedrock Agents</h4>
+      <p style="font-size:13px;">Managed multi-agent orchestration built into Bedrock. No code required for basic agent creation. Supports parallel sub-agents. Tightly integrated with Lambda, S3, DynamoDB for actions.</p>
+    </div>
+    <div class="info-card">
+      <h4>🌐 AutoGen (Microsoft Research)</h4>
+      <p style="font-size:13px;">Multi-agent conversation framework for complex task decomposition. Research-grade code; increasingly production-ready. Powers many enterprise pilot programs. Free OSS.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔄 CrewAI</h4>
+      <p style="font-size:13px;">Role-based multi-agent framework with human-readable agent definitions. Fastest growing in 2024. ~$18M funding; focused on enterprise simplicity. Competes with AutoGen for developer adoption.</p>
+    </div>
+  </div>
+
+  <h2>The Cloud AI Services Value Chain</h2>
+  <p>Revenue in the cloud AI services stack is not evenly distributed. Understanding where margin concentrates helps identify the most defensible investment positions.</p>
+
+  <div class="math-block">
+<span class="section">Where Does AI Services Revenue Concentrate?</span>
+<span class="comment">// Value chain analysis: who captures the most margin</span>
+
+Layer 1: Raw GPU Compute (IaaS)
+  Margin:      25–35% (commodity, competitive)
+  Who wins:    AWS, Azure, GCP, CoreWeave
+  Why margin:  Scale economics, but increasingly competitive
+
+Layer 2: Managed AI Platform (PaaS)
+  Margin:      40–55% (abstraction creates value)
+  Who wins:    AWS Bedrock, Azure AI Foundry, GCP Vertex
+  Why margin:  Integration with IAM, logging, compliance
+
+Layer 3: Foundation Model APIs
+  Margin:      60–80% (at scale)
+  Who wins:    OpenAI (via Azure), Anthropic (via Bedrock/direct), Google
+  Why margin:  Model quality differentiation; switching cost
+
+Layer 4: Fine-tuning / RAG / MLOps
+  Margin:      45–65%
+  Who wins:    Platform vendors + specialized (W&B, Scale AI)
+  Why margin:  Workflow lock-in; reproducibility requirements
+
+Layer 5: Application Layer (SaaS)
+  Margin:      70–85% (best-in-class)
+  Who wins:    Vertical AI SaaS (GitHub Copilot, Harvey, Glean)
+  Why margin:  Workflow integration, switching cost, network effects
+
+<span class="result">Key insight: Margin increases at every layer up the stack. Infrastructure is necessary but application is most defensible.</span>
+  </div>
+
+  <div class="callout">
+    <strong>The "Last Mile" Problem</strong>
+    <p>The most challenging part of AI deployment isn't model selection or infrastructure — it's the last mile: connecting AI to proprietary data, integrating into existing workflows, ensuring compliance, and driving user adoption. Companies that solve the last mile (connectors, enterprise data access, change management) capture disproportionate value. This is why Glean ($4.6B), Moveworks ($2.85B acquisition), and Harvey (legal AI, $3B+) command premium valuations despite building on commodity foundation models.</p>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-8-3-datacenter-architecture.html">← 8.3 Data Center Architecture</a>
+    <a href="module-8-5-sovereign-edge.html" class="next">8.5 Sovereign AI & Edge →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

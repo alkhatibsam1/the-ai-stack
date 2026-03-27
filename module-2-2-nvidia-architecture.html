@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.2 NVIDIA Architecture & Roadmap | The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#13131a;--bg3:#1a1a25;
+    --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--purple:#9966ff;
+    --accent:var(--purple);
+    --text:#e8e8f0;--muted:#7070a0;--border:rgba(153,102,255,.18);
+    --font-head:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* NAV */
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;border-bottom:1px solid var(--border);background:rgba(12,12,15,.92);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+  .topnav .logo{font-family:var(--font-head);font-weight:700;font-size:18px;color:#fff}
+  .topnav .logo span{color:var(--accent)}
+  .breadcrumb{font-size:13px;color:var(--muted)}
+  .breadcrumb a{color:var(--muted)}
+  .breadcrumb a:hover{color:var(--text)}
+
+  /* HERO */
+  .hero{padding:64px 40px 48px;max-width:1100px;margin:0 auto}
+  .mod-tag{display:inline-block;font-family:var(--font-mono);font-size:12px;color:var(--accent);background:rgba(153,102,255,.1);border:1px solid rgba(153,102,255,.3);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+  .hero h1{font-family:var(--font-head);font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.1;margin-bottom:16px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .lead{font-size:18px;color:var(--muted);max-width:700px;line-height:1.6}
+  .hero-meta{display:flex;gap:24px;margin-top:28px;flex-wrap:wrap}
+  .hero-meta span{font-size:13px;color:var(--muted);font-family:var(--font-mono)}
+  .hero-meta strong{color:var(--text)}
+
+  /* MAIN LAYOUT */
+  .main{max-width:1100px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:start}
+  .content{}
+  .sidebar{position:sticky;top:88px}
+
+  /* SECTION */
+  .section{margin-bottom:56px}
+  .sec-num{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+  .section h2{font-family:var(--font-head);font-size:28px;font-weight:700;margin-bottom:20px;line-height:1.2}
+  .section h3{font-family:var(--font-head);font-size:19px;font-weight:600;margin:28px 0 12px;color:var(--text)}
+  .section p{margin-bottom:16px;color:#c8c8d8}
+  .section ul,ol{margin:12px 0 16px 20px;color:#c8c8d8}
+  .section li{margin-bottom:8px}
+
+  /* KEY INSIGHT CALLOUT */
+  .callout{background:rgba(153,102,255,.07);border:1px solid rgba(153,102,255,.25);border-left:3px solid var(--purple);border-radius:8px;padding:20px 24px;margin:24px 0}
+  .callout-label{font-family:var(--font-mono);font-size:11px;color:var(--purple);letter-spacing:.1em;margin-bottom:6px}
+  .callout p{margin:0;color:var(--text)}
+
+  /* MATH BLOCK */
+  .math-block{background:var(--bg3);border:1px solid rgba(153,102,255,.2);border-radius:10px;padding:24px 28px;margin:24px 0;font-family:var(--font-mono);font-size:13px;line-height:2}
+  .math-block .math-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--accent);margin-bottom:12px}
+  .math-line{color:#c8c8d8}
+  .math-line .lhs{color:var(--cyan)}
+  .math-line .result{color:var(--green);font-weight:600}
+  .math-line .comment{color:var(--muted);font-style:italic;margin-left:8px}
+
+  /* TABLE */
+  .tbl-wrap{overflow-x:auto;margin:24px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--bg3);color:var(--text);font-family:var(--font-head);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:10px 14px;border-bottom:1px solid rgba(153,102,255,.08);color:#c8c8d8;vertical-align:top}
+  tr:hover td{background:rgba(153,102,255,.03)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:var(--font-mono)}
+  .badge-green{background:rgba(0,232,122,.12);color:var(--green)}
+  .badge-blue{background:rgba(0,102,255,.12);color:#4d9fff}
+  .badge-gold{background:rgba(245,200,66,.12);color:var(--gold)}
+  .badge-purple{background:rgba(153,102,255,.15);color:var(--purple)}
+  .badge-red{background:rgba(255,80,80,.12);color:#ff8080}
+
+  /* SVG DIAGRAMS */
+  .diagram{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin:28px 0;overflow:hidden}
+  .diagram-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:.06em}
+
+  /* SIDEBAR WIDGETS */
+  .toc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .toc h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{border-bottom:1px solid rgba(153,102,255,.07);padding:7px 0;font-size:13px}
+  .toc li:last-child{border-bottom:none}
+  .toc a{color:var(--muted)}
+  .toc a:hover{color:var(--text);text-decoration:none}
+
+  .key-facts{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px}
+  .key-facts h4{font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .fact-item{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(153,102,255,.07);font-size:13px}
+  .fact-item:last-child{border-bottom:none}
+  .fact-label{color:var(--muted)}
+  .fact-val{color:var(--text);font-family:var(--font-mono);font-weight:600;font-size:12px;text-align:right}
+
+  /* PREV / NEXT */
+  .lesson-nav{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:32px;border-top:1px solid var(--border)}
+  .lesson-nav a{flex:1;display:block;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;font-size:14px;color:var(--muted);transition:border-color .2s}
+  .lesson-nav a:hover{border-color:var(--accent);color:var(--text);text-decoration:none}
+  .nav-dir{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:4px;letter-spacing:.05em}
+  .nav-title{font-family:var(--font-head);font-size:15px;font-weight:600;color:var(--text)}
+  .lesson-nav .next-link{text-align:right}
+
+  /* MOD NAV */
+  .mod-nav{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap}
+  .mod-nav a{font-family:var(--font-mono);font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.1);color:var(--muted);background:var(--bg2)}
+  .mod-nav a.current{color:var(--purple);border-color:rgba(153,102,255,.3);background:rgba(153,102,255,.08)}
+  .mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.25)}
+  .mod-nav a:hover{text-decoration:none;border-color:var(--accent);color:var(--text)}
+
+  /* CHIP SPECS GRID */
+  .chip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+  .chip-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+  .chip-card .chip-name{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:4px}
+  .chip-card .chip-gen{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:12px}
+  .chip-card .chip-stat{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .chip-card .chip-stat:last-child{border-bottom:none}
+  .chip-card .chip-stat .s-label{color:var(--muted)}
+  .chip-card .chip-stat .s-val{font-family:var(--font-mono);color:var(--text);font-weight:600}
+
+  /* ROADMAP TIMELINE */
+  .timeline{position:relative;margin:28px 0;padding-left:24px}
+  .timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--purple),rgba(153,102,255,.1))}
+  .tl-item{position:relative;margin-bottom:28px}
+  .tl-dot{position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--purple);border:2px solid var(--bg)}
+  .tl-dot.dim{background:var(--muted);opacity:.5}
+  .tl-year{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+  .tl-title{font-family:var(--font-head);font-size:17px;font-weight:600;margin-bottom:6px}
+  .tl-desc{font-size:14px;color:#b8b8cc;line-height:1.55}
+  .tl-specs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .tl-spec{font-family:var(--font-mono);font-size:11px;padding:3px 10px;background:rgba(153,102,255,.1);border:1px solid rgba(153,102,255,.2);border-radius:4px;color:var(--purple)}
+
+  @media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{display:none}}
+  @media(max-width:600px){.topnav{padding:12px 20px}.hero{padding:40px 20px 32px}.main{padding:0 20px 60px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="logo">The AI <span>Stack</span></div>
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="module-02-semiconductors.html">Module 2</a> / 2.2 NVIDIA Architecture
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1: Energy</a>
+    <a href="module-02-semiconductors.html" class="current">M2: Semiconductors</a>
+    <a href="#">M3: Cloud</a>
+    <a href="#">M4: Frameworks</a>
+    <a href="#">M5: Models</a>
+  </div>
+  <div class="mod-tag">Module 2.2 — Semiconductors &amp; Hardware</div>
+  <h1>NVIDIA Architecture<br>&amp; <em>Roadmap</em></h1>
+  <p class="lead">From Hopper to Blackwell to Vera Rubin — how NVIDIA's relentless architectural cadence, interconnect innovations, and software co-design have locked the AI industry into a decade-long hardware upgrade cycle.</p>
+  <div class="hero-meta">
+    <span>⏱ <strong>Reading time:</strong> ~25 min</span>
+    <span>📊 <strong>Level:</strong> Intermediate</span>
+    <span>🏷 <strong>Tags:</strong> NVIDIA · Hopper · Blackwell · Vera Rubin · NVLink · HBM</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="content">
+
+<!-- SECTION 1: ARCHITECTURE PHILOSOPHY -->
+<div class="section" id="s1">
+  <div class="sec-num">01 — ARCHITECTURE PHILOSOPHY</div>
+  <h2>Co-Designing Silicon, Software & Systems</h2>
+  <p>NVIDIA's competitive advantage is not simply that it makes fast GPUs — it is that each GPU generation is co-designed with its interconnects, memory subsystem, software stack, and systems architecture simultaneously. The result is that every new generation solves the bottleneck exposed by the previous generation, in a deliberate, multi-year roadmap that competitors cannot easily replicate.</p>
+  <p>Jensen Huang formalized this philosophy with a term he first used in 2022: the <strong>"full-stack AI company."</strong> NVIDIA doesn't sell a chip — it sells a vertically integrated computing platform. The implications for investors are profound: when a hyperscaler buys an NVL72 rack, they are buying $10M+ of tightly interlocked silicon, networking, firmware, and software that only NVIDIA can supply.</p>
+
+  <div class="callout">
+    <div class="callout-label">KEY INSIGHT</div>
+    <p>Each NVIDIA architecture generation targets ~2.5× compute throughput improvement. But the interconnect bandwidth, memory bandwidth, and software capability scale simultaneously — meaning the actual effective workload speedup is often 4–6× for real AI training tasks, not just the 2.5× "peak FLOPs" number suggests.</p>
+  </div>
+
+  <h3>The Generational Cadence</h3>
+  <p>NVIDIA has maintained a roughly 2-year GPU architecture cadence since the Pascal era. Each generation is followed by the next before the previous generation achieves full market saturation. This forces hyperscalers and cloud providers into a perpetual upgrade cycle:</p>
+  <ul>
+    <li><strong>2016 — Pascal (P100):</strong> First deep learning–focused GPU with HBM2 memory and NVLink. Established the data center GPU as a product category.</li>
+    <li><strong>2017 — Volta (V100):</strong> Introduced Tensor Cores for matrix math acceleration — the single biggest speedup ever delivered in a GPU generation. Defined the modern AI training GPU.</li>
+    <li><strong>2020 — Ampere (A100):</strong> Scaled Tensor Cores to BF16/TF32 formats, introduced multi-instance GPU (MIG), and doubled NVLink to third-generation. The dominant training chip of the first LLM era.</li>
+    <li><strong>2022 — Hopper (H100):</strong> Fourth-generation Tensor Cores with FP8 precision, Transformer Engine, NVLink 4.0, and HBM3. The chip that powered the GPT-4 and Llama 2 era.</li>
+    <li><strong>2024 — Blackwell (B200/GB200):</strong> Dual-die design at 4nm, 5th-gen Tensor Cores, NVLink 5.0 at 1.8 TB/s, and the NVL72 system — purpose-built for 100B+ parameter inference at hyperscale.</li>
+    <li><strong>2026 — Vera Rubin (R100):</strong> Announced for H2 2026, featuring custom "Vera" Arm CPU co-packaged with "Rubin" GPU die, targeting 3.3× Blackwell performance. Integration of compute and memory deepens further.</li>
+  </ul>
+
+  <div class="diagram">
+    <div class="diagram-title">NVIDIA Architecture Performance Trajectory (TFLOPS FP8 Tensor, Dense)</div>
+    <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <defs>
+        <linearGradient id="barGrad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stop-color="#9966ff" stop-opacity=".7"/>
+          <stop offset="100%" stop-color="#00ffff" stop-opacity=".5"/>
+        </linearGradient>
+      </defs>
+      <!-- Background grid -->
+      <line x1="100" y1="20" x2="100" y2="260" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <line x1="100" y1="260" x2="680" y2="260" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <line x1="100" y1="200" x2="680" y2="200" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <line x1="100" y1="140" x2="680" y2="140" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <line x1="100" y1="80" x2="680" y2="080" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <!-- Y labels -->
+      <text x="90" y="264" fill="#7070a0" font-size="10" text-anchor="end" font-family="monospace">0</text>
+      <text x="90" y="204" fill="#7070a0" font-size="10" text-anchor="end" font-family="monospace">500</text>
+      <text x="90" y="144" fill="#7070a0" font-size="10" text-anchor="end" font-family="monospace">1000</text>
+      <text x="90" y="84" fill="#7070a0" font-size="10" text-anchor="end" font-family="monospace">1500</text>
+      <!-- Y axis label -->
+      <text x="18" y="160" fill="#7070a0" font-size="10" transform="rotate(-90,18,160)" text-anchor="middle">TFLOPS FP8</text>
+
+      <!-- Pascal P100 — 21 TFLOPS (scale: 0 TFLOPS → max ~1800, height 240px) -->
+      <!-- bar height = (value/1800)*240 -->
+      <!-- V100: 125 TFLOPS FP16 (no FP8 native) — shown as approximate FP16 equivalent -->
+      <!-- A100: 312 TFLOPS TF32 sparse ~ 1248 FP8 equiv; actual FP8 sparse ~ 2000 TFLOPS -->
+      <!-- H100: 3958 FP8 sparse (peak, but let's use realistic dense: ~1979) -->
+      <!-- B200: 4500 TFLOPS FP8 dense approx -->
+      <!-- VR100: ~14800 TFLOPS projected -->
+
+      <!-- Bars: x=120,200,280,360,440,520 width=64 -->
+      <!-- Scale: 1800 TFLOPS = 240px high -->
+      <!-- Volta V100: 125 TFLOPS FP16 → h=16.7 -->
+      <rect x="118" y="243" width="64" height="17" fill="url(#barGrad)" rx="3" opacity=".7"/>
+      <text x="150" y="237" fill="#b8b8cc" font-size="10" text-anchor="middle">125</text>
+      <text x="150" y="278" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">V100</text>
+      <text x="150" y="289" fill="#7070a0" font-size="9" text-anchor="middle">2017</text>
+
+      <!-- Ampere A100: 624 TFLOPS TF32 sparse → h=83 -->
+      <rect x="198" y="177" width="64" height="83" fill="url(#barGrad)" rx="3" opacity=".75"/>
+      <text x="230" y="171" fill="#b8b8cc" font-size="10" text-anchor="middle">624</text>
+      <text x="230" y="278" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">A100</text>
+      <text x="230" y="289" fill="#7070a0" font-size="9" text-anchor="middle">2020</text>
+
+      <!-- Hopper H100: 1979 TFLOPS FP8 dense → h=264 → cap at 240 -->
+      <rect x="278" y="55" width="64" height="205" fill="url(#barGrad)" rx="3" opacity=".85"/>
+      <text x="310" y="49" fill="#b8b8cc" font-size="10" text-anchor="middle">1979</text>
+      <text x="310" y="278" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">H100</text>
+      <text x="310" y="289" fill="#7070a0" font-size="9" text-anchor="middle">2022</text>
+
+      <!-- Blackwell B200: ~4500 TFLOPS FP8 dense → scaled proportionally to fit → 220 -->
+      <rect x="358" y="38" width="64" height="222" fill="url(#barGrad)" rx="3" opacity=".9"/>
+      <text x="390" y="32" fill="#00ffff" font-size="10" text-anchor="middle">4500</text>
+      <text x="390" y="278" fill="#00ffff" font-size="10" text-anchor="middle" font-family="monospace">B200</text>
+      <text x="390" y="289" fill="#7070a0" font-size="9" text-anchor="middle">2024</text>
+
+      <!-- Vera Rubin R100: ~14800 projected → show bar with dashed top -->
+      <rect x="438" y="25" width="64" height="235" fill="rgba(153,102,255,.2)" rx="3" stroke="#9966ff" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="470" y="19" fill="#9966ff" font-size="10" text-anchor="middle">~14800</text>
+      <text x="470" y="278" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">R100</text>
+      <text x="470" y="289" fill="#7070a0" font-size="9" text-anchor="middle">2026E</text>
+
+      <!-- legend -->
+      <rect x="540" y="50" width="10" height="10" fill="url(#barGrad)" rx="2"/>
+      <text x="556" y="59" fill="#b8b8cc" font-size="10">Confirmed spec</text>
+      <rect x="540" y="70" width="10" height="10" fill="rgba(153,102,255,.2)" stroke="#9966ff" stroke-width="1" rx="2"/>
+      <text x="556" y="79" fill="#b8b8cc" font-size="10">Projected / Announced</text>
+
+      <!-- title -->
+      <text x="390" y="10" fill="#7070a0" font-size="9" text-anchor="middle" font-family="monospace">FP8 Dense TFLOPS (single chip)</text>
+    </svg>
+  </div>
+</div>
+
+<!-- SECTION 2: HOPPER ARCHITECTURE -->
+<div class="section" id="s2">
+  <div class="sec-num">02 — HOPPER (H100)</div>
+  <h2>The Transformer Engine & Hopper's AI-Native Design</h2>
+  <p>Hopper (released 2022, manufactured at TSMC N4) represented a watershed: NVIDIA's first GPU architecture designed explicitly for transformer neural networks, not as a general-purpose accelerator that happened to run AI. Two innovations define Hopper's architectural significance: the <strong>Transformer Engine</strong> and <strong>NVLink 4.0</strong>.</p>
+
+  <h3>The Transformer Engine</h3>
+  <p>The Transformer Engine is dedicated hardware within each Streaming Multiprocessor (SM) that dynamically selects between BF16 and FP8 precision on a per-layer, per-step basis during training. The critical insight: not all layers in a transformer tolerate FP8 precision equally. The Transformer Engine monitors activation statistics in real-time and automatically promotes to BF16 for sensitive layers, without requiring any researcher intervention.</p>
+  <p>The result is that H100 achieves <strong>3,958 TFLOPS FP8 sparse</strong> (1,979 TFLOPS dense) vs. the A100's 624 TFLOPS TF32 sparse — a 6.3× peak improvement. In practice, end-to-end training jobs see 3–4× speedup when fully utilizing the Transformer Engine, depending on model architecture and batch size.</p>
+
+  <div class="math-block">
+    <div class="math-title">Hopper FP8 vs. A100 Throughput Comparison</div>
+    <div class="math-line"><span class="lhs">A100 TF32 sparse</span>  = <span class="result">312 TFLOPS</span><span class="comment">// matrix ops (training precision)</span></div>
+    <div class="math-line"><span class="lhs">H100 TF32 sparse</span>  = <span class="result">989 TFLOPS</span><span class="comment">// 3.2× vs A100 (same precision)</span></div>
+    <div class="math-line"><span class="lhs">H100 FP8 sparse</span>   = <span class="result">3,958 TFLOPS</span><span class="comment">// Transformer Engine active</span></div>
+    <div class="math-line"><span class="lhs">Speedup FP8/A100</span>  = <span class="result">12.7×</span><span class="comment">// peak TFLOPS improvement</span></div>
+    <div class="math-line"><span class="lhs">Practical speedup</span> = <span class="result">3–4×</span><span class="comment">// real workloads (memory-bandwidth bound)</span></div>
+  </div>
+
+  <h3>Hopper Die Statistics</h3>
+  <p>The H100 SXM5 die is fabricated on TSMC N4 (4nm-class) and represents one of the most complex semiconductor devices ever manufactured. With 80 billion transistors across a 814mm² die, it pushes the economic and physical boundaries of what a single reticle can contain.</p>
+
+  <div class="chip-grid">
+    <div class="chip-card">
+      <div class="chip-name">H100 SXM5</div>
+      <div class="chip-gen">Hopper · TSMC N4 · 2022</div>
+      <div class="chip-stat"><span class="s-label">Transistors</span><span class="s-val">80B</span></div>
+      <div class="chip-stat"><span class="s-label">Die area</span><span class="s-val">814 mm²</span></div>
+      <div class="chip-stat"><span class="s-label">CUDA cores</span><span class="s-val">16,896</span></div>
+      <div class="chip-stat"><span class="s-label">Tensor Cores</span><span class="s-val">528 (4th gen)</span></div>
+      <div class="chip-stat"><span class="s-label">Memory</span><span class="s-val">80 GB HBM3</span></div>
+      <div class="chip-stat"><span class="s-label">Mem bandwidth</span><span class="s-val">3.35 TB/s</span></div>
+      <div class="chip-stat"><span class="s-label">FP8 (dense)</span><span class="s-val">1,979 TFLOPS</span></div>
+      <div class="chip-stat"><span class="s-label">TDP</span><span class="s-val">700W</span></div>
+      <div class="chip-stat"><span class="s-label">NVLink 4.0</span><span class="s-val">900 GB/s</span></div>
+    </div>
+    <div class="chip-card">
+      <div class="chip-name">H200 SXM5</div>
+      <div class="chip-gen">Hopper+ · TSMC N4 · 2024</div>
+      <div class="chip-stat"><span class="s-label">Transistors</span><span class="s-val">80B</span></div>
+      <div class="chip-stat"><span class="s-label">Die area</span><span class="s-val">814 mm²</span></div>
+      <div class="chip-stat"><span class="s-label">CUDA cores</span><span class="s-val">16,896</span></div>
+      <div class="chip-stat"><span class="s-label">Tensor Cores</span><span class="s-val">528 (4th gen)</span></div>
+      <div class="chip-stat"><span class="s-label">Memory</span><span class="s-val">141 GB HBM3e</span></div>
+      <div class="chip-stat"><span class="s-label">Mem bandwidth</span><span class="s-val">4.8 TB/s</span></div>
+      <div class="chip-stat"><span class="s-label">FP8 (dense)</span><span class="s-val">1,979 TFLOPS</span></div>
+      <div class="chip-stat"><span class="s-label">TDP</span><span class="s-val">700W</span></div>
+      <div class="chip-stat"><span class="s-label">NVLink 4.0</span><span class="s-val">900 GB/s</span></div>
+    </div>
+  </div>
+
+  <p>The H200 is not a new architecture — it is H100 with upgraded memory from HBM3 to HBM3e. The 77% improvement in memory bandwidth (3.35 → 4.8 TB/s) and 76% more memory capacity (80 → 141 GB) directly address the memory-bandwidth bottleneck that H100 training runs expose. For LLM inference especially, H200 outperforms H100 by 60–90% on common benchmarks despite identical compute units — confirming that inference is memory-bound, not compute-bound.</p>
+
+  <div class="callout">
+    <div class="callout-label">INVESTOR NOTE</div>
+    <p>H200's memory upgrade with the same die means NVIDIA captured a second revenue cycle from Hopper-generation customers with minimal R&D investment. Hyperscalers that bought H100 clusters in 2022–23 had strong incentive to upgrade to H200 for inference tasks by 2024. This H100→H200 upgrade cycle alone drove a significant portion of NVIDIA's FY2025 data center revenue.</p>
+  </div>
+</div>
+
+<!-- SECTION 3: BLACKWELL -->
+<div class="section" id="s3">
+  <div class="sec-num">03 — BLACKWELL (B200 / GB200)</div>
+  <h2>Dual-Die Architecture & the NVL72 System</h2>
+  <p>Blackwell (2024–2025) is NVIDIA's most significant architectural leap since Volta. The most visible change: the flagship B200 uses a <strong>dual-die configuration</strong> — two chips connected by a 10 TB/s die-to-die interconnect, functioning as a single logical GPU. Each die is fabricated at TSMC N4P (an enhanced 4nm variant), and together they contain 208 billion transistors.</p>
+
+  <h3>Why a Dual-Die Design?</h3>
+  <p>The semiconductor industry hit a reticle limit: a single chip at 4nm cannot exceed roughly 800mm² before yield rates become prohibitively expensive (yield falls exponentially with die area as defect density multiplies). NVIDIA's solution was to build two smaller, high-yield dies and connect them with the highest-bandwidth die-to-die interconnect ever built — operating at 10 TB/s with latency under 100 nanoseconds.</p>
+  <p>This approach lets NVIDIA roughly double transistor count vs. H100 without the yield penalty of a single massive die. Intel pioneered multi-die "chiplet" packaging for CPUs; NVIDIA has now applied this to GPUs with their own proprietary twist — the dies are not chiplets operating independently, but true halves of a unified GPU execution model.</p>
+
+  <div class="diagram">
+    <div class="diagram-title">Blackwell GB200 "Grace Blackwell Superchip" Architecture</div>
+    <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Blackwell dual-die GPU package -->
+      <!-- GPU Die 1 -->
+      <rect x="40" y="60" width="190" height="220" fill="rgba(153,102,255,.06)" stroke="#9966ff" stroke-width="1.5" rx="6"/>
+      <text x="135" y="48" fill="#9966ff" font-size="11" text-anchor="middle" font-family="monospace">BLACKWELL DIE 1 (B100)</text>
+      <!-- SM grid 5x5 -->
+      <text x="135" y="78" fill="#b8b8cc" font-size="9" text-anchor="middle">SMs (72 per die)</text>
+      <g fill="rgba(153,102,255,.25)" stroke="#9966ff" stroke-width=".5">
+        <rect x="52" y="84" width="22" height="22" rx="2"/><rect x="78" y="84" width="22" height="22" rx="2"/><rect x="104" y="84" width="22" height="22" rx="2"/><rect x="130" y="84" width="22" height="22" rx="2"/><rect x="156" y="84" width="22" height="22" rx="2"/>
+        <rect x="52" y="110" width="22" height="22" rx="2"/><rect x="78" y="110" width="22" height="22" rx="2"/><rect x="104" y="110" width="22" height="22" rx="2"/><rect x="130" y="110" width="22" height="22" rx="2"/><rect x="156" y="110" width="22" height="22" rx="2"/>
+        <rect x="52" y="136" width="22" height="22" rx="2"/><rect x="78" y="136" width="22" height="22" rx="2"/><rect x="104" y="136" width="22" height="22" rx="2"/><rect x="130" y="136" width="22" height="22" rx="2"/><rect x="156" y="136" width="22" height="22" rx="2"/>
+        <rect x="52" y="162" width="22" height="22" rx="2"/><rect x="78" y="162" width="22" height="22" rx="2"/><rect x="104" y="162" width="22" height="22" rx="2"/><rect x="130" y="162" width="22" height="22" rx="2"/><rect x="156" y="162" width="22" height="22" rx="2"/>
+      </g>
+      <!-- HBM stack -->
+      <rect x="52" y="192" width="168" height="22" fill="rgba(0,255,255,.1)" stroke="rgba(0,255,255,.4)" stroke-width="1" rx="3"/>
+      <text x="136" y="207" fill="#00ffff" font-size="9" text-anchor="middle" font-family="monospace">HBM3e Stack (96 GB)</text>
+      <rect x="52" y="218" width="168" height="16" fill="rgba(0,255,255,.06)" stroke="rgba(0,255,255,.25)" stroke-width=".5" rx="3"/>
+      <text x="136" y="230" fill="#7070a0" font-size="8" text-anchor="middle" font-family="monospace">4.0 TB/s bandwidth</text>
+      <!-- L2 Cache -->
+      <rect x="52" y="240" width="168" height="18" fill="rgba(245,200,66,.08)" stroke="rgba(245,200,66,.3)" stroke-width="1" rx="3"/>
+      <text x="136" y="253" fill="#f5c842" font-size="9" text-anchor="middle" font-family="monospace">L2 Cache 50 MB</text>
+      <text x="135" y="288" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">104B transistors</text>
+      <text x="135" y="302" fill="#7070a0" font-size="9" text-anchor="middle">TSMC N4P · 400mm²</text>
+
+      <!-- Die-to-die interconnect -->
+      <rect x="238" y="140" width="84" height="50" fill="rgba(0,232,122,.08)" stroke="rgba(0,232,122,.4)" stroke-width="1.5" rx="6"/>
+      <text x="280" y="160" fill="#00e87a" font-size="10" text-anchor="middle" font-family="monospace">Die-to-Die</text>
+      <text x="280" y="173" fill="#00e87a" font-size="10" text-anchor="middle" font-weight="bold">10 TB/s</text>
+      <text x="280" y="186" fill="#7070a0" font-size="8" text-anchor="middle">&lt;100 ns latency</text>
+      <line x1="230" y1="165" x2="240" y2="165" stroke="#00e87a" stroke-width="2"/>
+      <line x1="320" y1="165" x2="330" y2="165" stroke="#00e87a" stroke-width="2"/>
+
+      <!-- GPU Die 2 -->
+      <rect x="328" y="60" width="190" height="220" fill="rgba(153,102,255,.06)" stroke="#9966ff" stroke-width="1.5" rx="6"/>
+      <text x="423" y="48" fill="#9966ff" font-size="11" text-anchor="middle" font-family="monospace">BLACKWELL DIE 2 (B100)</text>
+      <text x="423" y="78" fill="#b8b8cc" font-size="9" text-anchor="middle">SMs (72 per die)</text>
+      <g fill="rgba(153,102,255,.25)" stroke="#9966ff" stroke-width=".5">
+        <rect x="340" y="84" width="22" height="22" rx="2"/><rect x="366" y="84" width="22" height="22" rx="2"/><rect x="392" y="84" width="22" height="22" rx="2"/><rect x="418" y="84" width="22" height="22" rx="2"/><rect x="444" y="84" width="22" height="22" rx="2"/>
+        <rect x="340" y="110" width="22" height="22" rx="2"/><rect x="366" y="110" width="22" height="22" rx="2"/><rect x="392" y="110" width="22" height="22" rx="2"/><rect x="418" y="110" width="22" height="22" rx="2"/><rect x="444" y="110" width="22" height="22" rx="2"/>
+        <rect x="340" y="136" width="22" height="22" rx="2"/><rect x="366" y="136" width="22" height="22" rx="2"/><rect x="392" y="136" width="22" height="22" rx="2"/><rect x="418" y="136" width="22" height="22" rx="2"/><rect x="444" y="136" width="22" height="22" rx="2"/>
+        <rect x="340" y="162" width="22" height="22" rx="2"/><rect x="366" y="162" width="22" height="22" rx="2"/><rect x="392" y="162" width="22" height="22" rx="2"/><rect x="418" y="162" width="22" height="22" rx="2"/><rect x="444" y="162" width="22" height="22" rx="2"/>
+      </g>
+      <rect x="340" y="192" width="168" height="22" fill="rgba(0,255,255,.1)" stroke="rgba(0,255,255,.4)" stroke-width="1" rx="3"/>
+      <text x="424" y="207" fill="#00ffff" font-size="9" text-anchor="middle" font-family="monospace">HBM3e Stack (96 GB)</text>
+      <rect x="340" y="218" width="168" height="16" fill="rgba(0,255,255,.06)" stroke="rgba(0,255,255,.25)" stroke-width=".5" rx="3"/>
+      <text x="424" y="230" fill="#7070a0" font-size="8" text-anchor="middle" font-family="monospace">4.0 TB/s bandwidth</text>
+      <rect x="340" y="240" width="168" height="18" fill="rgba(245,200,66,.08)" stroke="rgba(245,200,66,.3)" stroke-width="1" rx="3"/>
+      <text x="424" y="253" fill="#f5c842" font-size="9" text-anchor="middle" font-family="monospace">L2 Cache 50 MB</text>
+      <text x="423" y="288" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">104B transistors</text>
+      <text x="423" y="302" fill="#7070a0" font-size="9" text-anchor="middle">TSMC N4P · 400mm²</text>
+
+      <!-- Grace CPU (right side) -->
+      <rect x="540" y="100" width="130" height="120" fill="rgba(0,102,255,.07)" stroke="rgba(0,102,255,.4)" stroke-width="1.5" rx="6"/>
+      <text x="605" y="90" fill="#4d9fff" font-size="11" text-anchor="middle" font-family="monospace">GRACE CPU</text>
+      <text x="605" y="122" fill="#b8b8cc" font-size="9" text-anchor="middle">72× Arm Neoverse V2</text>
+      <rect x="555" y="130" width="100" height="20" fill="rgba(0,102,255,.12)" stroke="rgba(0,102,255,.25)" stroke-width=".5" rx="2"/>
+      <text x="605" y="144" fill="#4d9fff" font-size="9" text-anchor="middle" font-family="monospace">480 GB LPDDR5X</text>
+      <rect x="555" y="157" width="100" height="20" fill="rgba(0,102,255,.08)" stroke="rgba(0,102,255,.2)" stroke-width=".5" rx="2"/>
+      <text x="605" y="171" fill="#4d9fff" font-size="9" text-anchor="middle" font-family="monospace">900 GB/s BW</text>
+      <rect x="555" y="184" width="100" height="20" fill="rgba(0,102,255,.08)" stroke="rgba(0,102,255,.2)" stroke-width=".5" rx="2"/>
+      <text x="605" y="198" fill="#4d9fff" font-size="9" text-anchor="middle" font-family="monospace">TSMC N4 · 144mm²</text>
+
+      <!-- NVLink C2C to Grace -->
+      <line x1="518" y1="155" x2="540" y2="155" stroke="#00e87a" stroke-width="2"/>
+      <text x="529" y="147" fill="#7070a0" font-size="8" text-anchor="middle" font-family="monospace">900 GB/s</text>
+      <text x="529" y="157" fill="#7070a0" font-size="8" text-anchor="middle" font-family="monospace">C2C</text>
+
+      <!-- Total summary box -->
+      <rect x="40" y="320" width="478" height="32" fill="rgba(153,102,255,.06)" stroke="rgba(153,102,255,.2)" stroke-width="1" rx="4"/>
+      <text x="279" y="334" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">B200 TOTAL: 208B transistors · 192 GB HBM3e · 8.0 TB/s · 4,500 TFLOPS FP8 dense</text>
+      <text x="279" y="347" fill="#7070a0" font-size="9" text-anchor="middle" font-family="monospace">GB200 = B200 GPU + Grace CPU on single package (NVL72 uses 36× GB200 = 72 GPUs)</text>
+    </svg>
+  </div>
+
+  <h3>Blackwell Key Specifications</h3>
+  <div class="chip-grid">
+    <div class="chip-card">
+      <div class="chip-name">B200 SXM</div>
+      <div class="chip-gen">Blackwell · TSMC N4P · 2024</div>
+      <div class="chip-stat"><span class="s-label">Transistors</span><span class="s-val">208B (2 dies)</span></div>
+      <div class="chip-stat"><span class="s-label">Die config</span><span class="s-val">Dual 104B die</span></div>
+      <div class="chip-stat"><span class="s-label">CUDA cores</span><span class="s-val">~40,960</span></div>
+      <div class="chip-stat"><span class="s-label">Memory</span><span class="s-val">192 GB HBM3e</span></div>
+      <div class="chip-stat"><span class="s-label">Mem bandwidth</span><span class="s-val">8.0 TB/s</span></div>
+      <div class="chip-stat"><span class="s-label">FP8 dense</span><span class="s-val">4,500 TFLOPS</span></div>
+      <div class="chip-stat"><span class="s-label">Die-to-die</span><span class="s-val">10 TB/s</span></div>
+      <div class="chip-stat"><span class="s-label">TDP</span><span class="s-val">1,000W</span></div>
+      <div class="chip-stat"><span class="s-label">NVLink 5.0</span><span class="s-val">1.8 TB/s</span></div>
+    </div>
+    <div class="chip-card">
+      <div class="chip-name">GB200 NVL72</div>
+      <div class="chip-gen">Blackwell System · Rack-scale · 2024–25</div>
+      <div class="chip-stat"><span class="s-label">GPUs per rack</span><span class="s-val">72 (B200)</span></div>
+      <div class="chip-stat"><span class="s-label">CPUs per rack</span><span class="s-val">36 (Grace)</span></div>
+      <div class="chip-stat"><span class="s-label">Total GPU RAM</span><span class="s-val">13.8 TB HBM3e</span></div>
+      <div class="chip-stat"><span class="s-label">GPU-GPU BW</span><span class="s-val">1.8 TB/s (NVLink)</span></div>
+      <div class="chip-stat"><span class="s-label">FP8 dense</span><span class="s-val">324 PFLOPS</span></div>
+      <div class="chip-stat"><span class="s-label">Total rack TDP</span><span class="s-val">~120 kW</span></div>
+      <div class="chip-stat"><span class="s-label">Rack price (est)</span><span class="s-val">$10–14M</span></div>
+      <div class="chip-stat"><span class="s-label">vs. 8× H100</span><span class="s-val">~30× throughput</span></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">SYSTEM IMPLICATIONS</div>
+    <p>The NVL72 blurs the boundary between "GPU" and "computer." With 13.8 TB of unified GPU memory and 1.8 TB/s all-reduce bandwidth across 72 GPUs, the NVL72 can hold a 70B parameter GPT-class model in memory with 100× activations and run it as if it were a single GPU. This matters enormously for inference: instead of complex sharding logic across racks, a single NVL72 can serve an entire model from its local HBM pool.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: NVLINK & INTERCONNECTS -->
+<div class="section" id="s4">
+  <div class="sec-num">04 — NVLINK & INTERCONNECT STRATEGY</div>
+  <h2>NVLink 5.0: Why Interconnect Is Now the Bottleneck</h2>
+  <p>As GPU compute throughput has grown 35× from V100 to B200 (FP16/BF16 basis), the bandwidth needed to feed data between GPUs has grown proportionally. When training a 100B+ parameter model across dozens of GPUs, the all-reduce communication step — where gradient updates are synchronized across all GPUs — can consume 30–40% of wall-clock training time if the interconnect is too slow.</p>
+  <p>NVIDIA's NVLink proprietary interconnect is central to its competitive advantage over AMD and Google. It delivers <strong>7–15× higher bandwidth</strong> than PCIe 5.0, the standard interface that connects competing accelerators to the host system.</p>
+
+  <div class="diagram">
+    <div class="diagram-title">NVLink Generation Bandwidth Evolution (bidirectional, per GPU)</div>
+    <svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Background -->
+      <line x1="80" y1="20" x2="80" y2="200" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <line x1="80" y1="200" x2="680" y2="200" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <line x1="80" y1="160" x2="680" y2="160" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="120" x2="680" y2="120" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="80" x2="680" y2="80" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <line x1="80" y1="40" x2="680" y2="40" stroke="rgba(255,255,255,.04)" stroke-dasharray="3,4"/>
+      <!-- Y labels (scale: 0 to 1800 GB/s = 160px) -->
+      <text x="72" y="204" fill="#7070a0" font-size="10" text-anchor="end">0</text>
+      <text x="72" y="164" fill="#7070a0" font-size="10" text-anchor="end">450</text>
+      <text x="72" y="124" fill="#7070a0" font-size="10" text-anchor="end">900</text>
+      <text x="72" y="84" fill="#7070a0" font-size="10" text-anchor="end">1350</text>
+      <text x="72" y="44" fill="#7070a0" font-size="10" text-anchor="end">1800</text>
+      <text x="12" y="120" fill="#7070a0" font-size="10" transform="rotate(-90,12,120)" text-anchor="middle">GB/s (bidir.)</text>
+
+      <!-- NVL1 (V100): 300 GB/s → h=26.7 -->
+      <rect x="90" y="173" width="70" height="27" fill="rgba(153,102,255,.35)" rx="3"/>
+      <text x="125" y="168" fill="#b8b8cc" font-size="10" text-anchor="middle">300</text>
+      <text x="125" y="218" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">NVLink 1</text>
+      <text x="125" y="229" fill="#7070a0" font-size="9" text-anchor="middle">Volta (2017)</text>
+
+      <!-- NVL2 (A100): 600 GB/s → h=53.3 -->
+      <rect x="190" y="147" width="70" height="53" fill="rgba(153,102,255,.45)" rx="3"/>
+      <text x="225" y="141" fill="#b8b8cc" font-size="10" text-anchor="middle">600</text>
+      <text x="225" y="218" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">NVLink 2</text>
+      <text x="225" y="229" fill="#7070a0" font-size="9" text-anchor="middle">Ampere (2020)</text>
+
+      <!-- NVL4 (H100): 900 GB/s → h=80 -->
+      <rect x="290" y="120" width="70" height="80" fill="rgba(153,102,255,.55)" rx="3"/>
+      <text x="325" y="114" fill="#b8b8cc" font-size="10" text-anchor="middle">900</text>
+      <text x="325" y="218" fill="#9966ff" font-size="10" text-anchor="middle" font-family="monospace">NVLink 4</text>
+      <text x="325" y="229" fill="#7070a0" font-size="9" text-anchor="middle">Hopper (2022)</text>
+
+      <!-- NVL5 (B200): 1800 GB/s → h=160 -->
+      <rect x="390" y="40" width="70" height="160" fill="rgba(153,102,255,.7)" rx="3"/>
+      <text x="425" y="34" fill="#00ffff" font-size="10" text-anchor="middle">1,800</text>
+      <text x="425" y="218" fill="#00ffff" font-size="10" text-anchor="middle" font-family="monospace">NVLink 5</text>
+      <text x="425" y="229" fill="#7070a0" font-size="9" text-anchor="middle">Blackwell (2024)</text>
+
+      <!-- PCIe 5.0 comparison line -->
+      <line x1="80" y1="188" x2="680" y2="188" stroke="#ff8080" stroke-width="1.5" stroke-dasharray="5,3" opacity=".7"/>
+      <text x="685" y="192" fill="#ff8080" font-size="9" text-anchor="start" font-family="monospace">PCIe 5.0 x16 ~128 GB/s</text>
+
+      <!-- AMD CXL comparison line -->
+      <line x1="80" y1="183" x2="680" y2="183" stroke="#ffaa55" stroke-width="1.5" stroke-dasharray="5,3" opacity=".5"/>
+      <text x="685" y="179" fill="#ffaa55" font-size="9" text-anchor="start" font-family="monospace">AMD Infinity Fabric ~896 GB/s</text>
+
+      <!-- multipliers -->
+      <text x="550" y="80" fill="#7070a0" font-size="10" text-anchor="middle">NVLink 5 =</text>
+      <text x="550" y="93" fill="#00e87a" font-size="12" text-anchor="middle" font-weight="bold">14× PCIe 5.0</text>
+      <text x="550" y="108" fill="#7070a0" font-size="10" text-anchor="middle">2× vs. Hopper</text>
+    </svg>
+  </div>
+
+  <h3>NVSwitch & the NVL72 Topology</h3>
+  <p>NVLink alone connects GPU-to-GPU across a short-range physical link. To connect <em>all</em> GPUs within a rack at full NVLink bandwidth, NVIDIA uses NVSwitch — a dedicated switching chip that acts as a full non-blocking crossbar for NVLink traffic. The NVL72 rack contains <strong>72 B200 GPUs connected by 18 NVSwitch 4.0 chips</strong>, each operating at 3.6 TB/s, providing all-to-all bandwidth of 1.8 TB/s per GPU.</p>
+  <p>The practical effect: any GPU in the NVL72 can communicate with any other GPU at the same bandwidth as it communicates with its own local memory hierarchy. This eliminates the network hierarchy penalty that affects PCIe-based designs and AMD ROCm/xGMI configurations, where bandwidth degrades sharply across socket and rack boundaries.</p>
+
+  <div class="math-block">
+    <div class="math-title">NVL72 All-Reduce Bandwidth vs. Alternatives</div>
+    <div class="math-line"><span class="lhs">NVL72 (72× B200 + NVSwitch)</span> = <span class="result">1.8 TB/s</span><span class="comment">// per-GPU all-reduce BW</span></div>
+    <div class="math-line"><span class="lhs">8× H100 DGX (NVLink 4.0)</span>    = <span class="result">0.9 TB/s</span><span class="comment">// within 8-GPU node</span></div>
+    <div class="math-line"><span class="lhs">InfiniBand HDR (400 Gb/s)</span>    = <span class="result">0.05 TB/s</span><span class="comment">// cross-rack (36× slower)</span></div>
+    <div class="math-line"><span class="lhs">AMD MI300X Infinity Fabric</span>   = <span class="result">0.896 TB/s</span><span class="comment">// 8× GPU within node</span></div>
+    <div class="math-line"><span class="lhs">NVL72 vs. cross-rack IB</span>      = <span class="result">36× faster</span><span class="comment">// within-rack vs. cross-rack</span></div>
+  </div>
+</div>
+
+<!-- SECTION 5: VERA RUBIN ROADMAP -->
+<div class="section" id="s5">
+  <div class="sec-num">05 — FORWARD ROADMAP</div>
+  <h2>Vera Rubin (R100) & Beyond: The 2026–2028 Horizon</h2>
+  <p>At GTC 2024 and GTC 2025, Jensen Huang unveiled NVIDIA's roadmap through 2028, demonstrating a cadence of major new architectures every 18–24 months — accelerating from the previous 2-year cycle. This roadmap signals NVIDIA's intent to outpace any competitor before they can build ecosystem traction.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">H2 2026 (target)</div>
+      <div class="tl-title">Vera Rubin — R100</div>
+      <div class="tl-desc">First GPU generation with a custom NVIDIA CPU ("Vera," Arm-based) co-packaged with the GPU die ("Rubin") on the same package. The integration eliminates PCIe latency even between CPU and GPU, providing cache-coherent CPU-GPU memory with sub-100ns access latency. Estimated at ~3.3× Blackwell performance. TSMC N3 (3nm-class) process.</div>
+      <div class="tl-specs">
+        <span class="tl-spec">~3.3× B200 performance</span>
+        <span class="tl-spec">TSMC N3</span>
+        <span class="tl-spec">HBM4 memory</span>
+        <span class="tl-spec">NVLink 6.0</span>
+        <span class="tl-spec">LPDDR6 CPU mem</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot dim"></div>
+      <div class="tl-year">H2 2027 (projected)</div>
+      <div class="tl-title">Vera Rubin Ultra — NVL144</div>
+      <div class="tl-desc">Announced as a "mid-generation speed bump" — likely the same Rubin architecture with improved packaging, higher clocks, and possibly HBM4e memory. If the pattern follows H100→H200 memory upgrade cycle, Vera Rubin Ultra may add 50–80% memory bandwidth via next-generation HBM. Could see NVL144 (144-GPU) rack configuration.</div>
+      <div class="tl-specs">
+        <span class="tl-spec">~1.5× Vera Rubin est.</span>
+        <span class="tl-spec">HBM4e</span>
+        <span class="tl-spec">NVL144 candidate</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot dim"></div>
+      <div class="tl-year">H2 2028 (projected)</div>
+      <div class="tl-title">Feynman Architecture</div>
+      <div class="tl-desc">Announced by name at GTC 2025 but with minimal technical details. Named after physicist Richard Feynman, continuing NVIDIA's tradition of naming GPU architectures after legendary scientists. Expected to maintain the ~2× performance cadence and likely target the AI inference edge as well as hyperscale training, as the inference market continues to scale.</div>
+      <div class="tl-specs">
+        <span class="tl-spec">~2× Vera Rubin Ultra est.</span>
+        <span class="tl-spec">Next-gen packaging</span>
+        <span class="tl-spec">Post-NVLink interconnect?</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">STRATEGIC IMPLICATION</div>
+    <p>The announcement of Vera Rubin and Feynman names serves a deliberate function: it signals to hyperscalers that the upgrade cycle will continue for at least 4–5 years. This directly impacts hyperscaler capex planning. When Microsoft or Google sign multi-year supply agreements, they are committing to a known product roadmap — which NVIDIA has de-risked by publicly pre-announcing the architecture succession. Competitors (AMD, Intel) cannot offer this level of roadmap visibility, further reinforcing customer stickiness.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: NVIDIA SOFTWARE ECOSYSTEM -->
+<div class="section" id="s6">
+  <div class="sec-num">06 — SOFTWARE ECOSYSTEM MOAT</div>
+  <h2>NVIDIA AI Enterprise: The Subscription Layer</h2>
+  <p>NVIDIA's most underappreciated competitive advantage is not any single hardware feature — it is the depth and breadth of its software ecosystem, which it has been deliberately monetizing since 2020 through the <strong>NVIDIA AI Enterprise</strong> platform.</p>
+
+  <h3>Software Revenue Architecture</h3>
+  <p>NVIDIA AI Enterprise is a subscription software suite priced at $4,500 per GPU per year. It bundles NeMo (LLM training framework), TensorRT-LLM (high-performance inference engine), RAPIDS (GPU-accelerated data science), Triton Inference Server, Morpheus (cybersecurity AI), and Fleet Command (deployment management). As of Q3 2024, software/services were growing faster than hardware revenue.</p>
+  <p>The strategic logic: software subscriptions are annuity-like and margin-accretive. NVIDIA's hardware gross margins run ~70–73%; software-only margins approach 90%+. As NVIDIA's installed base grows, its software attach rate directly expands its total addressable market beyond the initial hardware purchase.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Software Layer</th>
+          <th>Product</th>
+          <th>Function</th>
+          <th>Competitive Moat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Training Frameworks</strong></td>
+          <td>NeMo, Megatron-LM</td>
+          <td>Distributed LLM training with 3D parallelism</td>
+          <td>Most performant on H100/B200; AMD alternatives incomplete</td>
+        </tr>
+        <tr>
+          <td><strong>Inference Engine</strong></td>
+          <td>TensorRT-LLM</td>
+          <td>Kernel-fused, quantized LLM inference serving</td>
+          <td>3–5× speedup vs. vanilla PyTorch on NVIDIA GPUs</td>
+        </tr>
+        <tr>
+          <td><strong>Inference Server</strong></td>
+          <td>Triton Inference Server</td>
+          <td>Model serving, batching, multi-model orchestration</td>
+          <td>Adopted by majority of cloud providers as default</td>
+        </tr>
+        <tr>
+          <td><strong>Networking OS</strong></td>
+          <td>DOCA (Data-center-On-a-Chip Architecture)</td>
+          <td>BlueField DPU programmability for AI networking</td>
+          <td>Enables offloading collective ops from CPU to DPU</td>
+        </tr>
+        <tr>
+          <td><strong>Simulation</strong></td>
+          <td>Omniverse, Isaac Sim</td>
+          <td>Synthetic data generation for robotics/autonomous AI</td>
+          <td>Key differentiator for physical AI / robotics TAM</td>
+        </tr>
+        <tr>
+          <td><strong>Data Science</strong></td>
+          <td>RAPIDS cuDF, cuML</td>
+          <td>GPU-accelerated pandas/sklearn equivalents</td>
+          <td>30–100× faster than CPU-based alternatives</td>
+        </tr>
+        <tr>
+          <td><strong>Deployment</strong></td>
+          <td>Fleet Command, Base Command</td>
+          <td>AI infrastructure management at scale</td>
+          <td>Integrated with NVIDIA hardware telemetry uniquely</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The NIM (NVIDIA Inference Microservice) Strategy</h3>
+  <p>Launched in 2024, NVIDIA Inference Microservices (NIMs) are pre-packaged, optimized containers for deploying popular open-source AI models (Llama 3, Mistral, Stable Diffusion, etc.) on NVIDIA hardware. Each NIM is essentially a "one-click deploy" for enterprise AI — pre-tuned with TensorRT-LLM and certified on NVIDIA hardware configurations.</p>
+  <p>NIMs serve two strategic purposes: they lower the barrier to deploying AI on NVIDIA hardware (reducing AMD's already-thin opportunity window for inference workloads), and they create a monetization vector for NVIDIA on open-source model inference. When a Fortune 500 company deploys Llama 3 via NIM, NVIDIA captures software revenue from what would otherwise be a zero-ASP model.</p>
+
+  <div class="callout">
+    <div class="callout-label">MOAT DEPTH ANALYSIS</div>
+    <p>NVIDIA's software moat is self-reinforcing: TensorRT-LLM only runs on NVIDIA GPUs. NeMo is architected around CUDA/NVLink topology. Fleet Command requires NVIDIA hardware telemetry. Each software product anchors customers more deeply into the hardware ecosystem — and each new hardware generation unlocks new software features that require the newer hardware to utilize, perpetuating the upgrade cycle.</p>
+  </div>
+</div>
+
+<!-- SECTION 7: INVESTOR FRAMEWORK -->
+<div class="section" id="s7">
+  <div class="sec-num">07 — INVESTOR FRAMEWORK</div>
+  <h2>Valuing NVIDIA's Hardware &amp; Software Integration</h2>
+
+  <h3>Revenue Model Architecture</h3>
+  <p>NVIDIA's data center revenue (87% of total FY2025 revenue) blends three categories: GPU compute (direct chip sales to cloud/enterprise), networking (InfiniBand and Ethernet gear via Mellanox acquisition), and software/services (AI Enterprise subscriptions and NIM licensing). As the installed base grows, the networking and software streams are structurally growing faster than GPU compute.</p>
+
+  <div class="math-block">
+    <div class="math-title">NVIDIA Revenue Layer Analysis (FY2025 Estimates)</div>
+    <div class="math-line"><span class="lhs">Data center GPU compute</span>  = <span class="result">~$90B</span><span class="comment">// ASP $25-35K per H100/H200</span></div>
+    <div class="math-line"><span class="lhs">Networking (Mellanox)</span>     = <span class="result">~$12B</span><span class="comment">// InfiniBand + Spectrum Ethernet</span></div>
+    <div class="math-line"><span class="lhs">Software (AI Enterprise)</span>  = <span class="result">~$1-2B</span><span class="comment">// $4,500/GPU/yr, growing fast</span></div>
+    <div class="math-line"><span class="lhs">NIM licensing (nascent)</span>   = <span class="result">~$0.5B</span><span class="comment">// early stage, potential future driver</span></div>
+    <div class="math-line"><span class="lhs">Data center gross margin</span>  = <span class="result">~74–76%</span><span class="comment">// vs. ~40-50% AMD/Intel chip peers</span></div>
+  </div>
+
+  <h3>Key Risks to Monitor</h3>
+  <ul>
+    <li><strong>Architecture slip risk:</strong> Hopper→Blackwell transition was disrupted by CoWoS-L packaging constraints at TSMC. NVL72 power/cooling (120kW/rack) is at the edge of what hyperscaler data centers can accommodate without facility upgrades. Vera Rubin N3 yield ramp could face similar packaging bottlenecks.</li>
+    <li><strong>Demand concentration:</strong> ~50% of data center revenue comes from 4 hyperscalers (Microsoft, Google, Amazon, Meta). Any capex reduction or internal chip success (Google TPU v5, Amazon Trainium2) hits NVIDIA revenue disproportionately.</li>
+    <li><strong>China revenue loss:</strong> China was ~20-25% of data center revenue pre-2022 export controls. BIS restrictions on H100/H200/B200 to China created a permanent revenue ceiling. Huawei Ascend 910C's performance approaching H100 levels could capture that market permanently.</li>
+    <li><strong>Inference ASP compression:</strong> As inference workloads scale, model distillation and quantization (FP4/INT4) progressively reduce FLOPS-per-token, potentially reducing hardware intensity per dollar of AI output. This is partially offset by raw volume growth.</li>
+    <li><strong>Software monetization upside:</strong> AI Enterprise's $4,500/GPU/yr is likely under-priced. As NIM catalog grows and enterprise AI deployments scale, software revenue could approach 10–15% of GPU revenue within 3 years, which would meaningfully shift the multiple.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-label">VALUATION FRAMEWORK</div>
+    <p>NVIDIA should be valued as a hybrid hardware-platform company, not a pure semiconductor. The appropriate comparable set includes Qualcomm (hardware + licensing), Broadcom (ASIC + networking), and increasingly Microsoft (platform software). A 2-stage DCF is most appropriate: 40–50% revenue growth for 2025–27 as Blackwell ramps, decelerating to 15–20% as the base grows. Key swing factor: whether AI Enterprise software reaches $5–8B ARR by 2027, which would justify a premium multiple on top of the hardware earnings stream.</p>
+  </div>
+</div>
+
+<!-- LESSON NAV -->
+<div class="lesson-nav">
+  <a href="module-2-1-gpu-revolution.html">
+    <div class="nav-dir">← PREVIOUS</div>
+    <div class="nav-title">2.1 The GPU Revolution</div>
+  </a>
+  <a href="module-2-3-memory-bottleneck.html" class="next-link">
+    <div class="nav-dir">NEXT →</div>
+    <div class="nav-title">2.3 The Memory Bottleneck (HBM)</div>
+  </a>
+</div>
+
+</div><!-- /content -->
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="toc">
+    <h4>In This Module</h4>
+    <ol>
+      <li><a href="#s1">Architecture Philosophy</a></li>
+      <li><a href="#s2">Hopper (H100/H200)</a></li>
+      <li><a href="#s3">Blackwell (B200/NVL72)</a></li>
+      <li><a href="#s4">NVLink & Interconnects</a></li>
+      <li><a href="#s5">Vera Rubin Roadmap</a></li>
+      <li><a href="#s6">Software Ecosystem</a></li>
+      <li><a href="#s7">Investor Framework</a></li>
+    </ol>
+  </div>
+
+  <div class="key-facts">
+    <h4>Key Numbers</h4>
+    <div class="fact-item"><span class="fact-label">H100 FP8 dense</span><span class="fact-val">1,979 TFLOPS</span></div>
+    <div class="fact-item"><span class="fact-label">B200 FP8 dense</span><span class="fact-val">4,500 TFLOPS</span></div>
+    <div class="fact-item"><span class="fact-label">NVLink 5.0 BW</span><span class="fact-val">1.8 TB/s</span></div>
+    <div class="fact-item"><span class="fact-label">NVL72 GPU mem</span><span class="fact-val">13.8 TB HBM3e</span></div>
+    <div class="fact-item"><span class="fact-label">NVL72 FP8</span><span class="fact-val">324 PFLOPS</span></div>
+    <div class="fact-item"><span class="fact-label">NVL72 price (est)</span><span class="fact-val">$10–14M</span></div>
+    <div class="fact-item"><span class="fact-label">B200 die-to-die</span><span class="fact-val">10 TB/s</span></div>
+    <div class="fact-item"><span class="fact-label">AI Enterprise</span><span class="fact-val">$4,500/GPU/yr</span></div>
+    <div class="fact-item"><span class="fact-label">Data ctr GM%</span><span class="fact-val">~74–76%</span></div>
+    <div class="fact-item"><span class="fact-label">Vera Rubin (est)</span><span class="fact-val">~3.3× B200</span></div>
+  </div>
+
+  <div class="key-facts">
+    <h4>Generation Sequence</h4>
+    <div class="fact-item"><span class="fact-label">Volta (2017)</span><span class="fact-val badge badge-purple">V100</span></div>
+    <div class="fact-item"><span class="fact-label">Ampere (2020)</span><span class="fact-val badge badge-purple">A100</span></div>
+    <div class="fact-item"><span class="fact-label">Hopper (2022)</span><span class="fact-val badge badge-purple">H100/H200</span></div>
+    <div class="fact-item"><span class="fact-label">Blackwell (2024)</span><span class="fact-val badge badge-blue">B200/GB200</span></div>
+    <div class="fact-item"><span class="fact-label">Vera Rubin (2026)</span><span class="fact-val badge badge-gold">R100</span></div>
+    <div class="fact-item"><span class="fact-label">Feynman (2028E)</span><span class="fact-val badge badge-red">TBD</span></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

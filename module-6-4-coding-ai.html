@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.4 AI in Software Development — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --amber:#ffaa00;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--amber);}
+  .nav-back{font-size:14px;color:var(--t2);}.nav-back:hover{color:var(--amber);}
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--amber);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--amber);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:13px;color:var(--t1);overflow-x:auto;line-height:1.9;}
+  .math-block .comment{color:var(--t3);}
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--amber);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--amber);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+  .callout{background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);}
+  .page-nav a:hover{color:var(--amber);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-06-applications.html" class="nav-back">← Module 6: Applications & Agents</a>
+</nav>
+<div class="hero">
+  <div class="mod-badge">🚀 Module 6.4</div>
+  <h1>AI in Software <span class="accent">Development</span></h1>
+  <p>From autocomplete to autonomous engineers — the technical architecture, adoption data, and investment implications of AI that writes, debugs, and reviews code.</p>
+</div>
+<div class="main">
+
+  <h2>The Developer Productivity Revolution</h2>
+  <p>Software development is the first professional domain where AI has achieved documented, measurable productivity gains at enterprise scale. GitHub's controlled study of Copilot showed a <strong>55% faster task completion</strong> for common coding tasks. Microsoft, Google, and Amazon report 20–40% of their own internal code is now AI-assisted. With ~30M professional developers globally and $650B+ in developer tool and services spend, coding AI represents one of the clearest near-term ROI cases for enterprise AI.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Evolution timeline -->
+      <text x="380" y="18" text-anchor="middle" fill="#606078" font-family="Space Grotesk" font-size="12" font-weight="600">Evolution of AI Coding Tools</text>
+      <!-- Timeline line -->
+      <line x1="40" y1="80" x2="720" y2="80" stroke="#2a2a38" stroke-width="1.5"/>
+      <!-- Points -->
+      <circle cx="80" cy="80" r="6" fill="#ffaa00" opacity=".4"/>
+      <text x="80" y="105" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">2021</text>
+      <text x="80" y="60" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10" font-weight="500">GitHub</text>
+      <text x="80" y="72" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10">Copilot</text>
+      <text x="80" y="130" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Autocomplete</text>
+
+      <circle cx="220" cy="80" r="6" fill="#ffaa00" opacity=".6"/>
+      <text x="220" y="105" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">2023</text>
+      <text x="220" y="60" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10" font-weight="500">ChatGPT /</text>
+      <text x="220" y="72" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10">Copilot Chat</text>
+      <text x="220" y="130" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Chat + explain</text>
+
+      <circle cx="360" cy="80" r="6" fill="#ffaa00" opacity=".8"/>
+      <text x="360" y="105" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">2024 Q1</text>
+      <text x="360" y="60" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10" font-weight="500">Cursor /</text>
+      <text x="360" y="72" text-anchor="middle" fill="#a0a0b8" font-family="Space Grotesk" font-size="10">Claude Sonnet</text>
+      <text x="360" y="130" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Multi-file editing</text>
+
+      <circle cx="510" cy="80" r="6" fill="#ffaa00"/>
+      <text x="510" y="105" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">2024 Q2</text>
+      <text x="510" y="60" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">Devin /</text>
+      <text x="510" y="72" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">SWE-agent</text>
+      <text x="510" y="130" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Autonomous tasks</text>
+
+      <circle cx="660" cy="80" r="6" fill="#ffaa00"/>
+      <text x="660" y="105" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">2025</text>
+      <text x="660" y="60" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">Windsurf /</text>
+      <text x="660" y="72" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="10" font-weight="600">Agent IDE</text>
+      <text x="660" y="130" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Agentic coding</text>
+    </svg>
+  </div>
+
+  <h2>How Coding AI Works</h2>
+  <p>Modern coding AI uses the same transformer architecture as general LLMs, but trained heavily on code (GitHub public repos, StackOverflow, documentation, commit histories). Code has properties that make it unusually amenable to LLM training: it's highly structured, executable (easily verifiable), and follows consistent patterns.</p>
+
+  <div class="math-block">
+<span class="comment">// Fill-in-the-Middle (FIM) training for code completion</span>
+Standard LM: predict next token given prefix
+  Input: "def fibonacci(n):"
+  Output: "  if n &lt;= 1: return n..."
+
+FIM: predict middle given prefix + suffix (critical for code editing)
+  Input: [PREFIX] "def calculate(" [SUFFIX] ")\n    return result" [MIDDLE]
+  Output: "self, x: int, y: int" ← fills in the signature
+
+<span class="comment">// Repository-level context (Cursor / Copilot++)
+</span>
+Traditional: only see current file
+Modern: entire repo indexed → retrieve relevant files as context
+  Method: embed all files → semantic search at cursor position
+  Context window: fill with top-20 most relevant chunks from repo
+
+Result: can autocomplete referencing functions in other files,
+        respect project conventions, use project-specific APIs
+  </div>
+
+  <h2>Product Landscape</h2>
+
+  <table>
+    <tr><th>Product</th><th>Type</th><th>Revenue / Scale</th><th>Key Differentiation</th></tr>
+    <tr><td>GitHub Copilot</td><td>IDE plugin (VS Code, JetBrains)</td><td>~$2B ARR; 1.8M+ paying users</td><td>GitHub ecosystem integration; enterprise security; Actions automation</td></tr>
+    <tr><td>Cursor</td><td>VSCode fork; AI-native IDE</td><td>~$100M ARR (2024), fastest SaaS to $100M ARR</td><td>Composer (multi-file edits); deep context window use; tab autocomplete</td></tr>
+    <tr><td>Windsurf (Codeium)</td><td>AI-native IDE; agents ("Cascade")</td><td>~$65M ARR; raised $150M at $1.25B</td><td>Agentic flows; free tier; enterprise security</td></tr>
+    <tr><td>Amazon CodeWhisperer/Q</td><td>AWS-native coding assistant</td><td>Free with AWS; millions of enterprise users</td><td>AWS integration; security scanning; IAM-aware code generation</td></tr>
+    <tr><td>Devin (Cognition)</td><td>Autonomous SWE agent</td><td>~$500/mo enterprise plans; limited access</td><td>End-to-end task completion; own browser + terminal + IDE</td></tr>
+    <tr><td>Replit AI</td><td>Browser IDE + AI agent</td><td>~$100M ARR; widely used by non-developers</td><td>Full development environment; deployment; no local setup</td></tr>
+    <tr><td>Claude (Anthropic)</td><td>API + Claude.ai</td><td>Powering Cursor, Windsurf, many tools</td><td>Best-in-class code quality; 200K context; strong reasoning</td></tr>
+  </table>
+
+  <h2>The Agentic Coding Architecture</h2>
+  <p>Second-generation coding AI goes beyond autocomplete to autonomous task execution. The agentic coding loop:</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Task Understanding</h4>
+      <p>The agent parses a high-level goal ("add dark mode to the settings page") and decomposes it into actionable steps. This requires understanding the codebase architecture, which files are relevant, and what changes are needed. Models with strong repository-level context and long context windows (Claude 200K) perform best here.</p>
+    </div>
+    <div class="info-card">
+      <h4>Code Navigation & Retrieval</h4>
+      <p>The agent uses tools to search the codebase (grep, semantic search), read file contents, understand imports and dependencies. Tree-sitter AST parsing gives structure-aware code understanding. The agent builds a mental model of the relevant code before making changes.</p>
+    </div>
+    <div class="info-card">
+      <h4>Multi-File Editing</h4>
+      <p>Complex changes touch multiple files — adding a feature might require changes to API definitions, database models, UI components, and tests simultaneously. The agent executes a series of targeted edits using diff-based tools, maintaining consistency across changes.</p>
+    </div>
+    <div class="info-card">
+      <h4>Verification Loop</h4>
+      <p>After making changes, the agent runs tests, observes failures, and iterates. The ability to run tests autonomously and interpret failure messages is the critical differentiator of agentic coding vs. simple code generation. SWE-bench performance directly measures this capability.</p>
+    </div>
+  </div>
+
+  <h2>SWE-bench: The Gold Standard Benchmark</h2>
+  <p>SWE-bench tests real GitHub issues from open-source Python repositories — the agent must write a patch that passes the existing test suite. It requires codebase navigation, contextual understanding, and verified correctness — not just plausible-looking code generation.</p>
+
+  <div class="math-block">
+<span class="comment">// SWE-bench Verified results (2025, % resolved)</span>
+Claude 3.5 Sonnet (Anthropic, Oct 2024):   49.0%  ← SOTA with agentic scaffold
+o1 (OpenAI, with SWE-agent):              ~41%
+GPT-4o (agentic scaffold):                 ~38%
+Devin 1.0 (original, 2024):               ~13%   ← first impressive agent demo
+SWE-agent (open-source scaffold):          ~26%
+
+<span class="comment">// Context: human expert software engineers resolve ~90%+
+// Models are now at ~50% with the right scaffolding
+// Gap = multi-file navigation, test interpretation, debugging</span>
+  </div>
+
+  <h2>The Developer Tools Investment Thesis</h2>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>Winner-Take-Most Dynamics</h4>
+      <p>Developer tools tend toward concentration — developers adopt one IDE, one terminal, one code review tool. Cursor's explosive growth (0 to $100M ARR in ~18 months) shows how quickly a better product can win in developer tooling. GitHub Copilot's distribution advantage (built into GitHub, enterprise sales motion) is formidable but can be overcome by pure product quality.</p>
+    </div>
+    <div class="info-card">
+      <h4>The Model API Risk</h4>
+      <p>Most coding tools are wrappers around Anthropic/OpenAI APIs. If Claude 3.5 Sonnet is the best coding model, then Cursor (which defaults to it) has the best product — but only until the next model release reshuffles rankings. Tool vendors need moats beyond model quality: data network effects, enterprise integrations, IDE habits.</p>
+    </div>
+    <div class="info-card">
+      <h4>Enterprise vs. Consumer Split</h4>
+      <p>GitHub Copilot dominates enterprise (CISO approval, SSO, audit logs, IP indemnification). Cursor dominates individual developer preference. The gap may close as Cursor builds enterprise features — or GitHub Copilot may maintain enterprise through Microsoft's bundling leverage ($19/month included in MSFT enterprise agreements).</p>
+    </div>
+    <div class="info-card">
+      <h4>The "No Code" Convergence</h4>
+      <p>Replit, Bolt.new (StackBlitz), and v0 (Vercel) enable non-developers to build functional software via natural language. This expands the TAM dramatically — not just improving developer productivity, but enabling entirely new users to create software. Estimate: 500M+ "citizen developers" vs. 30M professional developers — a 16× TAM expansion.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">📊 Coding AI Market Math</div>
+    <p>30M professional developers × $100/month average AI coding tool spend = $36B annual potential market. Current penetration: ~10–15% ($4–6B). GitHub Copilot's $2B ARR suggests it has captured ~5% of that potential. Cursor at $100M ARR growing quickly. The total market doubles if non-developer "citizen developer" tools (Replit, v0, Bolt) are included. MSFT benefits disproportionately — GitHub Copilot plus Azure OpenAI plus VS Code creates an ecosystem that captures value at every layer of the developer stack.</p>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-6-3-multimodal.html">← 6.3: Multimodal AI</a>
+    <a href="module-6-5-vertical-ai.html">6.5: Vertical AI →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

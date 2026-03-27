@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.3: PUE & Efficiency Metrics | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0066ff;--cyan:#00ffff;--bg:#0c0c0f;--bg2:#111116;--card:#15151a;--border:#232329;--t1:#ebebf0;--t2:#8f8fa8;--t3:#52526a;--green:#00e87a;--yellow:#f5c842;--red:#ff4f4f;--orange:#ff8c42;--purple:#9b6dff;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.75;}
+nav{position:fixed;top:0;inset-inline:0;z-index:999;height:56px;background:rgba(12,12,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 52px;}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:22px;list-style:none;}
+.nav-links a{color:var(--t3);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-pill{font-size:12px;color:var(--t3);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;}
+.breadcrumb{margin-top:56px;padding:14px 52px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t3);}
+.breadcrumb a{color:var(--t3);text-decoration:none;transition:color .2s;}
+.breadcrumb a:hover{color:var(--t1);}
+.breadcrumb span{color:var(--t2);}
+.hero{padding:64px 80px 60px;background:linear-gradient(155deg,var(--bg) 0%,#080d1a 45%,#060b14 65%,var(--bg) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-80px;width:700px;height:700px;background:radial-gradient(circle,rgba(0,102,255,.08) 0%,transparent 62%);pointer-events:none;}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.28);color:#7aabff;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:22px;}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:46px;font-weight:700;line-height:1.08;margin-bottom:18px;max-width:720px;background:linear-gradient(130deg,#fff 25%,#9dbfff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:17px;color:var(--t2);max-width:620px;line-height:1.7;margin-bottom:40px;}
+.hero-kpi{display:flex;gap:44px;}
+.kpi{display:flex;flex-direction:column;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--cyan);line-height:1;margin-bottom:5px;}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.3px;}
+.wrap{max-width:1080px;margin:0 auto;padding:68px 44px 80px;}
+.sec{margin-bottom:84px;}
+.sec-hd{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.sec-n{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;min-width:50px;}
+.sec h2{font-family:'Space Grotesk',sans-serif;font-size:27px;font-weight:700;color:var(--t1);}
+.sec p{color:var(--t2);font-size:15.5px;margin-bottom:18px;}
+.sec p:last-child{margin-bottom:0;}
+.sec h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--t1);margin:30px 0 12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.sc-n{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:5px;}
+.sc-d{font-size:12px;color:var(--t3);line-height:1.5;}
+.cb{color:var(--blue);}.cc{color:var(--cyan);}.cg{color:var(--green);}.cy{color:var(--yellow);}.cr{color:var(--red);}.co{color:var(--orange);}.cp{color:var(--purple);}
+.callout{border-left:3px solid var(--cyan);background:rgba(0,255,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;}
+.callout p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-orange{border-left:3px solid var(--orange);background:rgba(255,140,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-orange .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}
+.callout-orange p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-y{border-left:3px solid var(--yellow);background:rgba(245,200,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-y .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+.callout-y p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-p{border-left:3px solid var(--purple);background:rgba(155,109,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-p .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:7px;}
+.callout-p p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.dbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin:28px 0;overflow-x:auto;}
+.dtit{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.dsub{font-size:12px;color:var(--t3);margin-bottom:20px;}
+.dbox svg{max-width:100%;display:block;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.ccard h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:10px;}
+.ccard p{font-size:14px;color:var(--t2);margin-bottom:0!important;}
+.ccard ul{font-size:14px;color:var(--t2);padding-left:18px;line-height:1.8;}
+.math{background:#0d0d11;border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:13.5px;overflow-x:auto;}
+.math .eq{color:#c8c8f0;line-height:2.1;}
+.math .comment{color:var(--t3);font-size:12px;}
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0;}
+.dt th{text-align:left;padding:11px 14px;background:#0f0f13;color:var(--t3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.dt td{padding:11px 14px;border-bottom:1px solid #1a1a20;color:var(--t2);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(0,232,122,.12);color:var(--green);}
+.by{background:rgba(245,200,66,.12);color:var(--yellow);}
+.br{background:rgba(255,79,79,.12);color:var(--red);}
+.bb{background:rgba(0,102,255,.12);color:#7aabff;}
+.hbox{background:rgba(155,109,255,.06);border:1px solid rgba(155,109,255,.22);border-radius:10px;padding:22px 26px;margin:24px 0;}
+.hbox .ht{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:8px;letter-spacing:.5px;}
+.hbox p{font-size:14.5px;color:var(--t2);margin-bottom:0;}
+.inv{background:linear-gradient(135deg,rgba(0,255,255,.035),rgba(0,102,255,.05));border:1px solid rgba(0,255,255,.14);border-radius:14px;padding:40px 44px;margin:64px 0 40px;}
+.inv h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+.inv .inv-sub{font-size:15px;color:var(--t2);margin-bottom:30px;line-height:1.65;}
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:38px 40px;margin-bottom:64px;}
+.tbox h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:26px;}
+.tk{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #1c1c22;}
+.tk:last-child{border-bottom:none;padding-bottom:0;}
+.tkn{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--blue);min-width:32px;padding-top:1px;}
+.tkb{font-size:15px;color:var(--t2);line-height:1.65;}
+.tkb strong{color:var(--t1);font-weight:600;}
+.label-sm{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.lbl-blue{color:var(--blue);}.lbl-cyan{color:var(--cyan);}
+.mod-nav{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 52px;display:flex;justify-content:space-between;align-items:center;}
+.mn-link{text-decoration:none;font-size:14px;color:var(--t3);transition:color .2s;}
+.mn-link:hover{color:var(--t1);}
+.mn-link strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--t1);margin-bottom:3px;}
+footer{border-top:1px solid var(--border);padding:32px 80px;display:flex;justify-content:space-between;align-items:center;}
+.ft-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.ft-nav{display:flex;gap:22px;list-style:none;}
+.ft-nav a{color:var(--t3);text-decoration:none;font-size:13px;transition:color .2s;}
+.ft-nav a:hover{color:var(--t1);}
+.ft-copy{font-size:12px;color:var(--t3);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a2a35;border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI Stack</a>
+  <ul class="nav-links">
+    <li><a href="#pue-def">PUE Defined</a></li>
+    <li><a href="#measurement">Measurement</a></li>
+    <li><a href="#beyond-pue">Beyond PUE</a></li>
+    <li><a href="#economics">Economics</a></li>
+    <li><a href="#ai-impact">AI Impact</a></li>
+    <li><a href="#benchmarks">Benchmarks</a></li>
+  </ul>
+  <div class="nav-pill">Module 1.3</div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="module-01-energy.html">Module 1: Energy &amp; Power</a>
+  <span>›</span>
+  <span style="color:var(--t1);">1.3 — PUE &amp; Efficiency Metrics</span>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">📊 Sub-Module 1.3 &mdash; The AI Stack</div>
+  <h1>PUE &amp; Efficiency Metrics</h1>
+  <p class="hero-sub">Power Usage Effectiveness is the data center industry's most important efficiency score — and one of the most misunderstood. Understanding PUE, its variants, and its limits is essential for evaluating operators, understanding AI energy costs, and finding investment edge.</p>
+  <div class="hero-kpi">
+    <div class="kpi"><span class="kpi-val">1.58</span><span class="kpi-lbl">Global industry avg PUE (2023)</span></div>
+    <div class="kpi"><span class="kpi-val">1.09</span><span class="kpi-lbl">Meta fleet average PUE</span></div>
+    <div class="kpi"><span class="kpi-val">$15M+</span><span class="kpi-lbl">Annual savings per 100MW: 1.5→1.1 PUE</span></div>
+    <div class="kpi"><span class="kpi-val">5+</span><span class="kpi-lbl">Related metrics beyond PUE (WUE, CUE, etc.)</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ SECTION 1: PUE DEFINED ══ -->
+<div class="sec" id="pue-def">
+  <div class="sec-hd"><span class="sec-n">1.3.1</span><h2>PUE: Definition, Formula &amp; Intuition</h2></div>
+  <p>Power Usage Effectiveness (PUE) was introduced by The Green Grid consortium in 2007 as a standardized way to measure data center energy efficiency. Before PUE, comparing the efficiency of different facilities was essentially impossible — operators used inconsistent metrics, measured different things, and had no common language for discussing overhead. PUE gave the industry a simple, universal ratio that could be calculated the same way anywhere in the world.</p>
+  <p>The definition is straightforward: PUE is the ratio of total facility power to IT equipment power. A perfect data center — one where 100% of utility power goes to computing — would have PUE = 1.0. In reality, overhead from cooling, power conditioning, lighting, and management always pushes PUE above 1.0. The closer to 1.0, the more efficient the facility.</p>
+
+  <div class="math">
+    <div class="eq">PUE  =  Total Facility Power (W)  /  IT Equipment Power (W)</div>
+    <div class="eq"></div>
+    <div class="eq">Where:</div>
+    <div class="eq">  Total Facility Power  =  all power drawn from the utility/grid</div>
+    <div class="eq">  IT Equipment Power    =  power consumed by servers, storage, network gear</div>
+    <div class="eq">                            (measured at the PDU/rack output, not grid input)</div>
+    <div class="eq"></div>
+    <div class="eq">Example: A facility draws 15 MW from the grid; servers consume 10 MW</div>
+    <div class="eq">  PUE = 15 MW / 10 MW = 1.50</div>
+    <div class="comment">  The 5 MW overhead = cooling (3.5 MW) + lighting/UPS/other (1.5 MW)</div>
+    <div class="eq"></div>
+    <div class="eq">Equivalently:  Overhead Fraction = (PUE - 1) / PUE = 33% waste at PUE 1.5</div>
+    <div class="eq">               At PUE 1.1:  overhead fraction = 9.1%</div>
+    <div class="eq">               At PUE 1.58: overhead fraction = 36.7%</div>
+    <div class="comment">  The gap between a 1.10 and 1.58 PUE facility: 27.6% more power wasted at same compute load</div>
+  </div>
+
+  <h3>What Counts as "IT Equipment Power"?</h3>
+  <p>The boundary of "IT equipment power" is critical to PUE and has been the subject of ongoing refinement. The Green Grid's official definition includes: all servers (compute, storage, networking), plus UPS losses attributable to IT load, plus any power consumed by IT cooling within the rack (e.g., rear-door heat exchangers counted as IT or facility?). Edge cases include:</p>
+  <div class="g2">
+    <div class="ccard">
+      <h3>✅ Included in IT Load (denominator)</h3>
+      <ul>
+        <li>Compute servers (CPUs, GPUs, memory, storage)</li>
+        <li>Networking switches, routers, load balancers</li>
+        <li>KVM switches, out-of-band management</li>
+        <li>In-rack UPS (where used for IT-specific protection)</li>
+        <li>Storage arrays, tape libraries</li>
+      </ul>
+    </div>
+    <div class="ccard">
+      <h3>❌ Excluded from IT Load (not in denominator)</h3>
+      <ul>
+        <li>Chillers, cooling towers, CRAC/CRAH units</li>
+        <li>Facility-level UPS and generator systems</li>
+        <li>Lighting, security systems</li>
+        <li>Building automation, DCIM platforms (usually)</li>
+        <li>Office/admin space, loading docks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout-y">
+    <div class="ct">The Liquid Cooling Measurement Controversy</div>
+    <p>Direct liquid cooling (DLC) for GPUs creates a measurement ambiguity: when coolant pumps are installed inside racks and powered by the rack PDU, they may be counted as IT load rather than facility overhead. This can artificially improve a facility's reported PUE by moving cooling energy into the denominator. When evaluating operator PUE claims for liquid-cooled AI facilities, ask specifically whether in-rack pump power is classified as IT or facility load. The Green Grid's 2022 guidelines recommend classifying it as facility overhead, but practice varies.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: MEASUREMENT ══ -->
+<div class="sec" id="measurement">
+  <div class="sec-hd"><span class="sec-n">1.3.2</span><h2>Measuring PUE: Standards, Sampling &amp; Honesty</h2></div>
+  <p>PUE is simple in concept but complicated in practice. A facility's PUE varies continuously with load, ambient temperature, cooling system mode, and time of day. A data center reported as "PUE 1.15" could mean any of several things — instantaneous PUE on a cool day at full load, annual average PUE, PUE measured at a single point in the facility, or PUE excluding certain overhead categories. Without standardization, PUE claims are nearly useless for comparison.</p>
+  <p>The Green Grid introduced a tiered classification system (Tier 1 through Tier 4) for PUE measurement quality. Tier 1 is a simple estimate; Tier 4 involves continuous, calibrated, metered measurements at both the facility and IT equipment level, integrated annually. Major hyperscalers that publish PUE data (Google, Meta, Microsoft) use Tier 4 methodology. Co-location providers often report Tier 2 or Tier 3 figures. Older facilities may report Tier 1 estimates that significantly understate their true overhead.</p>
+
+  <div class="dbox">
+    <div class="dtit">Green Grid PUE Measurement Tiers</div>
+    <div class="dsub">Quality levels for PUE reporting — understanding these is essential for comparing operator claims</div>
+    <table class="dt">
+      <thead><tr><th>Tier</th><th>Measurement Method</th><th>Granularity</th><th>Accuracy</th><th>Who Uses It</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tier 1</strong></td><td>Simple estimate from utility bills + estimated IT load</td><td>Annual estimate</td><td>±20%</td><td>Small/legacy facilities, initial planning</td></tr>
+        <tr><td><strong>Tier 2</strong></td><td>Periodic manual meter reads at key points</td><td>Monthly samples</td><td>±5–10%</td><td>Many colocation providers</td></tr>
+        <tr><td><strong>Tier 3</strong></td><td>Automated continuous metering at facility &amp; IT level</td><td>Hourly averages</td><td>±2–5%</td><td>Enterprise data centers, mid-tier colos</td></tr>
+        <tr><td><strong>Tier 4</strong></td><td>Calibrated smart meters, full chain monitoring, annual integration</td><td>Sub-minute data</td><td>±1–2%</td><td>Hyperscalers (Google, Meta, Microsoft)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Temporal Variation: Why Annual PUE Matters Most</h3>
+  <p>A data center's PUE fluctuates significantly with ambient conditions. A facility in Phoenix, Arizona might achieve PUE 1.08 on a 50°F February morning (using free cooling) but PUE 1.35 on a 115°F August afternoon (chillers running at full capacity). A facility in Seattle might run 1.12 PUE most of the year but spike to 1.22 during rare summer heat waves. <strong>Annualized PUE</strong> — the ratio of total facility energy to IT energy integrated over a full year — is the only meaningful comparison metric. Point-in-time or "best-case" PUE figures are marketing, not engineering.</p>
+  <p>Google's transparency here is instructive: they publish trailing 12-month average PUE for their entire fleet, broken down by geography. Their 2023 annual report showed fleet-wide PUE of 1.10, with individual facilities ranging from 1.07 (newer purpose-built facilities) to 1.13 (older, smaller facilities). This level of transparency is rare but represents the gold standard for investor analysis.</p>
+
+  <div class="dbox">
+    <div class="dtit">PUE Seasonal Variation — Illustrative Climate Comparison</div>
+    <div class="dsub">Monthly PUE profile for three hypothetical facilities in different climates — same hardware, different locations</div>
+    <svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="880" height="260" fill="#15151a" rx="8"/>
+      <!-- Axes -->
+      <line x1="60" y1="210" x2="860" y2="210" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="50"  x2="60"  y2="210" stroke="#232329" stroke-width="1"/>
+      <!-- Y gridlines and labels: PUE 1.05 to 1.45 -->
+      <!-- y scale: 160px covers PUE 1.05 (y=210) to 1.45 (y=50) → px_per_0.01 = 160/40 = 4px -->
+      <!-- PUE 1.45 → y=50; PUE 1.35 → y=90; PUE 1.25 → y=130; PUE 1.15 → y=170; PUE 1.05 → y=210 -->
+      <line x1="60" y1="90" x2="860" y2="90" stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <line x1="60" y1="130" x2="860" y2="130" stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <line x1="60" y1="170" x2="860" y2="170" stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <text x="54" y="213" text-anchor="end" fill="#52526a" font-size="10">1.05</text>
+      <text x="54" y="173" text-anchor="end" fill="#52526a" font-size="10">1.15</text>
+      <text x="54" y="133" text-anchor="end" fill="#52526a" font-size="10">1.25</text>
+      <text x="54" y="93"  text-anchor="end" fill="#52526a" font-size="10">1.35</text>
+      <text x="54" y="53"  text-anchor="end" fill="#52526a" font-size="10">1.45</text>
+      <!-- X labels: months -->
+      <!-- 12 months; spacing = 800/12 = 66.7px; starting x=93 -->
+      <text x="93"  y="228" text-anchor="middle" fill="#52526a" font-size="10">Jan</text>
+      <text x="160" y="228" text-anchor="middle" fill="#52526a" font-size="10">Feb</text>
+      <text x="226" y="228" text-anchor="middle" fill="#52526a" font-size="10">Mar</text>
+      <text x="293" y="228" text-anchor="middle" fill="#52526a" font-size="10">Apr</text>
+      <text x="360" y="228" text-anchor="middle" fill="#52526a" font-size="10">May</text>
+      <text x="426" y="228" text-anchor="middle" fill="#52526a" font-size="10">Jun</text>
+      <text x="493" y="228" text-anchor="middle" fill="#52526a" font-size="10">Jul</text>
+      <text x="560" y="228" text-anchor="middle" fill="#52526a" font-size="10">Aug</text>
+      <text x="626" y="228" text-anchor="middle" fill="#52526a" font-size="10">Sep</text>
+      <text x="693" y="228" text-anchor="middle" fill="#52526a" font-size="10">Oct</text>
+      <text x="760" y="228" text-anchor="middle" fill="#52526a" font-size="10">Nov</text>
+      <text x="826" y="228" text-anchor="middle" fill="#52526a" font-size="10">Dec</text>
+      <!-- Oregon/Pacific NW (low variance, best climate): PUE ~1.09–1.14 -->
+      <!-- y values for PUE (PUE-1.05)*400 subtracted from 210 -->
+      <!-- 1.09→y=194; 1.10→y=190; 1.11→y=186; 1.12→y=182; 1.13→y=178; 1.14→y=174 -->
+      <polyline points="93,194 160,192 226,190 293,184 360,178 426,174 493,170 560,170 626,178 693,182 760,188 826,192"
+        fill="none" stroke="#00e87a" stroke-width="2.5"/>
+      <text x="830" y="185" fill="#00e87a" font-size="11" font-weight="600">Oregon/PNW (avg 1.11)</text>
+      <!-- Iowa/Midwest (moderate): PUE ~1.10–1.22 -->
+      <!-- 1.10→190; 1.14→174; 1.18→158; 1.22→142; 1.10→190 -->
+      <polyline points="93,188 160,184 226,178 293,170 360,158 426,142 493,138 560,140 626,152 693,164 760,178 826,186"
+        fill="none" stroke="#0066ff" stroke-width="2.5"/>
+      <text x="830" y="145" fill="#7aabff" font-size="11" font-weight="600">Iowa/Midwest (avg 1.16)</text>
+      <!-- Phoenix/Desert (high variance): PUE ~1.10–1.38 -->
+      <!-- Jan:1.11→186; Feb:1.10→190; Mar:1.14→174; Apr:1.18→158; May:1.26→126; Jun:1.35→90; Jul:1.38→78; Aug:1.38→78; Sep:1.30→110; Oct:1.20→150; Nov:1.13→178; Dec:1.11→186 -->
+      <polyline points="93,186 160,190 226,174 293,158 360,126 426,90 493,78 560,78 626,110 693,150 760,178 826,186"
+        fill="none" stroke="#ff4f4f" stroke-width="2.5"/>
+      <text x="830" y="80" fill="#ff4f4f" font-size="11" font-weight="600">Phoenix/Desert (avg 1.22)</text>
+      <!-- Vertical line at annual average reference -->
+      <text x="440" y="248" text-anchor="middle" fill="#52526a" font-size="11">Annualized PUE = area under curve / 12 — not best-month performance</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Free Cooling: The Climate Arbitrage</div>
+    <p>"Free cooling" refers to using ambient outdoor air or cold water to cool servers without running mechanical refrigeration. When outdoor temperatures fall below the server inlet temperature target (typically 65–80°F), facilities can run in economizer mode, dramatically reducing cooling energy. Facilities in cool climates — Oregon, Ireland, Finland, Iceland — can run in free cooling mode for 80–95% of annual hours. Phoenix facilities can achieve free cooling for perhaps 20–30% of annual hours. This geographic PUE advantage is permanent, structural, and compounds at scale. It's a key reason hyperscalers cluster new builds in cool, low-humidity climates.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: BEYOND PUE ══ -->
+<div class="sec" id="beyond-pue">
+  <div class="sec-hd"><span class="sec-n">1.3.3</span><h2>Beyond PUE: WUE, CUE, ERE &amp; the Full Metric Suite</h2></div>
+  <p>PUE tells you how efficiently a data center uses power, but it says nothing about water consumption, carbon emissions, or the actual useful work being done. The Green Grid and others have developed a suite of companion metrics that, together with PUE, provide a comprehensive view of data center sustainability and efficiency. For AI data centers specifically — where GPU utilization, water cooling, and carbon sourcing are all strategic issues — these additional metrics are increasingly material.</p>
+
+  <div class="dbox">
+    <div class="dtit">The Data Center Efficiency Metric Suite</div>
+    <div class="dsub">All major standardized metrics — definitions, formulas, and what they reveal that PUE misses</div>
+    <table class="dt">
+      <thead><tr><th>Metric</th><th>Full Name</th><th>Formula</th><th>Unit</th><th>What It Measures</th><th>AI Relevance</th></tr></thead>
+      <tbody>
+        <tr><td><strong>PUE</strong></td><td>Power Usage Effectiveness</td><td>Total Facility W / IT W</td><td>Dimensionless ratio</td><td>Energy overhead above IT load</td><td><span class="badge bg">Primary</span></td></tr>
+        <tr><td><strong>DCIE</strong></td><td>DC Infrastructure Efficiency</td><td>IT W / Total Facility W × 100</td><td>Percentage (%)</td><td>Inverse of PUE expressed as percentage</td><td><span class="badge bb">Equivalent</span></td></tr>
+        <tr><td><strong>WUE</strong></td><td>Water Usage Effectiveness</td><td>Liters water / IT kWh</td><td>L/kWh</td><td>Water consumed per unit of IT work</td><td><span class="badge by">High</span></td></tr>
+        <tr><td><strong>CUE</strong></td><td>Carbon Usage Effectiveness</td><td>CO₂eq (kg) / IT kWh</td><td>kgCO₂/kWh</td><td>Carbon intensity of facility operations</td><td><span class="badge by">High</span></td></tr>
+        <tr><td><strong>ERE</strong></td><td>Energy Reuse Effectiveness</td><td>(Total E − Reused E) / IT E</td><td>Dimensionless ratio</td><td>PUE net of energy reuse (waste heat)</td><td><span class="badge bb">Emerging</span></td></tr>
+        <tr><td><strong>GEC</strong></td><td>Green Energy Coefficient</td><td>Green E / Total E</td><td>0–1 ratio</td><td>Fraction of energy from renewable sources</td><td><span class="badge bb">Growing</span></td></tr>
+        <tr><td><strong>GPU Util</strong></td><td>GPU Utilization Rate</td><td>Avg GPU active compute %</td><td>Percentage (%)</td><td>How much of AI hardware is actively computing</td><td><span class="badge bg">Critical</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Water Usage Effectiveness (WUE): The Invisible Footprint</h3>
+  <p>WUE has become a critical metric as data centers increasingly rely on evaporative cooling (cooling towers) to achieve low PUEs. Evaporative cooling is highly energy-efficient — it uses far less electricity than mechanical refrigeration — but it consumes large volumes of water. A 100 MW data center using evaporative cooling may consume 50–100 million gallons of water per year. In water-stressed regions like Arizona, Nevada, and parts of Texas, this creates genuine conflict with local water supplies.</p>
+  <p>Google's 2023 Environmental Report disclosed a fleet-wide WUE of approximately 0.35 liters/kWh — meaning for every kilowatt-hour of IT energy consumed, 0.35 liters of water were evaporated in cooling towers. Microsoft disclosed similar figures but also acknowledged that some facilities in water-stressed regions use significantly more. The tension between energy efficiency (which favors evaporative cooling) and water conservation (which disfavors it) is a genuine trade-off that operators must manage, and increasingly that regulators and local communities will constrain.</p>
+  <div class="math">
+    <div class="eq">WUE  =  Annual Site Water Usage (liters)  /  Annual IT Energy (kWh)</div>
+    <div class="eq"></div>
+    <div class="eq">Example: 100 MW facility, 8,760 hours/year, full load:</div>
+    <div class="eq">  IT Energy = 100,000 kW × 8,760 h = 876,000,000 kWh = 876 GWh</div>
+    <div class="eq">  Water (at WUE = 0.5 L/kWh) = 876M × 0.5 = 438 million liters</div>
+    <div class="eq">  = 438,000 cubic meters ≈ 177 Olympic swimming pools of water per year</div>
+    <div class="comment">  For reference: US average household uses ~450 liters/day ≈ 164,250 L/year</div>
+    <div class="comment">  This facility uses water equivalent to ~2,666 households annually — from a single building</div>
+  </div>
+  <h3>Carbon Usage Effectiveness (CUE)</h3>
+  <p>CUE measures the carbon intensity of a data center's total energy consumption. A facility powered entirely by nuclear or wind has CUE approaching zero; one powered by coal has CUE around 0.8–1.0 kgCO₂/kWh. CUE is particularly important for corporate sustainability reporting and increasingly for regulatory compliance (EU CSRD, SEC climate disclosure rules). For AI companies competing for talent and enterprise customers, CUE is becoming a differentiating factor.</p>
+  <p>CUE interacts with PUE multiplicatively: a facility with PUE 1.5 and CUE 0.5 has twice the carbon footprint per unit of IT work as a facility with PUE 1.0 and CUE 0.5, or a facility with PUE 1.5 and CUE 0.25. The most carbon-efficient AI facilities combine excellent PUE with high renewable energy percentages. Google's commitment to 24/7 Carbon-Free Energy (CFE) is specifically designed to drive CUE toward zero not just on annual average but in each hour of every day.</p>
+</div>
+
+<!-- ══ SECTION 4: ECONOMICS ══ -->
+<div class="sec" id="economics">
+  <div class="sec-hd"><span class="sec-n">1.3.4</span><h2>The Economics of PUE: Dollars Per Decimal Point</h2></div>
+  <p>PUE is not merely an engineering metric — it is directly translatable into dollars, and at hyperscale, even 0.01 differences in PUE are worth millions of dollars annually. Understanding the precise financial value of PUE improvements is essential for evaluating data center operator competitive dynamics and capital allocation decisions.</p>
+
+  <div class="math">
+    <div class="eq">Annual electricity cost savings from PUE improvement:</div>
+    <div class="eq"></div>
+    <div class="eq">  Savings = IT_Load_MW × 8,760 h × (PUE_old - PUE_new) × Price_$/MWh</div>
+    <div class="eq"></div>
+    <div class="eq">Example: 100 MW IT load, PUE 1.50 → 1.10, electricity at $60/MWh:</div>
+    <div class="eq">  Overhead reduction = (1.50 - 1.10) × 100 MW = 40 MW saved</div>
+    <div class="eq">  Annual savings = 40 MW × 8,760 h × $60/MWh = $21,024,000/year</div>
+    <div class="comment">  Over a 10-year asset life: $210M NPV (undiscounted) — often exceeds full upgrade capital cost</div>
+    <div class="eq"></div>
+    <div class="eq">More granularly: each 0.01 PUE improvement on a 100 MW IT load:</div>
+    <div class="eq">  Overhead saved = 0.01 × 100 MW = 1 MW</div>
+    <div class="eq">  Annual savings = 1 MW × 8,760 h × $60/MWh = $525,600/year</div>
+    <div class="comment">  A PUE improvement of 0.01 is worth ~$500K–$1M/year per 100 MW at current electricity prices</div>
+    <div class="comment">  As AI power prices rise, these savings grow proportionally</div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">Annual Electricity Cost vs. PUE — 100 MW IT Load at $60/MWh</div>
+    <div class="dsub">Total annual electricity spend at varying PUE levels — the gap between best and worst practice is enormous</div>
+    <svg viewBox="0 0 880 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="880" height="240" fill="#15151a" rx="8"/>
+      <!-- Horizontal bars showing annual cost at each PUE level -->
+      <!-- Annual cost = IT_load * PUE * 8760 * price -->
+      <!-- PUE 1.05: 100*1.05*8760*60/1000000 = $55.1M -->
+      <!-- PUE 1.10: $57.8M; 1.20: $63.1M; 1.30: $68.3M; 1.50: $78.8M; 2.00: $105.1M -->
+      <!-- Max bar ~$105M → scale 700px / 105 = 6.67 px/M; base x=180 -->
+      <!-- PUE 1.05: 55.1*6.67=367px -->
+      <text x="174" y="37" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">PUE 1.05 (best possible)</text>
+      <rect x="180" y="22" width="367" height="22" rx="3" fill="#00e87a" opacity="0.8"/>
+      <text x="554" y="37" fill="#00e87a" font-size="12" font-weight="700">$55M/yr</text>
+      <!-- PUE 1.10: 57.8*6.67=386px -->
+      <text x="174" y="70" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">PUE 1.10 (hyperscale best)</text>
+      <rect x="180" y="55" width="386" height="22" rx="3" fill="#00e87a" opacity="0.7"/>
+      <text x="573" y="70" fill="#00e87a" font-size="12" font-weight="700">$58M/yr</text>
+      <!-- PUE 1.20: 63.1M * 6.67=421px -->
+      <text x="174" y="103" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">PUE 1.20 (good)</text>
+      <rect x="180" y="88" width="421" height="22" rx="3" fill="#f5c842" opacity="0.7"/>
+      <text x="608" y="103" fill="#f5c842" font-size="12" font-weight="700">$63M/yr</text>
+      <!-- PUE 1.50: 78.8M -->
+      <text x="174" y="136" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">PUE 1.50 (industry avg)</text>
+      <rect x="180" y="121" width="525" height="22" rx="3" fill="#ff8c42" opacity="0.7"/>
+      <text x="712" y="136" fill="#ff8c42" font-size="12" font-weight="700">$79M/yr</text>
+      <!-- PUE 2.00: 105.1M -->
+      <text x="174" y="169" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">PUE 2.00 (legacy/poor)</text>
+      <rect x="180" y="154" width="700" height="22" rx="3" fill="#ff4f4f" opacity="0.65"/>
+      <text x="887" y="169" text-anchor="end" fill="#ff4f4f" font-size="12" font-weight="700">$105M/yr</text>
+      <!-- Delta annotation -->
+      <text x="180" y="210" fill="#52526a" font-size="11">Gap between PUE 1.10 and PUE 2.00: +$47M/year in wasted electricity on same IT load</text>
+      <text x="180" y="228" fill="#52526a" font-size="11">Over 10 years at 5% discount rate: NPV of ~$362M — larger than the cost of many entire data center builds</text>
+    </svg>
+  </div>
+
+  <h3>PUE and Pricing Power</h3>
+  <p>For colocation operators (REITs and private operators who sell space to tenants), PUE directly determines pricing power. When a customer leases 1 MW of IT capacity from a colocation facility, they pay not just for the IT power but for the full facility overhead — the "power overhead" is passed through in the form of a "Power Usage Multiplier" (effectively PUE) applied to the base power contract. A facility with PUE 1.1 charges ~10% overhead on power; a facility with PUE 1.5 charges 50% overhead. As electricity prices rise, the absolute dollar impact of this overhead differential grows proportionally. Operators with structurally better PUE can undercut competitors on effective power cost and still earn the same margins — a genuine, durable competitive advantage.</p>
+
+  <div class="callout-orange">
+    <div class="ct">The Carbon Pricing Wildcard</div>
+    <p>If the US implements carbon pricing (a carbon tax or cap-and-trade system), PUE becomes even more financially significant. At a carbon price of $50/ton CO₂ and average US grid emissions of 0.386 kgCO₂/kWh, the effective power cost premium for poor PUE roughly doubles. European operators already face this reality through the EU Emissions Trading System. US data center operators with best-in-class PUE would be significantly advantaged if US carbon pricing legislation passes — a tail risk that efficiently-operating data center operators are well-positioned to benefit from.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: AI IMPACT ON PUE ══ -->
+<div class="sec" id="ai-impact">
+  <div class="sec-hd"><span class="sec-n">1.3.5</span><h2>How AI Workloads Are Changing PUE Dynamics</h2></div>
+  <p>The AI compute era is fundamentally changing the PUE landscape in ways that favor operators who invest in purpose-built infrastructure — and punish those running legacy air-cooled facilities. Several dynamics are in play simultaneously.</p>
+  <h3>Higher Power Density Breaks Air Cooling</h3>
+  <p>Traditional enterprise and cloud servers run at 5–15 kW per rack. An NVIDIA H100 SXM5 server draws 10.2 kW by itself; a full 10-server rack hits 100+ kW. A 1,000-rack AI cluster draws 100 MW from racks filling a space that traditional computing would have needed 6,000+ racks to fill. Air-cooling a 100 kW rack requires airflow velocities that create acoustic and physical problems in practice. The physics is unforgiving: the specific heat capacity and density of air limits how much heat it can carry per unit of airflow. Above ~30–40 kW/rack, air cooling efficiency degrades sharply, pushing PUE above 1.4–1.6 even for otherwise efficient facilities.</p>
+  <p>Liquid cooling solves this by exploiting water's 3,500× greater thermal mass per unit volume. A direct liquid cooling (DLC) system chilling H100 chips can maintain excellent PUE even at 100 kW/rack — achieving 1.05–1.15 PUE where air cooling would reach 1.40–1.60. This is why every major AI-optimized data center built since 2023 is designed with at minimum DLC-ready infrastructure, and many are immersion-ready.</p>
+
+  <div class="dbox">
+    <div class="dtit">AI Rack Power Density Evolution &amp; PUE Impact</div>
+    <div class="dsub">As GPU rack power density has increased, facilities without liquid cooling see PUE degradation — liquid cooling enables PUE maintenance at extreme densities</div>
+    <svg viewBox="0 0 880 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="880" height="240" fill="#15151a" rx="8"/>
+      <!-- Dual axis chart: left=rack power density (kW), right=PUE -->
+      <!-- Data points: year, kW/rack (air-cooled AI), PUE with air, PUE with liquid -->
+      <!-- 2015: 8 kW, PUE_air=1.45, PUE_liq=1.10 -->
+      <!-- 2018: 12 kW, PUE_air=1.40, PUE_liq=1.10 -->
+      <!-- 2020: 20 kW, PUE_air=1.38, PUE_liq=1.09 -->
+      <!-- 2022: 40 kW (A100), PUE_air=1.50, PUE_liq=1.10 -->
+      <!-- 2023: 80 kW (H100), PUE_air=1.60+, PUE_liq=1.10 -->
+      <!-- 2024: 120 kW (H200/B200), PUE_air=impossible, PUE_liq=1.08 -->
+      <!-- X axis: 6 data points, spacing=140px, start x=80 -->
+      <!-- PUE y-scale: 1.05 (y=185) to 1.65 (y=55); 130px for 0.60 → px/0.01=2.17 -->
+      <!-- kW density bars: scale 120kW=100px; bar from y=220, height=density*(100/120) -->
+      <!-- Y axis -->
+      <line x1="60" y1="50" x2="60" y2="210" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="210" x2="850" y2="210" stroke="#232329" stroke-width="1"/>
+      <text x="12" y="130" fill="#52526a" font-size="10" transform="rotate(-90,12,130)">PUE (lower = better)</text>
+      <!-- PUE gridlines -->
+      <line x1="60" y1="75"  x2="850" y2="75"  stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <line x1="60" y1="119" x2="850" y2="119" stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <line x1="60" y1="163" x2="850" y2="163" stroke="#232329" stroke-width="1" stroke-dasharray="3,4"/>
+      <text x="54" y="79"  text-anchor="end" fill="#52526a" font-size="10">1.60</text>
+      <text x="54" y="123" text-anchor="end" fill="#52526a" font-size="10">1.40</text>
+      <text x="54" y="167" text-anchor="end" fill="#52526a" font-size="10">1.20</text>
+      <text x="54" y="214" text-anchor="end" fill="#52526a" font-size="10">1.05</text>
+      <!-- X labels -->
+      <text x="120"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2015</text>
+      <text x="258"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2018</text>
+      <text x="396"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2020</text>
+      <text x="534"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2022</text>
+      <text x="672"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2023</text>
+      <text x="810"  y="228" text-anchor="middle" fill="#8f8fa8" font-size="11">2024</text>
+      <!-- PUE with air cooling (red, rising) -->
+      <!-- y = 210 - (PUE - 1.05) / 0.60 * 160 -->
+      <!-- 1.45→y=210-40/60*160=103; 1.40→y=210-35/60*160=117; 1.38→y=210-33/60*160=122; 1.50→y=210-45/60*160=90; 1.60→y=210-55/60*160=63 -->
+      <polyline points="120,103 258,117 396,122 534,90 672,63"
+        fill="none" stroke="#ff4f4f" stroke-width="2.5"/>
+      <!-- Last point: 2024 "not possible" shown as dashed going off chart -->
+      <line x1="672" y1="63" x2="810" y2="25" stroke="#ff4f4f" stroke-width="2" stroke-dasharray="5,4"/>
+      <text x="820" y="22" fill="#ff4f4f" font-size="11" font-weight="600">Air cooling</text>
+      <text x="820" y="35" fill="#ff4f4f" font-size="10">not viable</text>
+      <!-- PUE with liquid cooling (green, stable) -->
+      <!-- 1.10→y=197; 1.09→y=199; 1.10→y=197; 1.10→y=197; 1.09→y=199; 1.08→y=201 -->
+      <polyline points="120,197 258,199 396,197 534,197 672,199 810,201"
+        fill="none" stroke="#00e87a" stroke-width="2.5"/>
+      <text x="820" y="200" fill="#00e87a" font-size="11" font-weight="600">Liquid cooling</text>
+      <!-- Rack density bars (secondary, transparent) -->
+      <!-- Heights: 8→7px; 12→10px; 20→17px; 40→33px; 80→67px; 120→100px -->
+      <rect x="95"  y="203" width="50" height="7"   rx="2" fill="#0066ff" opacity="0.25"/>
+      <rect x="233" y="200" width="50" height="10"  rx="2" fill="#0066ff" opacity="0.25"/>
+      <rect x="371" y="193" width="50" height="17"  rx="2" fill="#0066ff" opacity="0.25"/>
+      <rect x="509" y="177" width="50" height="33"  rx="2" fill="#0066ff" opacity="0.3"/>
+      <rect x="647" y="143" width="50" height="67"  rx="2" fill="#0066ff" opacity="0.35"/>
+      <rect x="785" y="110" width="50" height="100" rx="2" fill="#0066ff" opacity="0.4"/>
+      <!-- Density labels -->
+      <text x="120" y="200" text-anchor="middle" fill="#52526a" font-size="9">8kW</text>
+      <text x="258" y="196" text-anchor="middle" fill="#52526a" font-size="9">12kW</text>
+      <text x="396" y="189" text-anchor="middle" fill="#52526a" font-size="9">20kW</text>
+      <text x="534" y="172" text-anchor="middle" fill="#52526a" font-size="9">40kW</text>
+      <text x="672" y="138" text-anchor="middle" fill="#52526a" font-size="9">80kW</text>
+      <text x="810" y="105" text-anchor="middle" fill="#7aabff" font-size="9">120kW</text>
+    </svg>
+  </div>
+
+  <h3>Utilization Rate: The Hidden Efficiency Metric</h3>
+  <p>PUE measures the efficiency of the facility around the IT load — but it says nothing about how hard that IT load is working. A 100 MW data center full of GPUs running at 20% utilization is wasting 80% of its compute capacity while still consuming close to 100 MW of power (idle GPU servers still consume 60–80% of peak power). This is why <strong>GPU utilization rate</strong> is becoming as important as PUE for understanding AI infrastructure efficiency.</p>
+  <p>For hyperscalers running dedicated AI training clusters, GPU utilization is typically 70–90% — clusters are built to a specific workload and run hard. For inference infrastructure handling variable traffic, utilization varies widely: peak times may hit 90%, but overnight periods might see 20–30%. The most energy-efficient AI deployments combine high PUE facilities with dynamic scaling and batching to maintain high GPU utilization through demand peaks and valleys.</p>
+
+  <div class="hbox">
+    <div class="ht">⚡ The True Efficiency Number: Energy per Useful Token</div>
+    <p>Ultimately, PUE, WUE, GPU utilization, and model efficiency all collapse into a single number that should matter most to AI operators: energy consumed per useful token generated (or per inference, per training FLOP, etc.). A facility with PUE 1.10 running GPUs at 90% utilization using an efficient INT8 quantized model is orders of magnitude more energy-efficient per output than a facility with PUE 1.50 running at 30% utilization with a naive FP32 model. The industry is moving toward cost-per-token benchmarks that embed all these factors — the leading providers who achieve the best cost-per-token will be the most defensible AI businesses.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: BENCHMARKS ══ -->
+<div class="sec" id="benchmarks">
+  <div class="sec-hd"><span class="sec-n">1.3.6</span><h2>Operator Benchmarks &amp; Industry Landscape</h2></div>
+  <p>Comparing PUE across operators requires careful attention to measurement methodology, but the public disclosures from major hyperscalers paint a clear picture: there is a significant and persistent efficiency gap between the best operators and the industry average. This gap is not accidental — it reflects decades of deliberate engineering investment by the hyperscalers and a slow-moving legacy base of older colocation facilities that lack the capital or incentive to upgrade.</p>
+
+  <div class="dbox">
+    <div class="dtit">PUE Benchmarks — Major Operators &amp; Industry Context (2023–2024)</div>
+    <div class="dsub">Annualized fleet-wide PUE where disclosed — lower is better; sources are operator ESG reports and industry surveys</div>
+    <svg viewBox="0 0 880 295" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="880" height="295" fill="#15151a" rx="8"/>
+      <!-- Scale: PUE range 1.0 to 2.0; 680px = 1.0 PUE overhead; base x=170 -->
+      <!-- Bar width = PUE_overhead * 680 = (PUE - 1.0) * 680 -->
+      <!-- Meta 1.09: 61px -->
+      <text x="164" y="39" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Meta</text>
+      <rect x="170" y="24" width="61" height="22" rx="3" fill="#00e87a" opacity="0.9"/>
+      <text x="237" y="39" fill="#00e87a" font-size="12" font-weight="700">1.09</text>
+      <text x="310" y="39" fill="#52526a" font-size="11">Liquid cooling focus, custom hardware, optimized facilities</text>
+      <!-- Google 1.10: 68px -->
+      <text x="164" y="73" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Google</text>
+      <rect x="170" y="58" width="68" height="22" rx="3" fill="#00e87a" opacity="0.85"/>
+      <text x="244" y="73" fill="#00e87a" font-size="12" font-weight="700">1.10</text>
+      <text x="310" y="73" fill="#52526a" font-size="11">Decades of custom optimization, global disclosure standards</text>
+      <!-- Microsoft 1.12: 82px -->
+      <text x="164" y="107" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Microsoft</text>
+      <rect x="170" y="92" width="82" height="22" rx="3" fill="#00e87a" opacity="0.8"/>
+      <text x="258" y="107" fill="#00e87a" font-size="12" font-weight="700">1.12</text>
+      <text x="310" y="107" fill="#52526a" font-size="11">Strong sustainability program, newer facilities trend lower</text>
+      <!-- AWS 1.20: 136px -->
+      <text x="164" y="141" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Amazon AWS</text>
+      <rect x="170" y="126" width="136" height="22" rx="3" fill="#f5c842" opacity="0.75"/>
+      <text x="312" y="141" fill="#f5c842" font-size="12" font-weight="700">1.20</text>
+      <text x="365" y="141" fill="#52526a" font-size="11">Large legacy footprint; new AI regions tracking toward 1.10–1.12</text>
+      <!-- Equinix 1.44: 299px -->
+      <text x="164" y="175" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Equinix (fleet avg)</text>
+      <rect x="170" y="160" width="299" height="22" rx="3" fill="#ff8c42" opacity="0.7"/>
+      <text x="475" y="175" fill="#ff8c42" font-size="12" font-weight="700">1.44</text>
+      <text x="530" y="175" fill="#52526a" font-size="11">Mixed-age portfolio; older IBX facilities pull average up</text>
+      <!-- Industry avg 1.58: 395px -->
+      <text x="164" y="209" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Industry Average</text>
+      <rect x="170" y="194" width="394" height="22" rx="3" fill="#ff4f4f" opacity="0.65"/>
+      <text x="570" y="209" fill="#ff4f4f" font-size="12" font-weight="700">1.58</text>
+      <text x="625" y="209" fill="#52526a" font-size="11">Dominated by legacy non-AI facilities (Uptime Inst. survey)</text>
+      <!-- Legacy DC 2.0: full width -->
+      <text x="164" y="243" text-anchor="end" fill="#8f8fa8" font-size="13">Legacy Enterprise DC</text>
+      <rect x="170" y="228" width="660" height="22" rx="3" fill="#ff4f4f" opacity="0.4"/>
+      <text x="836" y="243" fill="#8f8fa8" font-size="12" font-weight="700">2.0+</text>
+      <text x="170" y="278" fill="#52526a" font-size="11">Theoretical minimum PUE = 1.00 (right edge = 2.0 scale). Gap between Google (1.10) and industry avg (1.58): each 100 MW facility pays ~$21M/yr more in electricity at $60/MWh.</text>
+    </svg>
+  </div>
+
+  <h3>The "Race to Zero" — ASHRAE, EU Regulations, and Future Targets</h3>
+  <p>Industry standards bodies and regulators are increasingly setting PUE requirements. The EU Energy Efficiency Directive requires EU data centers over 500 kW to report PUE, WUE, and CUE; proposals have been floated to require PUE ≤ 1.3 for all large new data centers by 2025 and ≤ 1.2 by 2030. ASHRAE's thermal guidelines continue to evolve, permitting higher inlet air temperatures (up to 45°C for some equipment classes) which enable more economizer time and better PUE in mild climates. Singapore, which had a moratorium on new data center construction partly due to energy concerns, now requires new facilities to demonstrate ≤ 1.3 PUE for permits.</p>
+  <p>The practical implication: regulatory tailwinds strongly favor operators who have invested in efficiency — both because compliant facilities avoid regulatory risk and because efficient facilities will be the only permittable option in increasingly stringent markets. Legacy operators with PUE 1.5+ face a costly choice between capital-intensive retrofits or being unable to compete in regulated markets.</p>
+</div>
+
+<!-- ══ KEY TAKEAWAYS ══ -->
+<div class="tbox">
+  <h2>🎯 Key Takeaways — Sub-Module 1.3</h2>
+  <div class="tk"><div class="tkn">1</div><div class="tkb"><strong>PUE = Total Facility Power / IT Power.</strong> A perfect facility has PUE 1.0; real facilities range from 1.06 (world's best, Google specific sites) to 2.5+ (old facilities). Every 0.01 PUE improvement on a 100 MW IT load saves ~$500K–$1M/year at $60/MWh electricity. The math makes efficiency investment compelling at scale.</div></div>
+  <div class="tk"><div class="tkn">2</div><div class="tkb"><strong>Annual PUE is the only meaningful comparison; point-in-time figures are misleading.</strong> A desert facility claiming 1.08 PUE on a cool morning may average 1.25 annually. Always ask for annualized, Tier 3–4 measurement methodology. Hyperscalers that publish Tier 4 data (Google, Meta, Microsoft) are the standard for credibility.</div></div>
+  <div class="tk"><div class="tkn">3</div><div class="tkb"><strong>PUE is just one metric; WUE and CUE are increasingly material.</strong> The AI industry's growing water consumption (evaporative cooling) is becoming a regulatory and social license issue. CUE will become financially material if carbon pricing is enacted. The most defensible AI infrastructure operators will excel on all three metrics, not just PUE.</div></div>
+  <div class="tk"><div class="tkn">4</div><div class="tkb"><strong>AI workloads are breaking air-cooled facility economics.</strong> Above ~40–60 kW/rack, air cooling drives PUE above 1.4–1.6, dramatically increasing operating cost. Liquid-cooled AI facilities maintain 1.08–1.15 PUE at 100–200 kW/rack. Facilities without liquid cooling infrastructure are structurally disadvantaged for AI workloads and will face cost pressure that compounds with every GPU generation.</div></div>
+  <div class="tk"><div class="tkn">5</div><div class="tkb"><strong>GPU utilization is the hidden efficiency multiplier.</strong> A facility with PUE 1.10 but 30% GPU utilization wastes more energy per useful output than a facility with PUE 1.30 but 90% utilization. True AI efficiency is energy per useful token/inference/FLOP — which embeds PUE, GPU utilization, model quantization, and batching efficiency simultaneously.</div></div>
+  <div class="tk"><div class="tkn">6</div><div class="tkb"><strong>Regulatory pressure is tightening the floor on acceptable PUE.</strong> The EU requires ≤ 1.3 PUE for new builds today with tighter targets ahead. Singapore mandates PUE disclosure. Any US climate legislation would likely include data center efficiency standards. Efficient operators have regulatory risk protection; legacy operators face forced retrofits or market exit in regulated markets.</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="mod-nav">
+  <a href="module-1-2-power-chain.html" class="mn-link">
+    ← Previous
+    <strong>1.2: The Power Delivery Chain</strong>
+  </a>
+  <a href="module-01-energy.html" class="mn-link" style="text-align:center;">
+    ↑ Module 1 Overview
+    <strong>Energy &amp; Power Infrastructure</strong>
+  </a>
+  <a href="module-1-4-cooling.html" class="mn-link" style="text-align:right;">
+    Next →
+    <strong>1.4: Cooling Technology Deep Dive</strong>
+  </a>
+</div>
+
+<footer>
+  <div class="ft-brand">The AI Stack</div>
+  <ul class="ft-nav">
+    <li><a href="module-01-energy.html">← Module 1 Hub</a></li>
+    <li><a href="#pue-def">Top ↑</a></li>
+    <li><a href="module-1-4-cooling.html">1.4: Cooling →</a></li>
+  </ul>
+  <div class="ft-copy">Sub-Module 1.3 of 7 &nbsp;·&nbsp; PUE &amp; Efficiency Metrics</div>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

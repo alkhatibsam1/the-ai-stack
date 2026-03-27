@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.4 Build vs. Buy — AI Vendor Evaluation — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0f;--card:#16161c;--border:#1e1e28;--text:#e8e8f0;--muted:#8888a0;--teal:#00ccaa;--teal-dim:rgba(0,204,170,.08);--teal-border:rgba(0,204,170,.2)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}.nav-logo span{color:var(--teal)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,204,170,.1);border:1px solid rgba(0,204,170,.25);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--teal);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--teal);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--teal);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px}
+  p{color:#b0b0c8;margin-bottom:16px}p:last-child{margin-bottom:0}
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}.math-block .highlight{color:var(--teal)}.math-block .good{color:#00e87a}.math-block .warn{color:#ff9944}.math-block .bad{color:#ff6060}
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(0,204,170,.08);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:#ffaa00;border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-teal{background:rgba(0,204,170,.1);color:var(--teal);border:1px solid rgba(0,204,170,.2)}
+  .decision-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:24px 0}
+  .d-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center}
+  .d-card.selected{border-color:var(--teal-border);background:var(--teal-dim)}
+  .d-icon{font-size:1.8rem;margin-bottom:10px}
+  .d-card h4{font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:8px;color:var(--text)}
+  .d-card p{font-size:.8rem;color:var(--muted);margin:0}
+  .d-card.selected h4{color:var(--teal)}
+  .rfp-block{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin:24px 0}
+  .rfp-block h3{margin-top:0;color:var(--teal);font-size:1rem;margin-bottom:16px}
+  .rfp-row{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+  .rfp-num{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--teal);width:24px;flex-shrink:0}
+  .rfp-q{font-size:.88rem;color:var(--text);flex:1}
+  .rfp-why{font-size:.78rem;color:var(--muted)}
+  .callout{background:rgba(0,204,170,.05);border:1px solid rgba(0,204,170,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+  .diagram-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:10px;padding:24px;margin:24px 0;overflow-x:auto}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--teal);border-color:var(--teal-border);background:var(--teal-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}.decision-grid{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a><a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a><a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a><a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="current">M7</a>
+    <a href="#" class="dim">M8</a><a href="#" class="dim">M9</a><a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 7.4 · Build vs. Buy — AI Vendor Evaluation</div>
+  <h1>The Enterprise<br><em>AI Decision Tree</em></h1>
+  <p class="hero-sub">When to build custom AI, when to fine-tune a foundation model, when to buy vertical SaaS, and how to run a rigorous vendor evaluation — including the RFP questions that separate real AI from AI-washed marketing.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$500k–$2M</div><div class="kpi-label">Avg. cost to build custom LLM pipeline</div></div>
+    <div class="kpi"><div class="kpi-val">12–18mo</div><div class="kpi-label">Time to build vs. 3–6mo to buy</div></div>
+    <div class="kpi"><div class="kpi-val">73%</div><div class="kpi-label">Enterprises prefer buy/partner over build</div></div>
+    <div class="kpi"><div class="kpi-val">3×</div><div class="kpi-label">Typical TCO underestimation on build decisions</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Three-Path Decision</h2>
+  <p>Every enterprise AI decision ultimately comes down to three paths: build internal custom AI, buy a vertical AI SaaS product, or extend an existing platform (Microsoft, Salesforce, ServiceNow). The right answer depends on strategic differentiation, data sensitivity, timeline, and whether AI is a core competency or an enablement tool.</p>
+
+  <div class="decision-grid">
+    <div class="d-card">
+      <div class="d-icon">🔧</div>
+      <h4>Build</h4>
+      <p>Custom models, fine-tuning, internal RAG pipelines, proprietary model serving. Maximum control and differentiation. Highest cost and time.</p>
+    </div>
+    <div class="d-card selected">
+      <div class="d-icon">🛒</div>
+      <h4>Buy</h4>
+      <p>Vertical AI SaaS, specialized models, platform APIs. Fastest time-to-value. Best for non-core workflows. Vendor dependency risk.</p>
+    </div>
+    <div class="d-card">
+      <div class="d-icon">🔌</div>
+      <h4>Extend Platform</h4>
+      <p>Microsoft Copilot, Salesforce Einstein, ServiceNow Now Assist. Lowest friction. Incumbent leverage. Limited customization depth.</p>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <svg width="720" height="300" viewBox="0 0 720 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="dt-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#00ccaa"/>
+        </marker>
+      </defs>
+
+      <!-- Decision tree -->
+      <!-- Root question -->
+      <rect x="255" y="20" width="210" height="46" rx="8" fill="rgba(0,204,170,.1)" stroke="rgba(0,204,170,.3)" stroke-width="1.5"/>
+      <text x="360" y="39" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="11" font-weight="700">Is AI core to your competitive</text>
+      <text x="360" y="54" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="11" font-weight="700">differentiation?</text>
+
+      <!-- Branch lines from root -->
+      <line x1="280" y1="66" x2="160" y2="115" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <line x1="440" y1="66" x2="560" y2="115" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <text x="190" y="95" fill="#555568" font-family="Inter" font-size="10">YES</text>
+      <text x="510" y="95" fill="#555568" font-family="Inter" font-size="10">NO</text>
+
+      <!-- Yes branch: Do you have proprietary data? -->
+      <rect x="60" y="118" width="200" height="40" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="160" y="133" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Do you have unique proprietary</text>
+      <text x="160" y="148" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">data no vendor has?</text>
+
+      <line x1="100" y1="158" x2="60" y2="205" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <line x1="220" y1="158" x2="240" y2="205" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <text x="60" y="190" fill="#555568" font-family="Inter" font-size="10">YES</text>
+      <text x="230" y="190" fill="#555568" font-family="Inter" font-size="10">NO</text>
+
+      <!-- Build -->
+      <rect x="10" y="208" width="110" height="36" rx="6" fill="rgba(0,204,170,.12)" stroke="rgba(0,204,170,.3)" stroke-width="1.5"/>
+      <text x="65" y="224" text-anchor="middle" fill="#00ccaa" font-family="Space Grotesk" font-size="11" font-weight="700">BUILD</text>
+      <text x="65" y="237" text-anchor="middle" fill="#00aa88" font-family="Inter" font-size="9">Custom + fine-tune</text>
+
+      <!-- Buy with API -->
+      <rect x="180" y="208" width="130" height="36" rx="6" fill="#1a1a24" stroke="#333348" stroke-width="1"/>
+      <text x="245" y="224" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">BUY + FINE-TUNE</text>
+      <text x="245" y="237" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">API + your data layer</text>
+
+      <!-- No branch: Is it available from incumbent? -->
+      <rect x="460" y="118" width="200" height="40" rx="6" fill="#1a1a24" stroke="#2a2a38" stroke-width="1"/>
+      <text x="560" y="133" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">Does your existing platform</text>
+      <text x="560" y="148" text-anchor="middle" fill="#aaaabc" font-family="Space Grotesk" font-size="10" font-weight="600">(MSFT/Salesforce) cover it?</text>
+
+      <line x1="500" y1="158" x2="460" y2="205" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <line x1="620" y1="158" x2="640" y2="205" stroke="#00ccaa" stroke-width="1.2" marker-end="url(#dt-arr)"/>
+      <text x="440" y="190" fill="#555568" font-family="Inter" font-size="10">YES</text>
+      <text x="635" y="190" fill="#555568" font-family="Inter" font-size="10">NO</text>
+
+      <!-- Extend platform -->
+      <rect x="390" y="208" width="130" height="36" rx="6" fill="#1a1a24" stroke="#333348" stroke-width="1"/>
+      <text x="455" y="224" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">EXTEND PLATFORM</text>
+      <text x="455" y="237" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Copilot / Einstein / Joule</text>
+
+      <!-- Buy vertical SaaS -->
+      <rect x="580" y="208" width="130" height="36" rx="6" fill="#1a1a24" stroke="#333348" stroke-width="1"/>
+      <text x="645" y="224" text-anchor="middle" fill="#ccccdd" font-family="Space Grotesk" font-size="11" font-weight="600">BUY VERTICAL AI</text>
+      <text x="645" y="237" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">Best-in-class SaaS</text>
+
+      <!-- Notes at bottom -->
+      <text x="65" y="268" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">e.g., Trading algo</text>
+      <text x="65" y="280" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">Drug discovery AI</text>
+      <text x="245" y="268" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">e.g., Customer chatbot</text>
+      <text x="245" y="280" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">with company knowledge</text>
+      <text x="455" y="268" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">e.g., Meeting notes,</text>
+      <text x="455" y="280" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">email drafting</text>
+      <text x="645" y="268" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">e.g., Legal review,</text>
+      <text x="645" y="280" text-anchor="middle" fill="#444458" font-family="Inter" font-size="9">medical coding</text>
+    </svg>
+  </div>
+
+  <h2>Total Cost of Ownership — Build vs. Buy</h2>
+  <p>The most common mistake in build vs. buy analysis is underestimating the true cost of building. Enterprises consistently underestimate ongoing maintenance, retraining costs, and the opportunity cost of engineering talent diverted from core product work.</p>
+
+  <div class="math-block">
+<span class="comment">// Build vs. Buy TCO — 3-Year Model (Enterprise RAG deployment, 500 users)</span>
+
+<span class="highlight">BUILD (Custom RAG pipeline on Azure OpenAI):</span>
+
+  Year 1:
+    Engineering (2 ML engineers × $250k fully loaded):  $500,000
+    Infrastructure (GPU compute, vector DB, storage):    $180,000
+    Security/compliance review and architecture:         $80,000
+    Total Year 1:                                       <span class="bad">$760,000</span>
+
+  Year 2–3 (per year):
+    1 ML engineer maintenance:                          $250,000
+    Infrastructure (production + dev/test):             $200,000
+    Model retraining / data pipeline updates:           $100,000
+    Annual Year 2–3:                                    <span class="warn">$550,000</span>
+
+  3-Year Total Build:     $760k + $550k + $550k = <span class="bad">$1,860,000</span>
+  Per user per year:      $1,240 / user / year
+
+<span class="highlight">BUY (Enterprise SaaS — e.g., Glean or Cohere-powered solution):</span>
+
+  Year 1:
+    License (500 seats × $60/seat/mo × 12):             $360,000
+    Implementation/integration (partner fee):           $75,000
+    Internal IT resources (25% of 1 FTE):               $62,500
+    Total Year 1:                                       <span class="good">$497,500</span>
+
+  Year 2–3 (per year):
+    License (with 5% annual escalator):                 $378,000
+    Ongoing IT support (10% of 1 FTE):                  $25,000
+    Annual Year 2–3:                                    <span class="good">$403,000</span>
+
+  3-Year Total Buy:       $497k + $403k + $403k = <span class="good">$1,303,000</span>
+  Per user per year:      $868 / user / year
+
+<span class="highlight">Build premium:</span>  $557,000 (43% more expensive over 3 years)
+<span class="highlight">Time-to-value:</span>  Build = 9–12 months | Buy = 6–10 weeks
+<span class="warn">Build only wins if:</span> Differentiation value > $557k AND team can execute at cost
+  </div>
+
+  <h2>AI Vendor RFP Scorecard</h2>
+  <p>When evaluating AI vendors, most procurement teams ask the wrong questions — feature checklists that any vendor can claim to satisfy. The questions below are designed to separate genuine AI capability from AI-washed marketing. Pay particular attention to evaluation data, failure modes, and security architecture.</p>
+
+  <div class="rfp-block">
+    <h3>🔍 The 20-Question AI Vendor RFP</h3>
+
+    <div class="rfp-row"><div class="rfp-num">01</div><div><div class="rfp-q">What model(s) does your product use, and are you model-agnostic?</div><div class="rfp-why">Reveals vendor lock-in risk and whether best model is used per task</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">02</div><div><div class="rfp-q">Is customer data used to train shared models? Provide BAA/DPA.</div><div class="rfp-why">Critical for GDPR, HIPAA, and IP protection</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">03</div><div><div class="rfp-q">Where are model inference and data processing performed? (region/cloud)</div><div class="rfp-why">Data residency requirements for EU, healthcare, financial services</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">04</div><div><div class="rfp-q">Provide your AI red team test results and hallucination rate benchmarks.</div><div class="rfp-why">Forces vendors to provide real accuracy data, not marketing claims</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">05</div><div><div class="rfp-q">How does the system behave when it doesn't know the answer? Show examples.</div><div class="rfp-why">Hallucination handling is the most critical enterprise safety property</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">06</div><div><div class="rfp-q">What is your incident response SLA for AI-related failures?</div><div class="rfp-why">Agentic AI failures can have business consequences — SLA scope matters</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">07</div><div><div class="rfp-q">What audit logs are available for AI decisions and outputs?</div><div class="rfp-why">Required for SR 11-7 compliance, EU AI Act, and internal governance</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">08</div><div><div class="rfp-q">How do you handle prompt injection attacks in your product?</div><div class="rfp-why">Reveals security architecture sophistication — most vendors have weak answers</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">09</div><div><div class="rfp-q">What are your model cards / system cards? Provide documentation.</div><div class="rfp-why">Demonstrates responsible AI maturity — required for EU AI Act high-risk</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">10</div><div><div class="rfp-q">What is your product roadmap dependency on OpenAI/Anthropic/Google?</div><div class="rfp-why">Identifies single-provider risk and pricing exposure</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">11</div><div><div class="rfp-q">Describe your evaluation framework — how do you measure AI quality?</div><div class="rfp-why">Rigorous vendors have domain-specific eval sets; weak ones use generic benchmarks</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">12</div><div><div class="rfp-q">What is your NRR (Net Revenue Retention) and customer churn rate?</div><div class="rfp-why">Product quality and customer satisfaction indicator</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">13</div><div><div class="rfp-q">Provide 3 customer references from companies with similar use cases at similar scale.</div><div class="rfp-why">Reference calls reveal real-world performance vs. demo performance</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">14</div><div><div class="rfp-q">What PII/sensitive data is retained in logs, cached responses, or training?</div><div class="rfp-why">Data lineage for regulatory and security compliance</div></div></div>
+    <div class="rfp-row"><div class="rfp-num">15</div><div><div class="rfp-q">What SOC 2 Type II / ISO 27001 certifications do you hold?</div><div class="rfp-why">Baseline security hygiene — table stakes for enterprise procurement</div></div></div>
+  </div>
+
+  <h2>Model Evaluation Framework</h2>
+  <p>When the decision is which foundation model API or fine-tuned model to use (rather than which vendor), use a structured evaluation against your specific task distribution. Generic benchmarks (MMLU, HumanEval) are poor proxies for enterprise use case performance.</p>
+
+  <div class="math-block">
+<span class="comment">// Enterprise Model Evaluation Protocol</span>
+
+<span class="highlight">Step 1: Build a task-representative eval set</span>
+  Collect 200–500 real examples from your target use case
+  Include both easy cases AND hard/edge cases in equal proportion
+  Get human expert labels for each (ground truth)
+  Split: 80% eval, 20% held-out validation
+
+<span class="highlight">Step 2: Define metrics per task type</span>
+
+  Classification tasks:    F1-score, precision/recall by class
+  Generation tasks:        ROUGE-L, BERTScore, human eval (1–5 scale)
+  RAG/Q&A:                 Answer correctness (0/1), citation accuracy, hallucination rate
+  Code generation:         Pass@k (does code pass unit tests on k attempts)
+  Structured extraction:   Field-level accuracy, schema compliance rate
+
+<span class="highlight">Step 3: Score top 3 candidate models</span>
+
+  Dimension              Weight   GPT-4o   Claude-3.5-S   Llama-3-70B
+  ─────────────────────────────────────────────────────────────────────
+  Task accuracy            40%      0.87       0.89           0.76
+  Latency (p95, ms)        20%      1,200      980            650
+  Cost (per 1k tokens)     20%      $0.01      $0.009         $0.001
+  Safety/refusal rate      10%      2.1%       1.8%           4.2%
+  Context window           10%      128k       200k           128k
+  ─────────────────────────────────────────────────────────────────────
+  Weighted score                    0.83       0.87           0.73
+
+<span class="good">→ Select Claude 3.5 Sonnet for this task distribution</span>
+<span class="comment">// Re-evaluate quarterly as models improve and pricing changes</span>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Use Case</th><th>Recommended Path</th><th>Rationale</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Meeting summaries / email drafts</strong></td><td><span class="badge badge-teal">Extend Platform</span></td><td>Microsoft Copilot / Google Gemini already integrated into workflow; no procurement friction</td></tr>
+        <tr><td><strong>Customer support tier-1 deflection</strong></td><td><span class="badge badge-amber">Buy</span></td><td>Vertical SaaS (Intercom, Salesforce Service Cloud AI) has pre-built integrations + training data</td></tr>
+        <tr><td><strong>Internal knowledge search (RAG)</strong></td><td><span class="badge badge-amber">Buy or Build</span></td><td>Buy Glean if budget allows; build if data is too sensitive for external vendor</td></tr>
+        <tr><td><strong>Proprietary trading / risk models</strong></td><td><span class="badge badge-green">Build</span></td><td>Core competitive IP; proprietary data; cannot share with external APIs</td></tr>
+        <tr><td><strong>Contract review</strong></td><td><span class="badge badge-amber">Buy</span></td><td>Harvey, Casetext, Ironclad have domain-specific training + legal team workflows; build won't match</td></tr>
+        <tr><td><strong>Medical coding / clinical documentation</strong></td><td><span class="badge badge-amber">Buy</span></td><td>FDA-cleared vendors (Nuance DAX, Aidoc) needed for regulatory compliance; build too slow</td></tr>
+        <tr><td><strong>Custom product recommendation AI</strong></td><td><span class="badge badge-green">Build + API</span></td><td>Proprietary user behavior data is the moat; use foundation model API for language, build recommendation logic</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">CIO Insight: The Hidden Build Cost</div>
+    <p>The most underestimated build cost is <strong>model drift and retraining</strong>. Enterprise AI models degrade as the world changes — regulatory language updates, product catalog changes, new employee jargon. A "built" AI system requires continuous retraining investment. Budget 30–40% of initial build cost annually for model maintenance. Most build vs. buy models forget this entirely — then wonder why the AI "stopped working" 18 months later.</p>
+  </div>
+
+</div>
+
+<div class="page-nav">
+  <a href="module-7-3-platform-landscape.html">← 7.3 Platform Landscape</a>
+  <a href="module-7-5-roi-business-case.html">7.5 ROI & Business Case →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

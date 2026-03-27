@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.6 Applications Investment Framework — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --card: #16161c;
+    --border: #1e1e28;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --amber: #ffaa00;
+    --amber-dim: rgba(255,170,0,.08);
+    --amber-border: rgba(255,170,0,.2);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--amber);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* NAV */
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}
+  .nav-logo span{color:var(--amber)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--amber);border-color:var(--amber-border);background:var(--amber-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+
+  /* HERO */
+  .hero{padding:72px 40px 48px;max-width:860px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);color:var(--amber);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:18px}
+  .hero h1 em{color:var(--amber);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75}
+  .kpi-row{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:150px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--amber);line-height:1}
+  .kpi-label{font-size:.78rem;color:var(--muted);margin-top:6px}
+
+  /* CONTENT */
+  .content{max-width:860px;margin:0 auto;padding:0 40px 100px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:700;margin:56px 0 18px;letter-spacing:-.5px;color:var(--text)}
+  h2::before{content:'';display:block;width:32px;height:3px;background:var(--amber);border-radius:2px;margin-bottom:12px}
+  h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin:28px 0 12px;color:var(--text)}
+  p{color:#b0b0c8;margin-bottom:16px}
+  p:last-child{margin-bottom:0}
+
+  /* MATH BLOCK */
+  .math-block{background:#0a0a0d;border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px;padding:22px 26px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;color:#c8c8e0;overflow-x:auto}
+  .math-block .comment{color:var(--muted)}
+  .math-block .highlight{color:var(--amber)}
+  .math-block .good{color:#00e87a}
+  .math-block .warn{color:#ff9944}
+  .math-block .bad{color:#ff6060}
+
+  /* TABLE */
+  .tbl-wrap{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:rgba(255,170,0,.08);color:var(--amber);font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:.8rem;letter-spacing:.3px;text-transform:uppercase}
+  td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0b0c8;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:4px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .badge-green{background:rgba(0,232,122,.1);color:#00e87a;border:1px solid rgba(0,232,122,.2)}
+  .badge-amber{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid rgba(255,170,0,.2)}
+  .badge-red{background:rgba(255,80,80,.1);color:#ff6060;border:1px solid rgba(255,80,80,.2)}
+  .badge-blue{background:rgba(0,180,255,.1);color:#00b4ff;border:1px solid rgba(0,180,255,.2)}
+
+  /* SCORECARD */
+  .scorecard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin:24px 0}
+  .scorecard h3{margin-top:0;margin-bottom:20px;font-size:1rem;color:var(--amber)}
+  .score-row{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .score-label{font-size:.85rem;color:var(--muted);width:220px;flex-shrink:0}
+  .score-bar-wrap{flex:1;background:rgba(255,255,255,.05);border-radius:4px;height:8px;overflow:hidden}
+  .score-bar{height:100%;border-radius:4px;background:var(--amber)}
+  .score-val{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:var(--text);width:28px;text-align:right;flex-shrink:0}
+  .score-total{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .score-total-label{font-family:'Space Grotesk',sans-serif;font-size:.82rem;color:var(--muted)}
+  .score-total-val{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;color:var(--amber)}
+
+  /* FRAMEWORK GRID */
+  .fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+  .fw-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .fw-num{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;color:var(--amber);opacity:.4;line-height:1;margin-bottom:6px}
+  .fw-card h4{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:8px}
+  .fw-card p{font-size:.84rem;color:var(--muted);margin:0}
+
+  /* 2x2 MATRIX */
+  .matrix-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:10px;padding:24px;margin:24px 0;overflow-x:auto}
+
+  /* CALLOUT */
+  .callout{background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.2);border-radius:10px;padding:20px 24px;margin:24px 0}
+  .callout-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .callout p{font-size:.9rem;color:#c0c0d8;margin:0}
+
+  /* INFO CARDS */
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:24px 0}
+  .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .info-card h4{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--amber);margin-bottom:8px}
+  .info-card p{font-size:.84rem;color:var(--muted);margin:0}
+
+  /* THESIS CARD */
+  .thesis-card{background:var(--card);border:1px solid var(--amber-border);border-radius:12px;padding:28px;margin:24px 0;background:linear-gradient(135deg,rgba(255,170,0,.04) 0%,var(--card) 50%)}
+  .thesis-card h3{font-size:1.1rem;margin-bottom:16px;color:var(--amber)}
+  .thesis-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .thesis-list li{display:flex;gap:10px;font-size:.9rem;color:#b8b8d0}
+  .thesis-list li::before{content:'→';color:var(--amber);font-weight:700;flex-shrink:0;margin-top:2px}
+
+  /* PAGE NAV */
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--amber);border-color:var(--amber-border);background:var(--amber-dim);text-decoration:none}
+
+  /* MODULE COMPLETE */
+  .module-complete{background:linear-gradient(135deg,rgba(0,232,122,.05) 0%,rgba(255,170,0,.05) 100%);border:1px solid rgba(0,232,122,.25);border-radius:16px;padding:36px 40px;margin:48px 0;text-align:center}
+  .mc-icon{font-size:2.5rem;margin-bottom:12px}
+  .mc-title{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:8px}
+  .mc-sub{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+  .mc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:#000;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.9rem;padding:12px 24px;border-radius:8px;text-decoration:none;transition:opacity .2s}
+  .mc-btn:hover{opacity:.85;text-decoration:none}
+
+  @media(max-width:640px){
+    .top-nav{padding:14px 20px}.hero{padding:48px 20px 32px}.content{padding:0 20px 60px}
+    .fw-grid{grid-template-columns:1fr}.score-label{width:160px}
+    .page-nav{padding:24px 20px}
+  }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="current">M6</a>
+    <a href="#" class="dim">M7</a>
+    <a href="#" class="dim">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 6.6 · Applications Investment Framework</div>
+  <h1>Investing in <em>AI Applications</em></h1>
+  <p class="hero-sub">A structured framework for evaluating AI application companies — market sizing, moat analysis, company scorecards, and portfolio construction for the AI application layer.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$200B+</div><div class="kpi-label">AI software market 2028E</div></div>
+    <div class="kpi"><div class="kpi-val">60–70%</div><div class="kpi-label">Of AI spending → apps layer</div></div>
+    <div class="kpi"><div class="kpi-val">5–7×</div><div class="kpi-label">Median AI app rev multiple (2025)</div></div>
+    <div class="kpi"><div class="kpi-val">18mo</div><div class="kpi-label">Avg. time to commoditize capability</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <h2>The Application Layer Thesis</h2>
+  <p>The AI stack has three monetizable layers: infrastructure (chips, cloud), models (foundation labs), and applications (software built on models). Historically, the application layer captures the largest share of total technology market value — Microsoft dominates software, not semiconductor fabs. The same dynamic plays out in AI, but with an important twist: <em>the model layer can eliminate application companies by building competing features.</em></p>
+
+  <div class="math-block">
+<span class="comment">// AI Value Chain — Revenue Capture by Layer (2025 Estimates)</span>
+
+<span class="highlight">Layer                  Revenue Share    Key Risk</span>
+
+  Infrastructure        ~25%            Commoditization by hyperscalers
+  (NVIDIA, AMD, cloud)                  (AWS Trainium, Google TPUs)
+
+  Foundation Models     ~15%            Race to zero on API pricing
+  (OpenAI, Anthropic,                   Open-source models approaching
+   Google, Meta)                        frontier quality at $0 marginal cost
+
+  Applications          ~60%            Model providers build competing features
+  (Vertical AI,                         (OpenAI → Copilot, Custom GPTs)
+   Coding AI, Agents)                   Workflow integration creates defense
+
+<span class="highlight">Historical analog — Cloud era (2010–2020):</span>
+  AWS revenue (2020):   $45B  (infrastructure)
+  Salesforce revenue:   $21B  (applications)
+  Workday revenue:      $4B   (applications)
+  Total SaaS market:    $157B (applications >> infrastructure)
+
+<span class="good">Implication: Applications layer likely captures $120–150B of $200B AI market by 2028</span>
+  </div>
+
+  <h2>The Seven-Factor Company Scorecard</h2>
+  <p>When evaluating any AI application company, score it across seven dimensions. The most defensible companies score 7+ on data moat and workflow integration simultaneously — these two factors compound together over time.</p>
+
+  <div class="scorecard">
+    <h3>📊 AI Application Company Scorecard — Example: "Harvey" (Legal AI)</h3>
+    <div class="score-row">
+      <div class="score-label">1. Data Moat</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:75%"></div></div>
+      <div class="score-val">7.5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">2. Workflow Integration Depth</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:80%"></div></div>
+      <div class="score-val">8.0</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">3. Model Independence</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:60%"></div></div>
+      <div class="score-val">6.0</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">4. Regulatory Positioning</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:70%"></div></div>
+      <div class="score-val">7.0</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">5. Distribution Moat</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:75%"></div></div>
+      <div class="score-val">7.5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">6. Revenue Quality</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:70%"></div></div>
+      <div class="score-val">7.0</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">7. Team / Domain Depth</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:80%"></div></div>
+      <div class="score-val">8.0</div>
+    </div>
+    <div class="score-total">
+      <div class="score-total-label">Total Score (out of 70) — Invest threshold: 45+</div>
+      <div class="score-total-val">51.0 / 70 ✓</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Factor</th>
+          <th>What to Look For</th>
+          <th>Red Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td><strong>Data Moat</strong></td>
+          <td>Proprietary labeled data, data flywheel (usage → better model → more usage), exclusive data partnerships</td>
+          <td>All training data is public; no feedback loop; data easily replicated</td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td><strong>Workflow Integration</strong></td>
+          <td>Embedded in daily tool stack; mission-critical process dependency; API integrations with SOR systems</td>
+          <td>Wrapper app with no system of record integration; easily replaced by a browser plugin</td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td><strong>Model Independence</strong></td>
+          <td>Multi-model architecture; owns proprietary fine-tuned models; not locked to single API provider</td>
+          <td>Single API dependency; model provider can replicate the product in one feature update</td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td><strong>Regulatory Positioning</strong></td>
+          <td>Clearances/certifications in place; compliance expertise as barrier; favorable regulatory treatment</td>
+          <td>Operates in regulatory gray area; single adverse ruling destroys business model</td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td><strong>Distribution Moat</strong></td>
+          <td>Embedded in enterprise procurement cycles; channel partnerships; virality / bottom-up PLG</td>
+          <td>Dependent on a single channel (e.g., OpenAI marketplace); no organic distribution</td>
+        </tr>
+        <tr>
+          <td><strong>6</strong></td>
+          <td><strong>Revenue Quality</strong></td>
+          <td>High NRR (>120%); low churn (<5%/year); recurring seat-based or outcomes-based pricing</td>
+          <td>High churn (>20%/yr); project-based revenue; no expansion motion</td>
+        </tr>
+        <tr>
+          <td><strong>7</strong></td>
+          <td><strong>Team / Domain Depth</strong></td>
+          <td>Founder has 5+ years domain experience; clinical/legal/financial advisors embedded in product</td>
+          <td>Pure technologists with no domain expertise; hired domain consultants as advisors only</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Market Sizing Framework</h2>
+  <p>Most AI application markets are resized from existing software categories — legal AI compresses the legal services market, healthcare AI captures a portion of clinical decision-making costs. Use a three-layer model: existing software TAM → AI share capture → pricing power delta.</p>
+
+  <div class="math-block">
+<span class="comment">// AI Application Market Sizing — Template</span>
+
+<span class="highlight">Step 1: Start from existing software spend</span>
+
+  Vertical AI example: Healthcare Documentation
+  US physician population:          1.1M physicians
+  Average EHR/documentation spend:  $1,500–3,000/physician/yr
+  Current market:                   ~$2.5B
+
+<span class="highlight">Step 2: AI uplift — pricing power from demonstrated ROI</span>
+
+  AI documentation saves:           90 min/day per physician
+  Value of 90 min @ $300/hr:        $45,000/yr per physician
+  AI tool pricing (e.g., Nuance DAX): $3,000–5,000/yr
+  <span class="good">ROI: $40k value created → $4k captured = 10× value/price ratio</span>
+  Pricing headroom:                 10–20× current software ASP
+
+<span class="highlight">Step 3: Penetration assumptions</span>
+
+  Year 3 penetration:    15–25% of addressable physicians
+  Year 5 penetration:    35–55%
+  TAM at 50% penetration × $4,000 ASP = $2.2B for this category alone
+
+<span class="highlight">Step 4: Adjacency expansion (ecosystem capture)</span>
+
+  Documentation → Clinical Decision Support → Prior Auth AI
+  → Billing Automation → Population Health
+  Total ecosystem TAM:              $15–25B in the US alone
+
+<span class="good">Rule of thumb: Best AI apps price at 3–5% of the value they create</span>
+<span class="warn">Watch: Pricing compression as models commoditize (value creation ↑, pricing ↓)</span>
+  </div>
+
+  <h2>The 2×2 Investment Matrix</h2>
+  <p>Evaluate AI application investments across two axes: <strong>moat durability</strong> (how defensible is the business against model commoditization?) and <strong>market timing</strong> (is the market mature enough to support enterprise contracts today?). The best investments sit in the top-right: durable moat + market ready now.</p>
+
+  <div class="matrix-wrap">
+    <svg width="720" height="340" viewBox="0 0 720 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Axes -->
+      <line x1="60" y1="290" x2="680" y2="290" stroke="#2a2a38" stroke-width="1.5"/>
+      <line x1="60" y1="20" x2="60" y2="290" stroke="#2a2a38" stroke-width="1.5"/>
+      <line x1="370" y1="20" x2="370" y2="290" stroke="#2a2a38" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="155" x2="680" y2="155" stroke="#2a2a38" stroke-width="1" stroke-dasharray="4,4"/>
+
+      <!-- Axis labels -->
+      <text x="370" y="318" text-anchor="middle" fill="#666680" font-family="Inter" font-size="12">Market Timing →</text>
+      <text x="15" y="155" text-anchor="middle" fill="#666680" font-family="Inter" font-size="12" transform="rotate(-90,15,155)">Moat Durability →</text>
+
+      <!-- Axis tick labels -->
+      <text x="200" y="308" text-anchor="middle" fill="#555570" font-family="Inter" font-size="11">Early (Pre-product-market-fit)</text>
+      <text x="540" y="308" text-anchor="middle" fill="#555570" font-family="Inter" font-size="11">Ready (Revenue-stage)</text>
+      <text x="48" y="90" text-anchor="end" fill="#555570" font-family="Inter" font-size="11">High</text>
+      <text x="48" y="225" text-anchor="end" fill="#555570" font-family="Inter" font-size="11">Low</text>
+
+      <!-- Quadrant labels -->
+      <text x="200" y="48" text-anchor="middle" fill="#888890" font-family="Space Grotesk" font-size="11" font-weight="600">RESEARCH BET</text>
+      <text x="200" y="62" text-anchor="middle" fill="#666670" font-family="Inter" font-size="10">High option value, illiquid</text>
+
+      <text x="540" y="48" text-anchor="middle" fill="#ffaa00" font-family="Space Grotesk" font-size="12" font-weight="700">CORE POSITION</text>
+      <text x="540" y="62" text-anchor="middle" fill="#cc8800" font-family="Inter" font-size="10">Primary allocation target</text>
+
+      <text x="200" y="200" text-anchor="middle" fill="#666670" font-family="Space Grotesk" font-size="11" font-weight="600">AVOID</text>
+      <text x="200" y="214" text-anchor="middle" fill="#555560" font-family="Inter" font-size="10">Wrapper apps, no moat</text>
+
+      <text x="540" y="200" text-anchor="middle" fill="#888898" font-family="Space Grotesk" font-size="11" font-weight="600">TACTICAL TRADE</text>
+      <text x="540" y="214" text-anchor="middle" fill="#666670" font-family="Inter" font-size="10">Near-term revenue, moat unclear</text>
+
+      <!-- Company dots -->
+      <!-- CORE POSITION (top right) -->
+      <circle cx="500" cy="75" r="8" fill="rgba(0,232,122,.15)" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="514" y="79" fill="#00e87a" font-family="Inter" font-size="10">Nuance DAX (MSFT)</text>
+
+      <circle cx="580" cy="95" r="8" fill="rgba(0,232,122,.15)" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="594" y="99" fill="#00e87a" font-family="Inter" font-size="10">Tempus AI</text>
+
+      <circle cx="460" cy="110" r="8" fill="rgba(255,170,0,.15)" stroke="#ffaa00" stroke-width="1.5"/>
+      <text x="474" y="114" fill="#ffaa00" font-family="Inter" font-size="10">Harvey</text>
+
+      <circle cx="530" cy="125" r="8" fill="rgba(255,170,0,.15)" stroke="#ffaa00" stroke-width="1.5"/>
+      <text x="544" y="129" fill="#ffaa00" font-family="Inter" font-size="10">GitHub Copilot</text>
+
+      <circle cx="610" cy="80" r="8" fill="rgba(0,180,255,.15)" stroke="#00b4ff" stroke-width="1.5"/>
+      <text x="624" y="84" fill="#00b4ff" font-family="Inter" font-size="10">AlphaSense</text>
+
+      <!-- RESEARCH BET (top left) -->
+      <circle cx="150" cy="70" r="7" fill="rgba(153,102,255,.15)" stroke="#9966ff" stroke-width="1.5"/>
+      <text x="164" y="74" fill="#9966ff" font-family="Inter" font-size="10">Insilico Medicine</text>
+
+      <circle cx="200" cy="95" r="7" fill="rgba(153,102,255,.15)" stroke="#9966ff" stroke-width="1.5"/>
+      <text x="214" y="99" fill="#9966ff" font-family="Inter" font-size="10">Recursion Pharma</text>
+
+      <circle cx="270" cy="75" r="7" fill="rgba(153,102,255,.15)" stroke="#9966ff" stroke-width="1.5"/>
+      <text x="284" y="79" fill="#9966ff" font-family="Inter" font-size="10">Isomorphic Labs</text>
+
+      <!-- TACTICAL TRADE (bottom right) -->
+      <circle cx="490" cy="230" r="7" fill="rgba(255,170,0,.1)" stroke="#ffaa00" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="504" y="234" fill="#888890" font-family="Inter" font-size="10">Cursor</text>
+
+      <circle cx="590" cy="245" r="7" fill="rgba(255,170,0,.1)" stroke="#ffaa00" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="604" y="249" fill="#888890" font-family="Inter" font-size="10">Jasper AI</text>
+
+      <!-- AVOID (bottom left) -->
+      <circle cx="160" cy="240" r="6" fill="rgba(255,80,80,.08)" stroke="#ff6060" stroke-width="1"/>
+      <text x="172" y="244" fill="#666660" font-family="Inter" font-size="10">Generic AI chatbot</text>
+
+      <circle cx="240" cy="255" r="6" fill="rgba(255,80,80,.08)" stroke="#ff6060" stroke-width="1"/>
+      <text x="252" y="259" fill="#666660" font-family="Inter" font-size="10">LLM wrapper app</text>
+    </svg>
+  </div>
+
+  <h2>Four Business Models for AI Applications</h2>
+  <p>AI applications are moving beyond traditional SaaS per-seat pricing toward new models that better align with the value created. The most powerful trend: <strong>outcome-based pricing</strong> — charging a percentage of the value delivered (contracts reviewed, drugs discovered, fraud prevented).</p>
+
+  <div class="fw-grid">
+    <div class="fw-card">
+      <div class="fw-num">01</div>
+      <h4>Per-Seat / Subscription</h4>
+      <p>Classic SaaS model. Predictable ARR, easy to model. Risk: commoditization pressure drives seat pricing down as AI capabilities become table stakes. GitHub Copilot: $19/seat/mo.</p>
+    </div>
+    <div class="fw-card">
+      <div class="fw-num">02</div>
+      <h4>Consumption / API Usage</h4>
+      <p>Pay-per-token or per-API-call. Aligns with AI infrastructure cost structure. Revenue scales with usage. Risk: margin compression as model prices fall. OpenAI: $0.003–0.06/1k tokens.</p>
+    </div>
+    <div class="fw-card">
+      <div class="fw-num">03</div>
+      <h4>Outcomes-Based</h4>
+      <p>Charge a % of value created: EvenUp charges per demand letter settled, Stripe Radar charges per fraud prevented. Highest revenue ceiling; requires measurable ROI and aligned incentives.</p>
+    </div>
+    <div class="fw-card">
+      <div class="fw-num">04</div>
+      <h4>Platform + Data Licensing</h4>
+      <p>The highest-moat model: own the data layer and license access. Tempus AI sells genomic data to pharma companies. Palantir licenses the AI ontology. Data becomes the product.</p>
+    </div>
+  </div>
+
+  <div class="math-block">
+<span class="comment">// Business Model Comparison — Unit Economics</span>
+
+<span class="highlight">Per-Seat (GitHub Copilot):</span>
+  ASP:              $19/seat/month = $228/yr
+  Gross margin:     ~70–80% (model cost = ~$5–8/seat/mo)
+  NRR:              ~110–120%
+  LTV/CAC:          ~5–8× (enterprise seat expansion)
+  <span class="good">Best for: Broad horizontal tools, large user bases</span>
+
+<span class="highlight">Outcomes-Based (EvenUp — demand letters):</span>
+  ASP:              $200–800 per demand letter
+  Gross margin:     ~60–75% (AI generation + human review)
+  Volume:           200k+ letters processed
+  <span class="good">Best for: High-value discrete transactions</span>
+
+<span class="highlight">Data Licensing (Tempus AI):</span>
+  Annual pharma data contracts:   $5–50M/contract
+  Genomic records monetized:      6M+ de-identified records
+  Gross margin:                   ~85–90% (data marginal cost ≈ $0)
+  <span class="good">Best for: Companies with irreplaceable proprietary data</span>
+
+<span class="highlight">Red flag: Pure consumption model without data moat</span>
+  Customer churn risk:  High (switch to cheaper model API directly)
+  Margin trajectory:    Squeezed as model API costs fall
+  <span class="bad">LTV/CAC degrades as competitors lower prices to match</span>
+  </div>
+
+  <h2>The "Model Risk" Question</h2>
+  <p>Every AI application investment carries model risk: the risk that the underlying model provider (OpenAI, Anthropic, Google) builds a competing feature. This is the "Embrace, Extend, Extinguish" pattern applied to AI. The best defense is depth — not breadth of features, but depth of integration.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Risk Level</th>
+          <th>Company Type</th>
+          <th>Example</th>
+          <th>Mitigation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-red">HIGH</span></td>
+          <td>Generic AI writing / productivity</td>
+          <td>Jasper AI (GPT wrapper), early AI summarizers</td>
+          <td>None — OpenAI Custom GPTs replicate the use case</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-red">HIGH</span></td>
+          <td>Code completion without IDE depth</td>
+          <td>Early GitHub Copilot alternatives</td>
+          <td>Must build agentic + multi-file capabilities to differentiate</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-amber">MEDIUM</span></td>
+          <td>Horizontal AI tools with enterprise contracts</td>
+          <td>Notion AI, Salesforce Einstein, HubSpot AI</td>
+          <td>Platform moat partially protects; AI is a feature, not the product</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-amber">MEDIUM</span></td>
+          <td>Legal/Finance AI without proprietary data</td>
+          <td>AI legal research without exclusive corpus</td>
+          <td>Domain fine-tuning + workflow integration; moderate defense</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">LOW</span></td>
+          <td>Healthcare AI with FDA clearance + EHR data</td>
+          <td>Nuance DAX, Tempus AI, Viz.ai</td>
+          <td>Regulatory clearance + data flywheel + workflow integration</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">LOW</span></td>
+          <td>Scientific AI with proprietary assay data</td>
+          <td>Recursion, Insilico, Isomorphic Labs</td>
+          <td>Wet lab data + experimental infrastructure impossible to replicate</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Portfolio Construction — AI Applications</h2>
+  <p>A balanced AI applications portfolio should span the risk spectrum: some near-term revenue-stage horizontal bets for IRR anchoring, concentrated positions in moat-rich verticals, and small option positions in deep science AI. The key tension: concentration maximizes returns if right, but the failure modes in AI are fast and categorical.</p>
+
+  <div class="math-block">
+<span class="comment">// Sample AI Applications Portfolio Allocation Framework</span>
+
+<span class="highlight">Category                   Allocation   Rationale</span>
+
+  Infrastructure-adjacent     15%       Enables layer above; lower risk
+  (hyperscaler AI services)            but capped upside
+
+  Horizontal AI Platforms     25%       Large TAM, proven revenue traction
+  (coding, productivity,               Model risk is real but distribution
+   enterprise search)                  moats partially compensate
+
+  Healthcare AI               20%       Highest regulatory moat, longest
+  (diagnostic + clinical)              sales cycles, highest defensibility
+                                        once embedded
+
+  LegalTech + FinanceAI       20%       Strong workflow integration, clear
+  (contract, underwriting,             ROI, SR 11-7 creates lock-in
+   fraud, compliance)
+
+  Science / Deep Tech AI      10%       10–15 year horizon; allocate as
+  (drug discovery, materials)          venture-style option; Nobel-level
+                                        upside, 50%+ write-off risk
+
+  Opportunistic / Emerging    10%       Education AI, gov/defense AI,
+  (AEC, manufacturing,                 manufacturing inspection;
+   insurance)                          undervalued by market
+
+<span class="highlight">Rebalancing triggers:</span>
+  → Increase vertical AI on FDA clearance news / Phase II readouts
+  → Reduce horizontal AI when OpenAI/Anthropic announces competing features
+  → Increase science AI post-AlphaFold-level breakthrough demonstrations
+  </div>
+
+  <h2>Key Questions for Every AI Application Investment</h2>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>What happens when GPT-5 is released?</h4>
+      <p>If better models make the product better (data moat, workflow depth), it's a strong signal. If better models let users skip the product entirely, that's an existential risk.</p>
+    </div>
+    <div class="info-card">
+      <h4>What data does the company exclusively own?</h4>
+      <p>The most important long-term question. Proprietary labeled data from customer usage creates a feedback loop that pure-play model APIs cannot access.</p>
+    </div>
+    <div class="info-card">
+      <h4>What is the cost of switching to a competitor?</h4>
+      <p>Measure switching cost concretely: data migration time, retraining time, integration rebuilds, workflow disruption. 6+ months of disruption = durable retention.</p>
+    </div>
+    <div class="info-card">
+      <h4>Is gross margin expanding or contracting?</h4>
+      <p>Gross margin tells the model cost story. If margins are flat despite falling model API prices, the company is either investing in quality or has structural cost issues to investigate.</p>
+    </div>
+    <div class="info-card">
+      <h4>What is the NRR trajectory?</h4>
+      <p>NRR > 120% = product-market-fit + expansion. NRR < 100% = churn exceeds expansion — existential warning sign in AI apps where network effects should compound.</p>
+    </div>
+    <div class="info-card">
+      <h4>Who controls the customer relationship?</h4>
+      <p>If the company sells through a marketplace (OpenAI, Microsoft AppSource, Salesforce AppExchange), the platform controls churn. Direct enterprise contracts are far more defensible.</p>
+    </div>
+  </div>
+
+  <h2>Module 6 Investment Thesis Summary</h2>
+
+  <div class="thesis-card">
+    <h3>The AI Applications Investment Thesis</h3>
+    <ul class="thesis-list">
+      <li>The application layer captures 60–70% of total AI market value — the largest prize in the AI stack, but also the most competitive battlefield.</li>
+      <li>Defensibility requires two compounding moats simultaneously: proprietary data (what the model knows) and workflow integration (where it operates). One moat alone is insufficient.</li>
+      <li>Vertical AI outperforms horizontal over 5+ year horizons because regulatory complexity, domain data, and workflow depth compound faster than general model capabilities improve.</li>
+      <li>Model risk is the central risk in AI applications — the equivalent of platform risk in mobile. The best defense is depth: companies that are embedded as infrastructure survive platform transitions.</li>
+      <li>Outcomes-based pricing signals the highest-conviction verticals: companies confident enough to tie revenue to measurable value delivery have real ROI data. Per-seat pricing for AI is a race to zero.</li>
+      <li>The biggest near-term opportunity is the "full-stack" vertical AI company that owns the data layer (EHR, case management, trading system) plus the AI layer on top. These cannot be replicated by model APIs alone.</li>
+      <li>Science AI (drug discovery, materials, genomics) represents the highest-optionality, longest-duration position: one AlphaFold-level breakthrough can compress a decade of pharma R&D into 12 months.</li>
+    </ul>
+  </div>
+
+  <!-- MODULE COMPLETE -->
+  <div class="module-complete">
+    <div class="mc-icon">🎉</div>
+    <div class="mc-title">Module 6 Complete</div>
+    <div class="mc-sub">You've covered the full AI applications stack — from LLM applications and RAG, to agents, multimodal AI, coding AI, vertical deployments, and investment frameworks. Module 7 covers Enterprise AI adoption, deployment patterns, and the organizational dynamics of AI transformation.</div>
+    <a href="module-06-applications.html" class="mc-btn">← Back to Module 6 Hub</a>
+  </div>
+
+</div><!-- end content -->
+
+<div class="page-nav">
+  <a href="module-6-5-vertical-ai.html">← 6.5 Vertical AI</a>
+  <a href="module-06-applications.html">Module 6 Hub →</a>
+</div>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

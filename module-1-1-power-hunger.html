@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.1 Why AI Needs So Much Energy | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0066ff;--cyan:#00ffff;--bg:#0c0c0f;--bg2:#111116;--card:#15151a;--border:#232329;--t1:#ebebf0;--t2:#8f8fa8;--t3:#52526a;--green:#00e87a;--yellow:#f5c842;--red:#ff4f4f;--purple:#a855f7;--orange:#f97316;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.75;}
+/* NAV */
+nav{position:fixed;top:0;inset-inline:0;z-index:999;height:56px;background:rgba(12,12,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 48px;}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:22px;list-style:none;}
+.nav-links a{color:var(--t3);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-back{font-size:12px;color:var(--t3);text-decoration:none;background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;transition:color .2s;}
+.nav-back:hover{color:var(--t1);}
+/* HERO */
+.hero{margin-top:56px;padding:80px 80px 68px;background:linear-gradient(155deg,var(--bg) 0%,#080f1e 45%,#060d18 65%,var(--bg) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-80px;width:800px;height:800px;background:radial-gradient(circle at center,rgba(0,102,255,.07) 0%,transparent 62%);pointer-events:none;}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:22px;font-size:13px;color:var(--t3);}
+.breadcrumb a{color:var(--t3);text-decoration:none;transition:color .2s;}
+.breadcrumb a:hover{color:var(--cyan);}
+.breadcrumb span{color:var(--t3);}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.28);color:#7aabff;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:22px;}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:48px;font-weight:700;line-height:1.07;margin-bottom:18px;max-width:800px;background:linear-gradient(130deg,#fff 25%,#9dbfff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:17px;color:var(--t2);max-width:640px;line-height:1.68;margin-bottom:44px;}
+.hero-kpi{display:flex;gap:44px;}
+.kpi{display:flex;flex-direction:column;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:var(--cyan);line-height:1;margin-bottom:5px;}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.3px;}
+/* LAYOUT */
+.wrap{max-width:1080px;margin:0 auto;padding:68px 44px 80px;}
+/* EXEC */
+.exec{background:linear-gradient(135deg,rgba(0,102,255,.07),rgba(0,255,255,.04));border:1px solid rgba(0,102,255,.2);border-radius:14px;padding:34px 38px;margin-bottom:72px;}
+.label-sm{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.lbl-blue{color:var(--blue);}
+.lbl-cyan{color:var(--cyan);}
+.lbl-purple{color:var(--purple);}
+.exec p{color:var(--t2);font-size:16px;line-height:1.82;margin-bottom:12px;}
+.exec p:last-child{margin-bottom:0;}
+/* SECTIONS */
+.sec{margin-bottom:80px;}
+.sec-hd{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.sec-n{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;min-width:44px;}
+.sec h2{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--t1);}
+.sec p{color:var(--t2);font-size:15.5px;margin-bottom:16px;}
+.sec p:last-child{margin-bottom:0;}
+.sec h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--t1);margin:28px 0 10px;}
+.sec h4{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t2);margin:18px 0 8px;text-transform:uppercase;letter-spacing:0.5px;}
+/* STAT CARDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.sc-n{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;}
+.sc-d{font-size:12px;color:var(--t3);line-height:1.5;}
+.sc-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;}
+.cb{color:var(--blue);} .cc{color:var(--cyan);} .cg{color:var(--green);} .cy{color:var(--yellow);} .cr{color:var(--red);} .cp{color:var(--purple);} .co{color:var(--orange);}
+/* CALLOUTS */
+.callout{border-left:3px solid var(--cyan);background:rgba(0,255,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;}
+.callout p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-y{border-left:3px solid var(--yellow);background:rgba(245,200,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-y .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+.callout-y p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-p{border-left:3px solid var(--purple);background:rgba(168,85,247,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-p .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:7px;}
+.callout-p p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+/* MATH BLOCKS */
+.math{background:#0a0a0d;border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin:18px 0;font-family:'JetBrains Mono',monospace;font-size:14px;color:#c9d1d9;overflow-x:auto;}
+.math .eq{display:block;margin:4px 0;color:#e6edf3;}
+.math .comment{color:var(--t3);font-size:13px;}
+/* DIAGRAM BOXES */
+.dbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px 30px;margin:26px 0;overflow-x:auto;}
+.dtit{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.dsub{font-size:12px;color:var(--t3);margin-bottom:18px;}
+.dbox svg{max-width:100%;display:block;}
+/* CONTENT CARDS */
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.ccard h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:10px;}
+.ccard p{font-size:14px;color:var(--t2);margin-bottom:8px;}
+.ccard p:last-child{margin-bottom:0;}
+.ccard ul{font-size:14px;color:var(--t2);padding-left:18px;line-height:1.85;}
+/* COMPARISON TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0;}
+.dt th{text-align:left;padding:11px 14px;background:#0f0f13;color:var(--t3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.dt td{padding:11px 14px;border-bottom:1px solid #1a1a20;color:var(--t2);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(0,232,122,.12);color:var(--green);}
+.by{background:rgba(245,200,66,.12);color:var(--yellow);}
+.br{background:rgba(255,79,79,.12);color:var(--red);}
+.bb{background:rgba(0,102,255,.12);color:#7aabff;}
+.bp{background:rgba(168,85,247,.12);color:var(--purple);}
+/* HIGHLIGHT BOX */
+.hbox{background:rgba(0,102,255,.07);border:1px solid rgba(0,102,255,.2);border-radius:10px;padding:22px 26px;margin:22px 0;}
+.hbox h4{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#7aabff;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.hbox p{font-size:14.5px;color:var(--t2);margin-bottom:0;}
+/* INVESTOR LENS */
+.inv{background:linear-gradient(135deg,rgba(0,255,255,.035),rgba(0,102,255,.05));border:1px solid rgba(0,255,255,.14);border-radius:14px;padding:38px 42px;margin:60px 0 40px;}
+.inv h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.inv .inv-sub{font-size:15px;color:var(--t2);margin-bottom:26px;line-height:1.65;}
+.inv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.ic{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.ic-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.ico{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.ico:last-child{border-bottom:none;}
+.ico-n{font-size:13.5px;color:var(--t1);}
+.ico-t{font-size:12px;font-family:'Space Grotesk',sans-serif;color:var(--t3);font-weight:600;}
+/* TAKEAWAYS */
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:36px 40px;margin-bottom:60px;}
+.tbox h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:24px;}
+.tk{display:flex;gap:18px;padding:15px 0;border-bottom:1px solid #1c1c22;}
+.tk:last-child{border-bottom:none;padding-bottom:0;}
+.tkn{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--blue);min-width:32px;padding-top:2px;}
+.tkb{font-size:15px;color:var(--t2);line-height:1.65;}
+.tkb strong{color:var(--t1);font-weight:600;}
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:32px 80px;display:flex;justify-content:space-between;align-items:center;}
+.ft-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.ft-nav{display:flex;gap:20px;list-style:none;}
+.ft-nav a{color:var(--t3);text-decoration:none;font-size:13px;transition:color .2s;}
+.ft-nav a:hover{color:var(--t1);}
+.ft-copy{font-size:12px;color:var(--t3);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a2a35;border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI Stack</a>
+  <ul class="nav-links">
+    <li><a href="#foundations">Foundations</a></li>
+    <li><a href="#anatomy">GPU Anatomy</a></li>
+    <li><a href="#transformers">Transformers</a></li>
+    <li><a href="#scaling">Scaling Laws</a></li>
+    <li><a href="#training">Training</a></li>
+    <li><a href="#inference">Inference</a></li>
+    <li><a href="#efficiency">Efficiency</a></li>
+  </ul>
+  <a href="module-01-energy.html" class="nav-back">← Module 1 Overview</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb">
+    <a href="module-01-energy.html">Module 1: Energy</a>
+    <span>›</span>
+    <span style="color:var(--t2);">1.1 Why AI Needs So Much Energy</span>
+  </div>
+  <div class="eyebrow">⚡ Deep Dive — Module 1.1</div>
+  <h1>Why AI Needs So Much Energy</h1>
+  <p class="hero-sub">From Landauer's principle to transformer FLOPs — a first-principles explanation of how electricity becomes intelligence, and why the numbers are so staggering.</p>
+  <div class="hero-kpi">
+    <div class="kpi"><span class="kpi-val">2.8×10⁻²¹J</span><span class="kpi-lbl">Landauer's minimum per bit op</span></div>
+    <div class="kpi"><span class="kpi-val">~10⁻¹⁷J</span><span class="kpi-lbl">Actual energy per transistor switch</span></div>
+    <div class="kpi"><span class="kpi-val">~350B</span><span class="kpi-lbl">FLOPs per token, GPT-3 class model</span></div>
+    <div class="kpi"><span class="kpi-val">10,000×</span><span class="kpi-lbl">AI training compute growth, 2018–2023</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- EXEC SUMMARY -->
+<div class="exec">
+  <div class="label-sm lbl-blue">What You'll Learn in This Deep Dive</div>
+  <p>This module answers a deceptively simple question: why does generating one sentence from an AI model require more energy than dozens of Google searches? The answer requires touching on thermodynamics, semiconductor physics, linear algebra, and information theory — but none of it is beyond a motivated reader. By the end, you'll understand not just that AI uses a lot of energy, but precisely <em>why</em>, where the inefficiencies lie, and what the fundamental limits on improvement look like.</p>
+  <p>We start at the atomic level — with the thermodynamic minimum energy required to process a single bit of information — and work upward through transistors, GPU architectures, neural network math, and the scaling laws that have driven exponential growth in AI compute (and therefore energy) demand. We end with a hard look at efficiency: what hardware makers and AI labs are doing to bend the energy curve, what the fundamental limits are, and what an investor should make of all of it.</p>
+</div>
+
+<!-- ══ SECTION 1: THERMODYNAMIC FOUNDATIONS ══ -->
+<div class="sec" id="foundations">
+  <div class="sec-hd"><span class="sec-n">1.1.1</span><h2>Thermodynamic Foundations: Why Computation Costs Energy</h2></div>
+
+  <p>To understand why AI uses so much energy, we need to start with a question physicists asked in the 1960s: is there a minimum amount of energy required to process information? The answer, provided by IBM researcher Rolf Landauer in 1961, is yes — and understanding it illuminates everything that follows.</p>
+
+  <h3>Landauer's Principle</h3>
+  <p>Landauer's principle states that erasing one bit of information — resetting a binary digit from an unknown state to a known state — requires dissipating at least <em>kT ln(2)</em> of energy as heat, where <em>k</em> is Boltzmann's constant (1.38×10⁻²³ J/K) and <em>T</em> is the temperature in Kelvin. At room temperature (300 K):</p>
+  <div class="math">
+    <span class="eq">E_min = kT·ln(2)</span>
+    <span class="eq">E_min = (1.38×10⁻²³ J/K) × (300 K) × 0.693</span>
+    <span class="eq">E_min ≈ 2.87×10⁻²¹ joules per bit erasure</span>
+    <span class="comment">// This is the absolute theoretical minimum — no physical process can do less</span>
+  </div>
+  <p>This limit exists because erasing information increases entropy — it destroys the distinction between states — and the second law of thermodynamics demands that this entropy increase be compensated by heat dissipation into the environment. It is a fundamental constraint of physics, not engineering.</p>
+
+  <h3>The Reality Gap: 10,000× Above the Theoretical Limit</h3>
+  <p>Modern transistors — the switching elements inside every GPU — operate at roughly 10⁻¹⁷ joules per switching operation. That's approximately 10,000 times above Landauer's limit. This enormous gap isn't laziness or poor engineering — it reflects fundamental practical constraints:</p>
+
+  <div class="g3">
+    <div class="ccard">
+      <h3>🌡️ Thermal Noise</h3>
+      <p>At Landauer's limit, thermal noise (random electron fluctuations) would cause frequent computational errors. Practical circuits must operate far above the noise floor to maintain reliability. Getting closer to Landauer's limit requires operating at extremely low temperatures — which itself costs energy.</p>
+    </div>
+    <div class="ccard">
+      <h3>⚡ CMOS Switching Energy</h3>
+      <p>CMOS transistors switch by charging and discharging gate capacitance. The energy per switch is E = ½CV², where C is gate capacitance and V is supply voltage. Each switch dissipates this energy as heat. Modern GPUs execute trillions of switches per second at supply voltages of ~1V, adding up to hundreds of watts.</p>
+    </div>
+    <div class="ccard">
+      <h3>📡 Interconnect Energy</h3>
+      <p>Moving data between compute units — across cores, to/from cache, to/from DRAM — often consumes more energy than the computation itself. A multiply-accumulate operation might cost 1 pJ, but fetching the operands from DRAM costs 100–200 pJ. Memory access is an order of magnitude more expensive than compute.</p>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">The Energy Hierarchy: From Landauer's Limit to Real Compute</div>
+    <div class="dsub">Orders of magnitude separating theoretical minimum from real-world operations — log scale (joules per operation)</div>
+    <svg viewBox="0 0 860 230" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="230" fill="#15151a" rx="8"/>
+      <!-- x-axis: log scale from 10^-21 to 10^-12, 9 decades -->
+      <!-- chart area: x=140 to 820, y=30 to 180 -->
+      <!-- width = 680px / 9 decades = 75.6px per decade -->
+      <!-- decade markers at x = 140 + n*75.6 -->
+      <!-- -21: 140, -20: 216, -19: 291, -18: 367, -17: 442, -16: 518, -15: 593, -14: 669, -13: 744, -12: 820 -->
+      <line x1="140" y1="180" x2="820" y2="180" stroke="#232329" stroke-width="1"/>
+      <text x="140" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻²¹</text>
+      <text x="216" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻²⁰</text>
+      <text x="291" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁹</text>
+      <text x="367" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁸</text>
+      <text x="442" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁷</text>
+      <text x="518" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁶</text>
+      <text x="593" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁵</text>
+      <text x="669" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹⁴</text>
+      <text x="744" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹³</text>
+      <text x="820" y="200" text-anchor="middle" fill="#52526a" font-size="10">10⁻¹²</text>
+      <text x="480" y="220" text-anchor="middle" fill="#52526a" font-size="11">Joules per operation (log scale)</text>
+      <!-- Landauer's Limit: 2.87×10^-21 → log = -20.54 → x = 140 + (21-20.54)*75.6 = 140+34.8=175 -->
+      <circle cx="175" cy="80" r="7" fill="#00e87a" opacity="0.9"/>
+      <line x1="175" y1="87" x2="175" y2="178" stroke="#00e87a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+      <text x="175" y="70" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="700">Landauer's</text>
+      <text x="175" y="58" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="700">Limit</text>
+      <text x="175" y="46" text-anchor="middle" fill="#00e87a" font-size="10">2.87×10⁻²¹ J</text>
+      <!-- Transistor switch in advanced node: ~10^-17 → x = 140 + (21-17)*75.6 = 140+302.4=442 -->
+      <circle cx="442" cy="80" r="7" fill="#f5c842" opacity="0.9"/>
+      <line x1="442" y1="87" x2="442" y2="178" stroke="#f5c842" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+      <text x="442" y="70" text-anchor="middle" fill="#f5c842" font-size="11" font-weight="700">Modern</text>
+      <text x="442" y="58" text-anchor="middle" fill="#f5c842" font-size="11" font-weight="700">Transistor</text>
+      <text x="442" y="46" text-anchor="middle" fill="#f5c842" font-size="10">~10⁻¹⁷ J/switch</text>
+      <!-- MAC operation (multiply-accumulate): ~1 pJ = 10^-12 → x=820 -->
+      <circle cx="820" cy="80" r="7" fill="#ff4f4f" opacity="0.9"/>
+      <line x1="820" y1="87" x2="820" y2="178" stroke="#ff4f4f" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+      <text x="820" y="70" text-anchor="middle" fill="#ff4f4f" font-size="11" font-weight="700">DRAM</text>
+      <text x="820" y="58" text-anchor="middle" fill="#ff4f4f" font-size="11" font-weight="700">Access</text>
+      <text x="820" y="46" text-anchor="middle" fill="#ff4f4f" font-size="10">~10⁻¹² J</text>
+      <!-- SRAM read: ~10^-15 → x=593 -->
+      <circle cx="593" cy="110" r="7" fill="#0066ff" opacity="0.9"/>
+      <line x1="593" y1="117" x2="593" y2="178" stroke="#0066ff" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+      <text x="593" y="100" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="700">SRAM</text>
+      <text x="593" y="88" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="700">Read</text>
+      <text x="593" y="76" text-anchor="middle" fill="#7aabff" font-size="10">~10⁻¹⁵ J</text>
+      <!-- Gap annotation -->
+      <line x1="182" y1="80" x2="435" y2="80" stroke="#52526a" stroke-width="1" stroke-dasharray="2,2"/>
+      <text x="308" y="95" text-anchor="middle" fill="#52526a" font-size="10">10,000× gap</text>
+      <text x="308" y="107" text-anchor="middle" fill="#52526a" font-size="10">(fundamental + practical overhead)</text>
+    </svg>
+  </div>
+
+  <h3>Dennard Scaling and the Power Wall</h3>
+  <p>For decades, transistor improvements followed both Moore's Law (transistor density doubling every ~2 years) and Dennard Scaling (as transistors shrink, power per transistor decreases proportionally, so total chip power stays roughly constant). This was the semiconductor industry's magic: chips got faster AND stayed cool AND got cheaper simultaneously.</p>
+  <p>Around 2004–2006, Dennard Scaling broke down. As transistors shrank below ~90nm, leakage current — electrons tunneling through thin gate oxides even when a transistor is "off" — began dominating power consumption. You couldn't make transistors faster without making them much hotter. The industry's response was to stop increasing clock speeds and instead put multiple cores on a chip — parallel processing rather than faster sequential processing. This is exactly why GPUs (which have thousands of parallel cores) became the natural hardware for AI: AI workloads are embarrassingly parallelizable.</p>
+
+  <div class="callout-y">
+    <div class="ct">The Key Implication for AI Energy</div>
+    <p>The end of Dennard Scaling means we cannot simply "shrink our way" out of the energy problem. Each new chip generation buys progressively smaller efficiency gains. The semiconductor industry is approaching fundamental physical limits, which makes the energy demand from AI workloads a structural, long-term challenge — not a near-term problem that engineering will quickly solve.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: GPU ANATOMY ══ -->
+<div class="sec" id="anatomy">
+  <div class="sec-hd"><span class="sec-n">1.1.2</span><h2>Inside the H100: Where 700 Watts Actually Go</h2></div>
+
+  <p>The NVIDIA H100 SXM5 is the gold standard of AI compute as of 2024. With a thermal design power (TDP) of 700 watts, it consumes roughly as much electricity as a microwave oven running at full power — but it does so executing neural network operations at 3.9 quadrillion floating point operations per second (3.9 petaFLOPS in FP8 precision). Understanding where those 700 watts go reveals the engineering challenges and tradeoffs inherent in AI hardware.</p>
+
+  <h3>H100 SXM5 Key Specifications</h3>
+  <div class="g4">
+    <div class="sc"><div class="sc-n cb">18,432</div><div class="sc-d">CUDA Cores (parallel compute units)</div></div>
+    <div class="sc"><div class="sc-n cc">80 GB</div><div class="sc-d">HBM3 high-bandwidth memory capacity</div></div>
+    <div class="sc"><div class="sc-n cg">3.35 TB/s</div><div class="sc-d">Memory bandwidth (peak)</div></div>
+    <div class="sc"><div class="sc-n cy">700 W</div><div class="sc-d">Thermal Design Power (TDP)</div></div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">H100 SXM5 — Approximate Power Breakdown by Subsystem</div>
+    <div class="dsub">700W TDP distributed across major chip subsystems — actual allocation varies by workload</div>
+    <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="240" fill="#15151a" rx="8"/>
+      <!-- Horizontal bar chart, 5 rows -->
+      <!-- Scale: 700W = 550px, so 1W = 0.786px; bars start at x=220 -->
+      <!-- Compute cores/Tensor cores: 300W = 236px -->
+      <text x="214" y="45" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Tensor / CUDA Cores</text>
+      <rect x="220" y="30" width="236" height="24" rx="4" fill="#0066ff" opacity="0.85"/>
+      <text x="464" y="47" fill="#7aabff" font-size="12" font-weight="700">~300W (43%)</text>
+      <text x="600" y="47" fill="#52526a" font-size="12">The actual arithmetic — matrix multiply-accumulate ops</text>
+      <!-- HBM3 Memory: 175W = 138px -->
+      <text x="214" y="86" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">HBM3 Memory Stack</text>
+      <rect x="220" y="71" width="138" height="24" rx="4" fill="#00ccee" opacity="0.8"/>
+      <text x="366" y="88" fill="#00ccee" font-size="12" font-weight="700">~175W (25%)</text>
+      <text x="500" y="88" fill="#52526a" font-size="12">DRAM refresh, read/write operations, voltage</text>
+      <!-- NVLink / PCIe I/O: 105W = 83px -->
+      <text x="214" y="127" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">NVLink &amp; I/O</text>
+      <rect x="220" y="112" width="83" height="24" rx="4" fill="#a855f7" opacity="0.75"/>
+      <text x="311" y="129" fill="#a855f7" font-size="12" font-weight="700">~105W (15%)</text>
+      <text x="450" y="129" fill="#52526a" font-size="12">Inter-GPU communication + PCIe host link</text>
+      <!-- Voltage Regulators: 70W = 55px -->
+      <text x="214" y="168" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Voltage Regulation</text>
+      <rect x="220" y="153" width="55" height="24" rx="4" fill="#f5c842" opacity="0.75"/>
+      <text x="283" y="170" fill="#f5c842" font-size="12" font-weight="700">~70W (10%)</text>
+      <text x="420" y="170" fill="#52526a" font-size="12">VRMs converting 12V supply to sub-1V for transistors</text>
+      <!-- Clocks / L2 cache / misc: 50W = 39px -->
+      <text x="214" y="209" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">L2 Cache / Clock / Other</text>
+      <rect x="220" y="194" width="39" height="24" rx="4" fill="#f97316" opacity="0.7"/>
+      <text x="267" y="211" fill="#f97316" font-size="12" font-weight="700">~50W (7%)</text>
+      <text x="405" y="211" fill="#52526a" font-size="12">SRAM cache, clock distribution, misc logic</text>
+    </svg>
+  </div>
+
+  <h3>The Memory Bandwidth Bottleneck</h3>
+  <p>Looking at the power breakdown reveals something crucial: nearly half the chip's power budget goes to things other than arithmetic — memory, I/O, and voltage conversion. This reflects a fundamental challenge in modern compute called the <strong>memory wall</strong>, and it's central to understanding AI energy economics.</p>
+  <p>The H100 can theoretically execute 989 teraFLOPS of FP16 matrix operations per second. But to perform those operations, it needs to continuously feed data to its compute units. Its HBM3 memory delivers 3.35 terabytes per second — which sounds fast, but at FP16 (2 bytes per value), that's only 1.675 trillion values per second. At 989 TFLOPS performing one multiply-accumulate (2 FLOPs per MAC), the chip can process ~494 trillion values per second. The memory system can only supply 1.675 trillion values per second. The chip is memory-bandwidth-limited, not compute-limited, for most workloads.</p>
+  <div class="math">
+    <span class="comment">// Arithmetic Intensity = FLOPs performed / bytes accessed from memory</span>
+    <span class="eq">AI_dense = FLOPs / Bytes = 989 TFLOPS / 3.35 TB/s ≈ 295 FLOP/byte</span>
+    <span class="comment">// GPT-3 inference (autoregressive) arithmetic intensity:</span>
+    <span class="eq">AI_gpt3_inference ≈ 2 × N_params / (2 × N_params × bytes_per_param)</span>
+    <span class="eq">For FP16 (2B/param): AI_gpt3_inference ≈ 1 FLOP/byte (far below peak!)</span>
+    <span class="comment">// Conclusion: GPT-3 inference is ~295× memory bandwidth limited vs. peak compute</span>
+  </div>
+
+  <p>This means that for many AI inference tasks, the chip's raw compute power is irrelevant — what matters is how fast it can read model weights from memory. This is why memory bandwidth (GB/s) is often a more important spec than TFLOPS for inference workloads, and why the H200's main upgrade over the H100 is switching from HBM3 to HBM3e (increasing bandwidth from 3.35 to 4.8 TB/s) rather than adding more compute cores.</p>
+
+  <div class="callout-p">
+    <div class="ct">The Roofline Model</div>
+    <p>Engineers use the "Roofline Model" to characterize whether a workload is compute-bound or memory-bandwidth-bound. For a GPU with peak compute <em>P</em> FLOPS and peak bandwidth <em>B</em> GB/s, the "ridge point" is at <em>P/B</em> FLOPs/byte. Operations with arithmetic intensity above this ridge are compute-bound; below it, bandwidth-bound. Most large transformer inference runs well below the ridge point — meaning more compute cores would not speed things up; more memory bandwidth would.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: TRANSFORMER MATH ══ -->
+<div class="sec" id="transformers">
+  <div class="sec-hd"><span class="sec-n">1.1.3</span><h2>Neural Network Math: How Tokens Become FLOPs</h2></div>
+
+  <p>To understand why generating text costs so much energy, we need to understand what a large language model actually computes. The architecture that underlies virtually every modern AI system — ChatGPT, Claude, Gemini, Llama — is the <strong>Transformer</strong>, introduced in the landmark 2017 paper "Attention Is All You Need" by Vaswani et al. at Google. Let's build up the math from scratch.</p>
+
+  <h3>What Is a Token?</h3>
+  <p>Text is processed in chunks called tokens — roughly 3–4 characters each for common English words. The sentence "The energy requirements of AI are significant" breaks into approximately 10 tokens. GPT-3 was trained on ~300 billion tokens; GPT-4 on an estimated 10+ trillion. When a model generates a response, it produces one token at a time, each requiring a full forward pass through the network.</p>
+
+  <h3>The Transformer Architecture</h3>
+  <p>A transformer model consists of:</p>
+  <div class="g2">
+    <div class="ccard">
+      <h3>🔵 Embedding Layer</h3>
+      <p>Converts each input token (a number from 0 to vocabulary size, ~50,000) into a high-dimensional vector — typically 4,096 to 12,288 numbers for large models. This is a simple lookup table — computationally cheap.</p>
+      <ul>
+        <li>GPT-3: embedding dimension d = 12,288</li>
+        <li>Parameter count: vocab_size × d = 50K × 12,288 ≈ 615M params</li>
+      </ul>
+    </div>
+    <div class="ccard">
+      <h3>🔶 N × Transformer Blocks</h3>
+      <p>The bulk of computation. Each block has two sub-layers: Multi-Head Attention (MHA) and a Feed-Forward Network (FFN). GPT-3 has 96 blocks. Each block contains the vast majority of the model's parameters and compute.</p>
+      <ul>
+        <li>GPT-3: 96 layers × (attention + FFN)</li>
+        <li>Each layer: ~1.8B parameters, ~3.6B FLOPs per token</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Multi-Head Attention: The Core Operation</h3>
+  <p>The attention mechanism is what makes transformers powerful — it allows each token to "attend" to every other token in the context, capturing long-range dependencies. Mathematically, for a sequence of <em>n</em> tokens each represented as a <em>d</em>-dimensional vector:</p>
+  <div class="math">
+    <span class="comment">// Scaled Dot-Product Attention</span>
+    <span class="eq">Attention(Q, K, V) = softmax(QK^T / √d_k) · V</span>
+    <span class="comment">// Where Q, K, V are linear projections of the input (n × d matrices)</span>
+    <span class="comment">// The QK^T operation is an (n × d) × (d × n) matrix multiply = n² × d FLOPs</span>
+    <span class="comment">// Then multiplying by V: (n × n) × (n × d) = n² × d FLOPs</span>
+    <span class="eq">FLOPs_attention ≈ 4 × n × d² + 2 × n² × d  (for all Q,K,V,O projections)</span>
+    <span class="comment">// GPT-3: n=2048 tokens, d=12288, 96 layers, 96 heads</span>
+    <span class="eq">FLOPs_attention (one token, full sequence) ≈ 2 × n × d = 2 × 2048 × 12288 ≈ 50B FLOPs</span>
+  </div>
+  <p>Notice the <strong>n² × d</strong> term: attention scales quadratically with sequence length. Doubling the context window doesn't double attention compute — it quadruples it. This is why long-context models (100K or 1M token windows) are dramatically more expensive to run than standard models, and why reducing this quadratic complexity is one of the most active research areas in AI efficiency.</p>
+
+  <h3>Feed-Forward Networks: The Majority of Parameters</h3>
+  <p>Each transformer block also contains a two-layer feed-forward network (FFN) applied independently to each token position. Despite being computationally simpler than attention, FFN layers contain the majority of a model's parameters:</p>
+  <div class="math">
+    <span class="comment">// FFN structure: Linear → Activation → Linear</span>
+    <span class="eq">FFN(x) = max(0, xW₁ + b₁)W₂ + b₂</span>
+    <span class="comment">// W₁ is (d × d_ff), W₂ is (d_ff × d), typically d_ff = 4×d</span>
+    <span class="eq">FLOPs_FFN ≈ 2 × d × d_ff = 2 × 12288 × 49152 ≈ 1.21 × 10⁹ FLOPs per token, per layer</span>
+    <span class="comment">// GPT-3 has 96 layers, so:</span>
+    <span class="eq">FLOPs_FFN_total ≈ 96 × 1.21B ≈ 116B FLOPs per token (just FFN layers)</span>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">Transformer Block Architecture — Where Compute Lives</div>
+    <div class="dsub">A single transformer block showing data flow and approximate % of FLOPs for a GPT-3 class model at 2048 token context</div>
+    <svg viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="310" fill="#15151a" rx="8"/>
+      <defs>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#52526a"/></marker>
+        <marker id="arrb" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0066ff"/></marker>
+        <marker id="arrc" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00ccee"/></marker>
+      </defs>
+      <!-- Input tokens box -->
+      <rect x="20" y="130" width="120" height="50" rx="8" fill="#0a0a0d" stroke="#232329" stroke-width="1.5"/>
+      <text x="80" y="151" text-anchor="middle" fill="#52526a" font-size="12" font-weight="600">Input</text>
+      <text x="80" y="168" text-anchor="middle" fill="#8f8fa8" font-size="11">n × d vectors</text>
+      <!-- Arrow to LayerNorm 1 -->
+      <line x1="142" y1="155" x2="178" y2="155" stroke="#52526a" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- LayerNorm 1 -->
+      <rect x="180" y="130" width="80" height="50" rx="6" fill="#0f0f13" stroke="#232329" stroke-width="1"/>
+      <text x="220" y="151" text-anchor="middle" fill="#52526a" font-size="11">Layer</text>
+      <text x="220" y="165" text-anchor="middle" fill="#52526a" font-size="11">Norm</text>
+      <!-- Arrow to MHA -->
+      <line x1="262" y1="155" x2="298" y2="155" stroke="#0066ff" stroke-width="1.5" marker-end="url(#arrb)"/>
+      <!-- Multi-Head Attention box -->
+      <rect x="300" y="80" width="200" height="150" rx="10" fill="#0a1628" stroke="#0066ff" stroke-width="2"/>
+      <text x="400" y="105" text-anchor="middle" fill="#7aabff" font-size="13" font-weight="700">Multi-Head Attention</text>
+      <!-- Q K V boxes inside -->
+      <rect x="315" y="115" width="45" height="30" rx="4" fill="#0066ff" opacity="0.6"/>
+      <text x="337" y="135" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Q</text>
+      <rect x="375" y="115" width="45" height="30" rx="4" fill="#0066ff" opacity="0.6"/>
+      <text x="397" y="135" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">K</text>
+      <rect x="435" y="115" width="45" height="30" rx="4" fill="#0066ff" opacity="0.6"/>
+      <text x="457" y="135" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">V</text>
+      <text x="400" y="168" text-anchor="middle" fill="#52526a" font-size="10">Softmax(QKᵀ/√d) · V</text>
+      <text x="400" y="180" text-anchor="middle" fill="#7aabff" font-size="10" font-weight="600">~35% of FLOPs (at 2K ctx)</text>
+      <text x="400" y="193" text-anchor="middle" fill="#ff4f4f" font-size="10">Scales as O(n² · d)</text>
+      <text x="400" y="206" text-anchor="middle" fill="#52526a" font-size="10">n = sequence length</text>
+      <!-- Residual connection arrow around MHA -->
+      <path d="M262,135 Q270,60 300,95" fill="none" stroke="#52526a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <text x="275" y="55" fill="#52526a" font-size="10">Residual</text>
+      <!-- Arrow out of MHA -->
+      <line x1="502" y1="155" x2="538" y2="155" stroke="#0066ff" stroke-width="1.5" marker-end="url(#arrb)"/>
+      <!-- LayerNorm 2 -->
+      <rect x="540" y="130" width="80" height="50" rx="6" fill="#0f0f13" stroke="#232329" stroke-width="1"/>
+      <text x="580" y="151" text-anchor="middle" fill="#52526a" font-size="11">Layer</text>
+      <text x="580" y="165" text-anchor="middle" fill="#52526a" font-size="11">Norm</text>
+      <!-- Arrow to FFN -->
+      <line x1="622" y1="155" x2="658" y2="155" stroke="#00ccee" stroke-width="1.5" marker-end="url(#arrc)"/>
+      <!-- FFN box -->
+      <rect x="660" y="80" width="170" height="150" rx="10" fill="#061520" stroke="#00ccee" stroke-width="2"/>
+      <text x="745" y="105" text-anchor="middle" fill="#00ccee" font-size="13" font-weight="700">Feed-Forward Network</text>
+      <text x="745" y="128" text-anchor="middle" fill="#52526a" font-size="11">Linear(d → 4d)</text>
+      <text x="745" y="145" text-anchor="middle" fill="#52526a" font-size="11">GELU Activation</text>
+      <text x="745" y="162" text-anchor="middle" fill="#52526a" font-size="11">Linear(4d → d)</text>
+      <text x="745" y="183" text-anchor="middle" fill="#00ccee" font-size="10" font-weight="600">~65% of FLOPs</text>
+      <text x="745" y="196" text-anchor="middle" fill="#00e87a" font-size="10">Scales as O(n · d²)</text>
+      <text x="745" y="210" text-anchor="middle" fill="#52526a" font-size="10">Contains majority of params</text>
+      <!-- Residual around FFN -->
+      <path d="M622,135 Q630,60 660,95" fill="none" stroke="#52526a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- Output -->
+      <text x="400" y="285" text-anchor="middle" fill="#52526a" font-size="12">× 96 layers in GPT-3 &nbsp;|&nbsp; Each layer: ~1.9B FLOPs per token &nbsp;|&nbsp; Total: ~300B FLOPs per output token</text>
+    </svg>
+  </div>
+
+  <h3>The Rule of Thumb: FLOPs per Token</h3>
+  <p>For a transformer model with <em>N</em> parameters, a useful approximation for the compute cost per output token during inference is:</p>
+  <div class="math">
+    <span class="eq">FLOPs_inference ≈ 2 × N  (per forward pass token, ignoring KV cache)</span>
+    <span class="comment">// GPT-3 (175B parameters): ~350B FLOPs per token</span>
+    <span class="comment">// GPT-4 (est. ~1.8T params MoE, ~220B active): ~440B FLOPs per token</span>
+    <span class="comment">// Llama 3.1 70B: ~140B FLOPs per token</span>
+    <span class="comment">// For training (forward + backward pass + optimizer):</span>
+    <span class="eq">FLOPs_training ≈ 6 × N × T  (where T = number of training tokens)</span>
+    <span class="comment">// GPT-3 training: 6 × 175B × 300B = 3.15 × 10²³ FLOPs</span>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Converting FLOPs to Energy</div>
+    <p>An H100 GPU performs roughly 2×10¹⁴ FLOPs per second (200 TFLOPS) at realistic utilization (~20% of peak for inference due to memory bottlenecks). At 700W: 700W / (2×10¹⁴ FLOPs/s) = 3.5×10⁻¹² joules per FLOP = 3.5 pJ/FLOP. For GPT-3 (350B FLOPs/token): 350B × 3.5 pJ = 1,225 μJ = 0.34 watt-seconds per token — or roughly <strong>0.0001 Wh per 100-token response</strong>. At scale across millions of users, this adds up to tens of megawatts continuously.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: SCALING LAWS ══ -->
+<div class="sec" id="scaling">
+  <div class="sec-hd"><span class="sec-n">1.1.4</span><h2>Scaling Laws: The Science Behind the Energy Surge</h2></div>
+
+  <p>The most important scientific discovery driving AI energy demand isn't a model architecture or a hardware breakthrough — it's a mathematical relationship that became clear around 2020: AI model capability improves as a <em>predictable power law</em> as you increase compute, data, and model size. This finding — called the neural scaling laws — is the single most important concept for understanding why AI energy demand is growing so rapidly.</p>
+
+  <h3>The Kaplan Scaling Laws (2020)</h3>
+  <p>In January 2020, Jared Kaplan and colleagues at OpenAI published "Scaling Laws for Neural Language Models," demonstrating that for transformer language models, test loss (a measure of how good the model is) decreases as a smooth power law as you increase three variables: number of model parameters (N), dataset size (D), and compute budget (C). Critically, they found these relationships held over many orders of magnitude, with no sign of diminishing returns at the scales they could measure.</p>
+
+  <div class="math">
+    <span class="comment">// Kaplan et al. (2020) — simplified power law relationships:</span>
+    <span class="eq">L(N) ∝ N^(-0.076)         &nbsp;// Loss as function of parameters (fixed data)</span>
+    <span class="eq">L(D) ∝ D^(-0.095)         &nbsp;// Loss as function of dataset tokens (fixed params)</span>
+    <span class="eq">L(C) ∝ C^(-0.050)         &nbsp;// Loss as function of compute (optimal allocation)</span>
+    <span class="comment">// To halve the loss, you need roughly 10× more of each resource</span>
+    <span class="comment">// This implies exponential capability improvement requires exponential compute</span>
+  </div>
+
+  <h3>The Chinchilla Laws (2022) — Correcting the Allocation</h3>
+  <p>In 2022, Jordan Hoffmann and colleagues at DeepMind published "Training Compute-Optimal Large Language Models," which showed that previous models including GPT-3 were significantly undertrained — they used too many parameters for the amount of training data, rather than the optimal ratio. The new finding, often called the "Chinchilla laws," stated that for a given compute budget, the optimal strategy is to train a model on roughly 20× as many tokens as it has parameters.</p>
+
+  <div class="math">
+    <span class="comment">// Chinchilla optimal scaling (Hoffmann et al., 2022):</span>
+    <span class="eq">N_optimal ∝ C^0.50    &nbsp;// Optimal params grow as square root of compute</span>
+    <span class="eq">D_optimal ∝ C^0.50    &nbsp;// Optimal tokens grow as square root of compute</span>
+    <span class="comment">// Rule of thumb: train on ~20× as many tokens as model parameters</span>
+    <span class="eq">GPT-3 (175B params) → optimal ≈ 3.5T tokens (it was trained on 300B — 10× undertrained)</span>
+    <span class="eq">Llama 2 (70B params) → trained on 2T tokens ≈ ~Chinchilla optimal</span>
+    <span class="comment">// Implication: better to train smaller model on more data than larger model on less data</span>
+  </div>
+
+  <p>The Chinchilla laws caused a major revision in how AI labs allocated their compute budgets — but they didn't reduce total compute demand. They redistributed it: less on giant undertrained models, more on data curation and training duration. Total FLOPs consumed (and therefore energy) at the frontier continued growing at its historical rate.</p>
+
+  <div class="dbox">
+    <div class="dtit">AI Training Compute Growth — Major Models (2018–2024)</div>
+    <div class="dsub">Log scale — petaFLOP-days of training compute &nbsp;|&nbsp; ~4 orders of magnitude growth in 6 years</div>
+    <svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="290" fill="#15151a" rx="8"/>
+      <!-- Y axis: log scale in petaFLOP-days, from 10^0 to 10^8 (8 decades) -->
+      <!-- Chart area: x=80 to 820, y=20 to 230 -->
+      <!-- Y: 8 decades, 210px total → 26.25px per decade -->
+      <!-- decade y positions (bottom = 10^0 = y=230): -->
+      <!-- 10^0: 230, 10^1: 204, 10^2: 177, 10^3: 151, 10^4: 125, 10^5: 98, 10^6: 72, 10^7: 46, 10^8: 20 -->
+      <!-- Grid lines -->
+      <line x1="80" y1="230" x2="820" y2="230" stroke="#232329" stroke-width="1"/>
+      <line x1="80" y1="204" x2="820" y2="204" stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="177" x2="820" y2="177" stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="151" x2="820" y2="151" stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="125" x2="820" y2="125" stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="98"  x2="820" y2="98"  stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="72"  x2="820" y2="72"  stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="46"  x2="820" y2="46"  stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <line x1="80" y1="20"  x2="820" y2="20"  stroke="#232329" stroke-width="1" opacity="0.6"/>
+      <!-- Y labels -->
+      <text x="74" y="233" text-anchor="end" fill="#52526a" font-size="10">10⁰</text>
+      <text x="74" y="207" text-anchor="end" fill="#52526a" font-size="10">10¹</text>
+      <text x="74" y="180" text-anchor="end" fill="#52526a" font-size="10">10²</text>
+      <text x="74" y="154" text-anchor="end" fill="#52526a" font-size="10">10³</text>
+      <text x="74" y="128" text-anchor="end" fill="#52526a" font-size="10">10⁴</text>
+      <text x="74" y="101" text-anchor="end" fill="#52526a" font-size="10">10⁵</text>
+      <text x="74" y="75"  text-anchor="end" fill="#52526a" font-size="10">10⁶</text>
+      <text x="74" y="49"  text-anchor="end" fill="#52526a" font-size="10">10⁷</text>
+      <text x="74" y="23"  text-anchor="end" fill="#52526a" font-size="10">10⁸</text>
+      <text x="14" y="130" text-anchor="middle" fill="#52526a" font-size="11" transform="rotate(-90,14,130)">petaFLOP-days</text>
+      <!-- X axis: 2018 to 2024, 6 years, 740px total → ~123px per year -->
+      <!-- 2018: 80, 2019: 203, 2020: 326, 2021: 450, 2022: 573, 2023: 696, 2024: 820 -->
+      <text x="80"  y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2018</text>
+      <text x="203" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2019</text>
+      <text x="326" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2020</text>
+      <text x="450" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2021</text>
+      <text x="573" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2022</text>
+      <text x="696" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2023</text>
+      <text x="820" y="255" text-anchor="middle" fill="#8f8fa8" font-size="12">2024</text>
+      <!-- Data points: (year_x, log10_petaflop_days) → y = 230 - log10 × 26.25 -->
+      <!-- GPT-2 (2019): ~3.5×10² pFD → log=2.54 → y=230-66.7=163 ; x=203 -->
+      <!-- BERT-Large (2018): ~65 pFD → log=1.81 → y=230-47.5=182 ; x=80 -->
+      <!-- GPT-3 (2020): ~3,640 pFD → log=3.56 → y=230-93.5=136 ; x=326 -->
+      <!-- Megatron-Turing NLG (2021): ~10,500 pFD → log=4.02 → y=230-105.5=124 ; x=450 -->
+      <!-- PaLM 540B (2022): ~250,000 pFD → log=5.40 → y=230-141.8=88 ; x=573 -->
+      <!-- GPT-4 est (2023): ~2.1M pFD → log=6.32 → y=230-166=64 ; x=696 -->
+      <!-- Gemini Ultra (2024 est): ~10M pFD → log=7.0 → y=230-183.75=46 ; x=820 -->
+      <!-- Trend line -->
+      <polyline points="80,182 203,163 326,136 450,124 573,88 696,64 820,46" fill="none" stroke="#0066ff" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.5"/>
+      <!-- Data points with labels -->
+      <circle cx="80" cy="182" r="6" fill="#0066ff" opacity="0.8"/>
+      <text x="94" y="178" fill="#7aabff" font-size="11" font-weight="600">BERT-L</text>
+      <text x="94" y="190" fill="#52526a" font-size="10">~65 pFD</text>
+      <circle cx="203" cy="163" r="6" fill="#0066ff" opacity="0.8"/>
+      <text x="217" y="159" fill="#7aabff" font-size="11" font-weight="600">GPT-2</text>
+      <text x="217" y="171" fill="#52526a" font-size="10">~350 pFD</text>
+      <circle cx="326" cy="136" r="7" fill="#00ccee" opacity="0.9"/>
+      <text x="340" y="130" fill="#00ccee" font-size="12" font-weight="600">GPT-3</text>
+      <text x="340" y="145" fill="#52526a" font-size="10">~3,640 pFD</text>
+      <circle cx="450" cy="124" r="6" fill="#0066ff" opacity="0.8"/>
+      <text x="420" y="108" fill="#7aabff" font-size="11" font-weight="600">MT-NLG</text>
+      <text x="420" y="120" fill="#52526a" font-size="10">~10.5K pFD</text>
+      <circle cx="573" cy="88" r="7" fill="#00ccee" opacity="0.9"/>
+      <text x="587" y="82" fill="#00ccee" font-size="12" font-weight="600">PaLM 540B</text>
+      <text x="587" y="96" fill="#52526a" font-size="10">~250K pFD</text>
+      <circle cx="696" cy="64" r="8" fill="#00ffff" opacity="0.9"/>
+      <text x="655" y="46" fill="#00ffff" font-size="12" font-weight="700">GPT-4 (est)</text>
+      <text x="655" y="60" fill="#52526a" font-size="10">~2M pFD</text>
+      <circle cx="820" cy="46" r="8" fill="#a855f7" opacity="0.85"/>
+      <text x="760" y="30" fill="#a855f7" font-size="12" font-weight="700">Gemini Ultra</text>
+      <text x="760" y="43" fill="#52526a" font-size="10">~10M pFD (est)</text>
+      <!-- growth annotation -->
+      <text x="450" y="278" text-anchor="middle" fill="#52526a" font-size="11">~4.5 orders of magnitude growth in training compute (2018–2024) — roughly 10× every 18 months</text>
+    </svg>
+  </div>
+
+  <h3>Emergent Capabilities: Why Labs Keep Scaling</h3>
+  <p>Scaling laws alone don't explain why companies are willing to spend $100M+ on single training runs. The deeper motivation is the phenomenon of <strong>emergent capabilities</strong> — abilities that appear suddenly (from the perspective of smooth scaling curves) at certain scale thresholds. Multi-step arithmetic reasoning, code generation, multi-language understanding, complex instruction following — many of these capabilities were absent in GPT-2 and appeared dramatically in GPT-3 and beyond, not because researchers explicitly programmed them but because scale brought them into existence.</p>
+  <p>Whether scaling will continue to yield such emergent capabilities at frontier scale is one of the most actively debated questions in AI research. Some researchers argue that current scaling is hitting diminishing returns on reasoning capability, requiring architectural innovations (like chain-of-thought, tool use, and agentic systems) to continue progress. Others argue the data and compute regimes being explored are so far from any theoretical limits that continued scaling will yield continued improvements. The answer to this debate has enormous implications for the energy trajectory of AI — but even the pessimists expect substantial continued growth in AI compute demand through the end of this decade.</p>
+</div>
+
+<!-- ══ SECTION 5: TRAINING ECONOMICS ══ -->
+<div class="sec" id="training">
+  <div class="sec-hd"><span class="sec-n">1.1.5</span><h2>Training Economics: The One-Time Compute Cost</h2></div>
+
+  <p>Training a frontier AI model is a singular event — an enormous burst of computation that occurs once (or a few times during development) and produces a set of model weights that are then used repeatedly for inference. Understanding the economics of training is essential both for grasping the energy implications and for understanding the competitive dynamics of the AI industry.</p>
+
+  <h3>The Anatomy of a Training Run</h3>
+  <p>A training run for a large language model typically involves:</p>
+  <div class="g2">
+    <div class="ccard">
+      <h3>🖥️ The Compute Cluster</h3>
+      <ul>
+        <li>Thousands of H100/A100 GPUs networked with NVLink and InfiniBand</li>
+        <li>GPT-4 reportedly trained on ~25,000 A100 GPUs</li>
+        <li>Training runs typically span 3–6 months of continuous operation</li>
+        <li>The cluster must be run at high utilization 24/7 — idle hours are wasted capital</li>
+        <li>Hardware efficiency ("MFU" — model FLOPs utilization) is typically 30–50% of theoretical peak</li>
+      </ul>
+    </div>
+    <div class="ccard">
+      <h3>📊 The Training Data</h3>
+      <ul>
+        <li>Trillions of tokens curated from web crawls, books, code, scientific papers</li>
+        <li>Data preprocessing, deduplication, and quality filtering is enormously expensive</li>
+        <li>A 1T token dataset requires reading and processing ~2TB of raw text</li>
+        <li>Chinchilla-optimal training: ~20 tokens per parameter</li>
+        <li>Data quality now matters as much as data quantity — "synthetic data" via AI generation is increasingly used to fill gaps</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">Estimated Training Compute & Cost for Major Models</div>
+    <div class="dsub">Note: Many figures are estimates — frontier labs do not publish exact compute figures &nbsp;|&nbsp; Costs at ~$2/H100-hour (cloud spot pricing, 2023)</div>
+    <table class="dt">
+      <thead><tr><th>Model</th><th>Params</th><th>Training Tokens</th><th>Est. FLOPs</th><th>Est. GPU-Hours</th><th>Est. Energy (GWh)</th><th>Est. Cost</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BERT-Large</strong> (2018)</td><td>340M</td><td>3.3B</td><td>~6×10¹⁸</td><td>~560</td><td>&lt;0.001</td><td><span class="badge bg">&lt; $1K</span></td></tr>
+        <tr><td><strong>GPT-2</strong> (2019)</td><td>1.5B</td><td>10B</td><td>~9×10¹⁹</td><td>~7,500</td><td>~0.005</td><td><span class="badge bg">~$15K</span></td></tr>
+        <tr><td><strong>GPT-3</strong> (2020)</td><td>175B</td><td>300B</td><td>~3.1×10²³</td><td>~3.5M</td><td>~1.3</td><td><span class="badge by">~$4.6M</span></td></tr>
+        <tr><td><strong>PaLM</strong> (2022)</td><td>540B</td><td>780B</td><td>~2.5×10²⁴</td><td>~28M</td><td>~10</td><td><span class="badge by">~$32M</span></td></tr>
+        <tr><td><strong>Llama 3.1 405B</strong> (2024)</td><td>405B</td><td>15T</td><td>~3.6×10²⁵</td><td>~150M</td><td>~53</td><td><span class="badge br">~$100M+</span></td></tr>
+        <tr><td><strong>GPT-4</strong> (est, 2023)</td><td>~220B active</td><td>~13T (est)</td><td>~2×10²⁵</td><td>~80M</td><td>~30</td><td><span class="badge br">~$50–100M</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout-y">
+    <div class="ct">The $100M Training Run in Context</div>
+    <p>Training a frontier model for $100M sounds expensive — but consider what it produces: a model that can be deployed to serve billions of queries. Amortized over inference, the training cost per query can be fractions of a cent. The real cost of a frontier model isn't the training run — it's the continuous, ongoing inference serving cost as millions of users interact with it daily. This is why inference efficiency has become the dominant focus of the industry.</p>
+  </div>
+
+  <h3>Hardware Efficiency: Why Training Gets Cheaper Over Time</h3>
+  <p>Even as model sizes and data requirements grow, training a model of equivalent capability gets cheaper each hardware generation due to improvements in GPU efficiency. This is the AI equivalent of Moore's Law — and it's why the GPT-3 equivalent model that cost $4.6M to train in 2020 would cost perhaps $500K on H100s today.</p>
+
+  <div class="dbox">
+    <div class="dtit">NVIDIA GPU AI Performance Efficiency Progression</div>
+    <div class="dsub">FP16 TFLOPS / Watt (TDP) across GPU generations — lower TDP, higher TFLOPS per watt = better training efficiency</div>
+    <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="240" fill="#15151a" rx="8"/>
+      <!-- Y axis: TFLOPS/W from 0 to 2.5 -->
+      <!-- Chart area x=80–820, y=20–190; height=170px; scale: 2.5 TFLOPS/W = 170px → 68px per unit -->
+      <line x1="80" y1="190" x2="820" y2="190" stroke="#232329" stroke-width="1"/>
+      <line x1="80" y1="122" x2="820" y2="122" stroke="#232329" stroke-width="1" opacity="0.5"/>
+      <line x1="80" y1="54"  x2="820" y2="54"  stroke="#232329" stroke-width="1" opacity="0.5"/>
+      <text x="74" y="193" text-anchor="end" fill="#52526a" font-size="10">0</text>
+      <text x="74" y="125" text-anchor="end" fill="#52526a" font-size="10">1.0</text>
+      <text x="74" y="57"  text-anchor="end" fill="#52526a" font-size="10">2.0</text>
+      <text x="14" y="110" text-anchor="middle" fill="#52526a" font-size="10" transform="rotate(-90,14,110)">FP16 TFLOPS / Watt</text>
+      <!-- GPU generations evenly spaced: x=110, 220, 330, 500, 670, 790 -->
+      <!-- V100 (2017): 125 TFLOPS / 300W = 0.417 → y=190-0.417*68=190-28.4=162 -->
+      <!-- A100 (2020): 312 TFLOPS / 400W = 0.780 → y=190-53=137 -->
+      <!-- A100 80GB SXM4: 312/400=0.78 → y=137 -->
+      <!-- H100 SXM5 (2022): 989 TFLOPS / 700W = 1.413 → y=190-96=94 -->
+      <!-- H200 (2024): 989 TFLOPS / 700W = 1.413 → y=94 (same compute, better memory) -->
+      <!-- B200 (2025E): ~2200 TFLOPS / 1000W = 2.2 → y=190-150=40 -->
+      <!-- P100 (2016): 21.2 TFLOPS / 300W = 0.071 → y=190-4.8=185 -->
+      <!-- Bars (width=60, center at x positions) -->
+      <!-- P100: center=110, x=80, y=185, h=5 -->
+      <rect x="80" y="185" width="60" height="5" rx="3" fill="#0066ff" opacity="0.4"/>
+      <text x="110" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">P100</text>
+      <text x="110" y="224" text-anchor="middle" fill="#52526a" font-size="10">2016</text>
+      <text x="110" y="178" text-anchor="middle" fill="#52526a" font-size="10">0.07</text>
+      <!-- V100: center=220 -->
+      <rect x="190" y="161" width="60" height="29" rx="3" fill="#0066ff" opacity="0.55"/>
+      <text x="220" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">V100</text>
+      <text x="220" y="224" text-anchor="middle" fill="#52526a" font-size="10">2017</text>
+      <text x="220" y="154" text-anchor="middle" fill="#7aabff" font-size="10">0.42</text>
+      <!-- A100: center=360 -->
+      <rect x="330" y="137" width="60" height="53" rx="3" fill="#0066ff" opacity="0.7"/>
+      <text x="360" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">A100</text>
+      <text x="360" y="224" text-anchor="middle" fill="#52526a" font-size="10">2020</text>
+      <text x="360" y="130" text-anchor="middle" fill="#7aabff" font-size="10" font-weight="600">0.78</text>
+      <!-- H100: center=500 -->
+      <rect x="470" y="94" width="60" height="96" rx="3" fill="#00ccee" opacity="0.8"/>
+      <text x="500" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">H100</text>
+      <text x="500" y="224" text-anchor="middle" fill="#52526a" font-size="10">2022</text>
+      <text x="500" y="87" text-anchor="middle" fill="#00ccee" font-size="10" font-weight="600">1.41</text>
+      <!-- H200: center=630 -->
+      <rect x="600" y="94" width="60" height="96" rx="3" fill="#00ddee" opacity="0.7"/>
+      <text x="630" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">H200</text>
+      <text x="630" y="224" text-anchor="middle" fill="#52526a" font-size="10">2024</text>
+      <text x="630" y="87" text-anchor="middle" fill="#00ddee" font-size="10" font-weight="600">1.41*</text>
+      <!-- B200: center=760 -->
+      <rect x="730" y="40" width="60" height="150" rx="3" fill="#00ffff" opacity="0.6"/>
+      <text x="760" y="212" text-anchor="middle" fill="#8f8fa8" font-size="11">B200</text>
+      <text x="760" y="224" text-anchor="middle" fill="#52526a" font-size="10">2025E</text>
+      <text x="760" y="33" text-anchor="middle" fill="#00ffff" font-size="10" font-weight="600">~2.2</text>
+      <!-- Note -->
+      <text x="430" y="238" text-anchor="middle" fill="#52526a" font-size="10">* H200 has same compute as H100 but 43% more memory bandwidth (HBM3e) — efficiency gains primarily in inference</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: INFERENCE SCALE ══ -->
+<div class="sec" id="inference">
+  <div class="sec-hd"><span class="sec-n">1.1.6</span><h2>Inference at Scale: The Ongoing Electricity Bill</h2></div>
+
+  <p>Training gets the headlines, but <strong>inference is where the energy actually accumulates</strong>. Once trained, a model runs continuously, serving queries from users around the world. A model trained in one month may serve queries for years. The math on inference energy — done at global scale — is sobering.</p>
+
+  <h3>The Training vs. Inference Asymmetry</h3>
+  <p>Training a model like GPT-4 is estimated to cost ~$50–100M and consume ~30–50 GWh of electricity — a large but finite one-time event. Deploying that model to serve ChatGPT's estimated 10 million daily active users, generating thousands of tokens per session, is an ongoing process. Rough estimates suggest OpenAI's inference infrastructure consumes something in the range of 100–500 GWh <em>per year</em> just for ChatGPT — potentially already exceeding the training run cost within months of deployment.</p>
+
+  <div class="math">
+    <span class="comment">// Rough inference energy calculation for a GPT-3 class service:</span>
+    <span class="eq">Daily queries:    10M (ChatGPT-scale)</span>
+    <span class="eq">Avg tokens/query: 300 (150 in + 150 out)</span>
+    <span class="eq">FLOPs/token:      350B (GPT-3 rule of thumb)</span>
+    <span class="eq">Total FLOPs/day:  10M × 300 × 350B = 1.05 × 10²¹ FLOPs/day</span>
+    <span class="comment">// H100 at 20% utilization: 200 TFLOPS = 2×10¹⁴ FLOPs/s = 1.73×10¹⁹ FLOPs/day</span>
+    <span class="eq">GPUs needed:      1.05×10²¹ / 1.73×10¹⁹ ≈ 61 H100s for 10M queries/day</span>
+    <span class="comment">// But OpenAI serves much larger models, longer contexts, and many more users</span>
+    <span class="comment">// Estimates suggest OpenAI has deployed 20,000–30,000+ H100s for inference</span>
+    <span class="eq">Power:            25,000 H100s × 700W = 17.5 MW continuous</span>
+    <span class="eq">Annual energy:    17.5 MW × 8,760 hrs = 153 GWh/year</span>
+    <span class="comment">// Compare: GPT-4 training estimated at ~30 GWh — inference crosses training in &lt;3 months</span>
+  </div>
+
+  <h3>The KV Cache: The Memory Cost of Context</h3>
+  <p>During autoregressive inference — generating tokens one at a time — the model must remember the attention keys and values computed for all previous tokens in the context. This is stored in a data structure called the <strong>KV cache</strong>, and it grows with every token generated. For long-context inference (100K+ tokens), the KV cache can dominate memory requirements and fundamentally reshape the energy and hardware economics:</p>
+
+  <div class="math">
+    <span class="comment">// KV cache size per token per layer:</span>
+    <span class="eq">KV_size = 2 × n_heads × d_head × bytes_per_value</span>
+    <span class="comment">// GPT-3: 96 layers × 96 heads × 128 d_head × 2B (FP16) × 2 (K+V)</span>
+    <span class="eq">KV_per_token = 96 × (96 × 128 × 2) × 2 = 4.7 MB per token</span>
+    <span class="eq">For 128K context window: 128K × 4.7 MB = 620 GB of KV cache</span>
+    <span class="comment">// That's 7.75× the H100's entire 80GB memory — requires massive GPU clusters</span>
+    <span class="comment">// This is why long-context inference is so expensive: memory, not compute, is the constraint</span>
+  </div>
+
+  <div class="g2">
+    <div class="ccard">
+      <h3>📦 Batching: The Throughput Lever</h3>
+      <p>Processing many users' queries simultaneously (batching) dramatically improves hardware utilization and energy efficiency. A single H100 serving 1 user at a time might run at 5% utilization; serving 64 concurrent users might achieve 40–60% utilization — giving 8–12× better energy efficiency per token served. The challenge is that individual users experience higher latency in a large batch, creating a throughput/latency tradeoff that operators must balance.</p>
+    </div>
+    <div class="ccard">
+      <h3>🔢 Quantization: Shrinking the Numbers</h3>
+      <p>Model weights stored in 32-bit floating point (FP32) can be "quantized" to 16-bit (FP16/BF16), 8-bit (INT8), or even 4-bit representations with minimal quality loss. This directly reduces memory footprint and bandwidth requirements, allowing larger batches and faster inference. INT4 quantization can reduce memory usage by 8× vs. FP32, enabling models that previously required 8 H100s to run on 2 H100s — dramatically improving cost and energy efficiency.</p>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">Training vs. Inference Energy: The Crossover Point</div>
+    <div class="dsub">Illustrative cumulative energy consumption — training is a one-time spike; inference accumulates continuously with usage</div>
+    <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="220" fill="#15151a" rx="8"/>
+      <!-- Axes -->
+      <line x1="60" y1="180" x2="820" y2="180" stroke="#232329" stroke-width="1"/>
+      <line x1="60" y1="20"  x2="60"  y2="180" stroke="#232329" stroke-width="1"/>
+      <!-- Y labels: 0 to 200 GWh -->
+      <text x="54" y="184" text-anchor="end" fill="#52526a" font-size="10">0</text>
+      <text x="54" y="134" text-anchor="end" fill="#52526a" font-size="10">50</text>
+      <text x="54" y="84"  text-anchor="end" fill="#52526a" font-size="10">100</text>
+      <text x="54" y="34"  text-anchor="end" fill="#52526a" font-size="10">150 GWh</text>
+      <line x1="60" y1="130" x2="820" y2="130" stroke="#232329" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/>
+      <line x1="60" y1="80" x2="820" y2="80" stroke="#232329" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/>
+      <!-- X labels: months 0 to 24 -->
+      <text x="60"   y="196" text-anchor="middle" fill="#52526a" font-size="10">Deploy</text>
+      <text x="195"  y="196" text-anchor="middle" fill="#52526a" font-size="10">3 mo</text>
+      <text x="330"  y="196" text-anchor="middle" fill="#52526a" font-size="10">6 mo</text>
+      <text x="465"  y="196" text-anchor="middle" fill="#52526a" font-size="10">9 mo</text>
+      <text x="600"  y="196" text-anchor="middle" fill="#52526a" font-size="10">12 mo</text>
+      <text x="735"  y="196" text-anchor="middle" fill="#52526a" font-size="10">15 mo</text>
+      <!-- Training energy: horizontal line at 40 GWh (y = 180 - 40*1.6 = 180-64 = 116) -->
+      <!-- scale: 160px = 100 GWh → 1.6px/GWh -->
+      <!-- Training cumulative flat line: -->
+      <line x1="60" y1="116" x2="820" y2="116" stroke="#f5c842" stroke-width="2" stroke-dasharray="6,3"/>
+      <text x="835" y="120" fill="#f5c842" font-size="11">Training</text>
+      <text x="835" y="132" fill="#f5c842" font-size="11">~40 GWh</text>
+      <!-- Inference cumulative line: starts at 0, grows ~12 GWh/month → 12*1.6=19.2px/month -->
+      <!-- x per month = 755/15 = 50.3px; 3mo=195, 6mo=330, 9mo=465, 12mo=600, 15mo=735 -->
+      <!-- y = 180 - (months * 12 * 1.6) = 180 - months*19.2 -->
+      <!-- 0: 180, 3: 180-57.6=122, 6: 180-115=65, 9: 180-172=8 (too low); use 8 GWh/month -->
+      <!-- 8 GWh/mo: 3mo=24→180-38.4=142, 6mo=48→180-77=103, 9mo=72→180-115=65, 12mo=96→180-154=26, 15mo→would go off -->
+      <!-- Use 7 GWh/month: 3mo=21→147, 6mo=42→113, 9mo=63→79, 12mo=84→46, 15mo=105→12 -->
+      <path d="M60,180 C120,175 195,147 330,113 C420,90 465,79 600,46 L735,12" fill="none" stroke="#0066ff" stroke-width="2.5"/>
+      <text x="750" y="8" fill="#0066ff" font-size="11" font-weight="600">Inference</text>
+      <text x="750" y="20" fill="#7aabff" font-size="10">cumulative</text>
+      <!-- Crossover circle -->
+      <circle cx="295" cy="116" r="7" fill="none" stroke="#00ffff" stroke-width="2"/>
+      <line x1="295" y1="109" x2="295" y2="30" stroke="#00ffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="310" y="25" fill="#00ffff" font-size="11" font-weight="600">Crossover</text>
+      <text x="310" y="37" fill="#52526a" font-size="10">~2.5–4 months</text>
+      <text x="310" y="49" fill="#52526a" font-size="10">at ChatGPT scale</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: GLOBAL CONTEXT ══ -->
+<div class="sec" id="context">
+  <div class="sec-hd"><span class="sec-n">1.1.7</span><h2>AI Energy in Global Context</h2></div>
+
+  <p>The best way to understand the scale of AI's energy demand is to compare it to other industries and activities we already have intuitions about. The comparisons are illuminating — both in showing how significant AI energy consumption is becoming, and in providing historical perspective on how society has absorbed previous technology-driven energy surges.</p>
+
+  <div class="dbox">
+    <div class="dtit">AI Energy Demand vs. Reference Points (2023 and 2030E)</div>
+    <div class="dsub">Annual electricity consumption in terawatt-hours (TWh) — all AI figures are estimates with significant uncertainty</div>
+    <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="300" fill="#15151a" rx="8"/>
+      <!-- Scale: 1000 TWh = 560px; base x=220 -->
+      <!-- Bitcoin mining 2023: ~120 TWh = 67px -->
+      <text x="214" y="36" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">Bitcoin Mining (2023)</text>
+      <rect x="220" y="22" width="67" height="22" rx="3" fill="#f5c842" opacity="0.6"/>
+      <text x="295" y="37" fill="#f5c842" font-size="11" font-weight="700">~120 TWh</text>
+      <!-- UK grid 2023: ~280 TWh = 157px -->
+      <text x="214" y="70" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">United Kingdom Grid (2023)</text>
+      <rect x="220" y="56" width="157" height="22" rx="3" fill="#8f8fa8" opacity="0.5"/>
+      <text x="385" y="71" fill="#8f8fa8" font-size="11" font-weight="700">~280 TWh</text>
+      <!-- AI data centers 2023 (AI portion ~80 TWh): 80 TWh = 45px -->
+      <text x="214" y="104" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">AI Workloads in DCs (2023)</text>
+      <rect x="220" y="90" width="45" height="22" rx="3" fill="#0066ff" opacity="0.8"/>
+      <text x="273" y="105" fill="#7aabff" font-size="11" font-weight="700">~80 TWh</text>
+      <!-- All data centers 2023: ~260 TWh = 146px -->
+      <text x="214" y="138" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">All Data Centers (2023)</text>
+      <rect x="220" y="124" width="146" height="22" rx="3" fill="#0066ff" opacity="0.55"/>
+      <text x="374" y="139" fill="#7aabff" font-size="11" font-weight="700">~260 TWh</text>
+      <!-- Global aviation: ~350 TWh = 196px -->
+      <text x="214" y="172" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">Global Aviation (2023)</text>
+      <rect x="220" y="158" width="196" height="22" rx="3" fill="#8f8fa8" opacity="0.4"/>
+      <text x="424" y="173" fill="#8f8fa8" font-size="11" font-weight="700">~350 TWh</text>
+      <!-- Germany grid: ~520 TWh = 291px -->
+      <text x="214" y="206" text-anchor="end" fill="#ebebf0" font-size="12" font-weight="600">Germany National Grid (2023)</text>
+      <rect x="220" y="192" width="291" height="22" rx="3" fill="#8f8fa8" opacity="0.35"/>
+      <text x="519" y="207" fill="#8f8fa8" font-size="11" font-weight="700">~520 TWh</text>
+      <!-- All DC 2030E: ~650 TWh = 364px -->
+      <text x="214" y="240" text-anchor="end" fill="#00ccee" font-size="12" font-weight="600">All Data Centers 2030E</text>
+      <rect x="220" y="226" width="364" height="22" rx="3" fill="#00ccee" opacity="0.5"/>
+      <text x="592" y="241" fill="#00ccee" font-size="11" font-weight="700">~650 TWh (est)</text>
+      <!-- AI data centers 2030E: ~500 TWh = 280px -->
+      <text x="214" y="274" text-anchor="end" fill="#00ffff" font-size="12" font-weight="600">AI Workloads in DCs 2030E</text>
+      <rect x="220" y="260" width="280" height="22" rx="3" fill="#00ffff" opacity="0.45"/>
+      <text x="508" y="275" fill="#00ffff" font-size="11" font-weight="700">~500 TWh (est)</text>
+    </svg>
+  </div>
+
+  <h3>The Jevons Paradox and Why Efficiency Doesn't Reduce Total Energy</h3>
+  <p>A counterintuitive but historically well-documented phenomenon threatens to offset hardware efficiency gains in AI: the <strong>Jevons Paradox</strong>. First observed by economist William Stanley Jevons in 1865, who noted that more efficient steam engines didn't reduce coal consumption but actually increased it (because efficiency made coal-powered activity more economical, driving more adoption), the paradox applies powerfully to AI.</p>
+  <p>As AI inference becomes cheaper and more efficient, it becomes economically viable to apply AI to vastly more use cases and at greater scale. When generating text costs 1/10th as much, you don't use 1/10th as much generation — you use 10× as much text in 10× as many applications. Every major efficiency improvement in AI (quantization, distillation, better hardware) has historically been accompanied by an expansion of AI usage that more than offsets the efficiency gain in absolute energy terms. This is the structural driver of the long-term AI energy demand outlook: efficiency improvements make AI more accessible, driving adoption, which drives total energy consumption upward even as energy per token falls.</p>
+
+  <div class="callout">
+    <div class="ct">Historical Precedent: The Internet Energy Surge</div>
+    <p>In 1999, a widely-cited paper predicted internet-connected devices would consume half of all US electricity by 2010. This prediction was wildly wrong — but not because the internet didn't grow massively. It was wrong because hardware efficiency improved faster than adoption. The same dynamic is plausible for AI, but the base case expectation — given Jevons dynamics and the breadth of AI's applicability — is that absolute energy consumption will continue growing substantially through at least 2030.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 8: EFFICIENCY ROADMAP ══ -->
+<div class="sec" id="efficiency">
+  <div class="sec-hd"><span class="sec-n">1.1.8</span><h2>The Efficiency Roadmap: Bending the Energy Curve</h2></div>
+
+  <p>The AI industry is under enormous pressure to improve energy efficiency — from rising electricity costs, from sustainability commitments, and from the basic economics of competing on inference price. Multiple parallel approaches are being pursued simultaneously.</p>
+
+  <h3>Hardware: The Shrinking Node</h3>
+  <p>NVIDIA's roadmap from Hopper (H100, 4nm TSMC) to Blackwell (B200, 4nm with new architecture) to the upcoming Rubin (GB300, expected 3nm) represents continued progress on transistor density and architectural efficiency. Each generation delivers roughly 2–3× improvement in energy efficiency for AI workloads. Custom silicon from hyperscalers — Google's TPU v5, AWS Trainium2, Microsoft's Maia — is specifically optimized for their workloads, eliminating the overhead of general-purpose GPU design.</p>
+
+  <h3>Algorithmic Efficiency: Doing More With Less</h3>
+  <div class="g2">
+    <div class="ccard">
+      <h3>🔢 Quantization & Compression</h3>
+      <p><strong>FP8 (8-bit float):</strong> H100 natively supports FP8, delivering ~2× the throughput of FP16 with minimal quality loss for inference. NVIDIA reports &lt;1% accuracy degradation on most benchmarks at FP8.</p>
+      <p><strong>INT4:</strong> Extreme quantization using 4-bit integers. Models like GPTQ and AWQ enable INT4 inference with 3–5% quality degradation, reducing memory by 8× vs FP32 — allowing GPT-3-class models to run on consumer hardware.</p>
+      <p><strong>Sparse Quantization:</strong> Combining pruning (zeroing out small weights) with quantization can achieve 16–32× compression with acceptable quality loss for certain applications.</p>
+    </div>
+    <div class="ccard">
+      <h3>🧩 Mixture of Experts (MoE)</h3>
+      <p>MoE architectures (used in GPT-4 and Google's Gemini) replace dense FFN layers with many "expert" networks, of which only a small fraction are activated for any given token. GPT-4 is widely believed to be an ~1.8T parameter MoE model with ~220B active parameters per token — meaning it achieves 1.8T-scale capability while only computing as many FLOPs per token as a ~220B dense model.</p>
+      <p>MoE dramatically improves the capability-per-FLOP ratio, but requires storing all expert weights in memory (increasing VRAM requirements) and adds routing complexity. It also has higher memory bandwidth requirements since different tokens activate different experts.</p>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dtit">Quantization: The Energy-Quality Tradeoff</div>
+    <div class="dsub">Impact of numerical precision reduction on model quality (perplexity) and compute efficiency — lower perplexity = better quality</div>
+    <table class="dt">
+      <thead><tr><th>Precision</th><th>Bits/Weight</th><th>Memory vs. FP32</th><th>Throughput vs. FP32</th><th>Quality Impact</th><th>Best Use Case</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FP32</strong></td><td>32</td><td>1× (baseline)</td><td>1× (baseline)</td><td><span class="badge bg">None</span></td><td>Training, research, fine-tuning</td></tr>
+        <tr><td><strong>BF16 / FP16</strong></td><td>16</td><td>0.5×</td><td>~2×</td><td><span class="badge bg">Negligible</span></td><td>Standard training + inference</td></tr>
+        <tr><td><strong>FP8</strong></td><td>8</td><td>0.25×</td><td>~4×</td><td><span class="badge bg">&lt;1% degradation</span></td><td>H100/H200/B200 inference</td></tr>
+        <tr><td><strong>INT8</strong></td><td>8</td><td>0.25×</td><td>~3–4×</td><td><span class="badge by">1–3% degradation</span></td><td>General inference, widely used</td></tr>
+        <tr><td><strong>INT4 / NF4</strong></td><td>4</td><td>0.125×</td><td>~5–6×</td><td><span class="badge by">2–5% degradation</span></td><td>Edge inference, consumer hardware</td></tr>
+        <tr><td><strong>INT2 / GPTQ-2</strong></td><td>2</td><td>0.0625×</td><td>~6–8×</td><td><span class="badge br">5–15% degradation</span></td><td>Extreme compression, quality loss</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Architecture: The Attention Problem</h3>
+  <p>The quadratic scaling of attention (O(n²) in sequence length) is one of the most active areas of research. Several approaches have made significant progress:</p>
+  <div class="g3">
+    <div class="ccard">
+      <h3>⚡ Flash Attention</h3>
+      <p>An algorithm that computes exact attention without materializing the full n×n attention matrix in memory, using "tiling" to process attention in blocks. Flash Attention 2 and 3 achieve 2–9× speedup over standard attention with identical numerical results. Widely adopted in production systems including H100-optimized builds.</p>
+    </div>
+    <div class="ccard">
+      <h3>🔮 Linear Attention Variants</h3>
+      <p>Architectures like Mamba (State Space Models), RWKV, and RetNet approximate or replace quadratic attention with O(n) mechanisms — making long-context inference dramatically cheaper. These models sacrifice some capability vs. transformers at equivalent scale, but the efficiency gains at long context lengths are substantial and research is advancing rapidly.</p>
+    </div>
+    <div class="ccard">
+      <h3>🌳 Speculative Decoding</h3>
+      <p>A technique where a small "draft" model generates multiple candidate tokens quickly, and the large "oracle" model verifies several at once in parallel (which is faster than generating sequentially). Can achieve 2–4× speedup in generation speed with zero quality loss, effectively improving inference energy efficiency without any model changes.</p>
+    </div>
+  </div>
+
+  <h3>The Long Game: Neuromorphic and Analog Computing</h3>
+  <p>Longer-term research aims to close the gap between biological neural networks (which operate at ~20W for the human brain performing remarkable cognition) and silicon neural networks (which require megawatts for equivalent tasks). <strong>Neuromorphic chips</strong> (Intel's Loihi, IBM's NorthPole) mimic the brain's spike-based communication, operating far more efficiently than CMOS logic for certain workloads but with current limitations in programmability. <strong>Analog in-memory computing</strong> performs matrix multiplication directly in analog memory arrays, eliminating the energy cost of moving data between memory and compute — potentially achieving 100× energy improvement for inference. These technologies are pre-commercial but represent the theoretical endpoint of the efficiency roadmap.</p>
+</div>
+
+<!-- ══ INVESTOR LENS ══ -->
+<div class="inv" id="investor">
+  <div class="label-sm lbl-cyan">Investor Lens</div>
+  <h2>What This Means for Investment Decisions</h2>
+  <p class="inv-sub">Understanding the physics and math of AI energy consumption enables more precise reasoning about which companies benefit, which are threatened, and what metrics actually matter.</p>
+  <div class="inv-g">
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--cyan);">📈 Structural Beneficiaries</div>
+      <div class="ico"><span class="ico-n">NVIDIA (NVDA)</span><span class="ico-t" style="color:var(--green);">Core pick</span></div>
+      <div class="ico"><span class="ico-n">Vertiv Holdings (VRT)</span><span class="ico-t" style="color:var(--green);">Cooling infra</span></div>
+      <div class="ico"><span class="ico-n">Constellation Energy (CEG)</span><span class="ico-t" style="color:var(--green);">Nuclear power</span></div>
+      <div class="ico"><span class="ico-n">TSMC (TSM)</span><span class="ico-t" style="color:var(--green);">Chip fab</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--purple);">🔑 Key Metrics to Track</div>
+      <div class="ico"><span class="ico-n">FLOPS per watt per $</span><span class="ico-t" style="color:var(--purple);">GPU efficiency</span></div>
+      <div class="ico"><span class="ico-n">Cost per million tokens</span><span class="ico-t" style="color:var(--purple);">Inference cost</span></div>
+      <div class="ico"><span class="ico-n">PUE of new builds</span><span class="ico-t" style="color:var(--purple);">DC efficiency</span></div>
+      <div class="ico"><span class="ico-n">Hyperscaler capex / AI revenue</span><span class="ico-t" style="color:var(--purple);">Unit economics</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--yellow);">⚠️ Risks &amp; Threats</div>
+      <div class="ico"><span class="ico-n">Algorithmic efficiency jumps</span><span class="ico-t" style="color:var(--red);">HIGH</span></div>
+      <div class="ico"><span class="ico-n">Custom silicon displacing NVIDIA</span><span class="ico-t" style="color:var(--yellow);">MED</span></div>
+      <div class="ico"><span class="ico-n">AI demand plateau</span><span class="ico-t" style="color:var(--yellow);">MED</span></div>
+      <div class="ico"><span class="ico-n">Power grid constraints</span><span class="ico-t" style="color:var(--green);">Benefit!</span></div>
+    </div>
+  </div>
+  <div class="hbox">
+    <h4>The DeepSeek Moment: A Warning About Algorithmic Efficiency Risk</h4>
+    <p>In January 2025, Chinese AI lab DeepSeek released a model reportedly matching GPT-4-class performance trained for ~$6M — a fraction of comparable US labs' costs. The stock market reaction was severe (NVIDIA fell ~17% in a day). This illustrates the key risk in AI energy infrastructure investing: algorithmic breakthroughs can rapidly reduce the compute (and therefore energy) required to achieve a given capability level. Investors in AI energy infrastructure should stress-test their theses against scenarios where inference efficiency improves 10× faster than expected. The most resilient positions are in infrastructure that benefits from total AI adoption growth — not from AI being computationally expensive to run.</p>
+  </div>
+</div>
+
+<!-- KEY TAKEAWAYS -->
+<div class="tbox">
+  <h2>🎯 Key Takeaways from Module 1.1</h2>
+  <div class="tk"><div class="tkn">1</div><div class="tkb"><strong>Physics sets a floor but not the ceiling.</strong> Landauer's limit means computation always requires energy, but practical systems run 10,000× above this floor. The energy gap reflects engineering tradeoffs around reliability, speed, and memory — not fundamental physics. This gap represents long-term efficiency opportunity, but closing it is slow and hard.</div></div>
+  <div class="tk"><div class="tkn">2</div><div class="tkb"><strong>Memory access, not arithmetic, is the dominant energy cost.</strong> Fetching data from DRAM costs ~100–200× more energy than performing the arithmetic on it. For inference, this means memory bandwidth — not raw compute TFLOPS — determines both speed and energy efficiency. This is why HBM (High Bandwidth Memory) is so strategically important.</div></div>
+  <div class="tk"><div class="tkn">3</div><div class="tkb"><strong>Attention's quadratic scaling is the biggest architectural challenge.</strong> The O(n²) attention mechanism means long-context AI is disproportionately expensive. Any company or technology that solves long-context efficiency (Flash Attention, linear attention architectures, structured state spaces) will have significant economic and energy advantages.</div></div>
+  <div class="tk"><div class="tkn">4</div><div class="tkb"><strong>Inference will dwarf training in total energy consumption.</strong> A single training run is a large one-time energy event. But inference — serving millions of users continuously — will accumulate more energy than the training run within months at scale, and continues indefinitely. This makes inference efficiency the central economic and environmental challenge of the AI era.</div></div>
+  <div class="tk"><div class="tkn">5</div><div class="tkb"><strong>Scaling laws drive predictable exponential growth in compute demand.</strong> The Kaplan and Chinchilla scaling laws establish that AI capability improves as a power law with compute. Labs have strong economic incentives to continue scaling. Barring a paradigm shift away from current architectures, AI training compute demand will continue growing at 4–10× per year for the foreseeable future.</div></div>
+  <div class="tk"><div class="tkn">6</div><div class="tkb"><strong>Jevons Paradox means efficiency doesn't reduce total demand — it grows it.</strong> Every improvement in AI energy efficiency makes AI cheaper to deploy, expanding its addressable use cases, and driving higher total adoption. Investors should not expect efficiency improvements to reduce the absolute energy demand from AI — historically, they have always increased it.</div></div>
+  <div class="tk"><div class="tkn">7</div><div class="tkb"><strong>The DeepSeek risk is real but investable.</strong> Algorithmic efficiency breakthroughs (like MoE, distillation, better training recipes) can rapidly reduce the compute needed for a given capability level. This threatens GPU demand in the near term, but ultimately expands AI adoption, supporting long-term infrastructure demand. Diversification across the infrastructure stack (power, cooling, networking) is more resilient than pure GPU bets.</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <div class="ft-brand">The AI Stack</div>
+  <ul class="ft-nav">
+    <li><a href="module-01-energy.html">← Module 1 Overview</a></li>
+    <li><a href="module-1-2-power-chain.html">1.2 Power Delivery Chain →</a></li>
+    <li><a href="#">All Modules</a></li>
+  </ul>
+  <div class="ft-copy">Module 1.1 — Why AI Needs So Much Energy</div>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5: Training & MLOps — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --green:#00e87a;--purple:#9966ff;--orange:#ff7733;--sky:#00d4ff;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  /* NAV */
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);}
+  .nav-brand span{color:var(--rose);}
+  .nav-links{display:flex;gap:24px;font-size:14px;color:var(--t2);}
+  .nav-links a:hover{color:var(--t1);}
+
+  /* HERO */
+  .hero{padding:72px 32px 56px;max-width:1100px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:6px 16px;font-size:13px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:24px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(36px,5vw,60px);font-weight:700;line-height:1.1;margin-bottom:20px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero-desc{font-size:18px;color:var(--t2);max-width:680px;margin-bottom:40px;line-height:1.7;}
+  .kpi-row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:48px;}
+  .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 24px;min-width:140px;}
+  .kpi-val{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--rose);}
+  .kpi-lbl{font-size:12px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
+
+  /* MODULE NAV */
+  .mod-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:48px;}
+  .mod-nav a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);font-size:13px;font-family:var(--font-h);font-weight:500;color:var(--t3);transition:all .2s;}
+  .mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05);}
+  .mod-nav a.current{color:var(--rose);border-color:rgba(255,68,136,.3);background:rgba(255,68,136,.08);}
+  .mod-nav a.done:hover{background:rgba(0,232,122,.1);}
+  .check{font-size:12px;}
+
+  /* MAIN GRID */
+  .main{max-width:1100px;margin:0 auto;padding:0 32px 80px;}
+
+  /* SVG DIAGRAM */
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:48px;overflow:hidden;}
+  .diagram-wrap h2{font-family:var(--font-h);font-size:18px;font-weight:600;margin-bottom:20px;color:var(--t1);}
+  svg.diagram{width:100%;max-width:900px;display:block;margin:0 auto;}
+
+  /* SUB-MODULE CARDS */
+  .section-title{font-family:var(--font-h);font-size:22px;font-weight:700;margin-bottom:24px;color:var(--t1);}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-bottom:56px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;transition:border-color .2s,transform .2s;}
+  .card:hover{border-color:var(--border2);transform:translateY(-2px);}
+  .card.available{border-color:rgba(255,68,136,.15);}
+  .card.available:hover{border-color:rgba(255,68,136,.35);}
+  .card-num{font-family:var(--font-m);font-size:12px;color:var(--rose);font-weight:500;margin-bottom:10px;}
+  .card h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin-bottom:8px;color:var(--t1);}
+  .card p{font-size:14px;color:var(--t2);line-height:1.6;margin-bottom:16px;}
+  .card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .tag{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--t3);font-family:var(--font-m);}
+  .card-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;}
+  .status-available{color:var(--rose);}
+  .status-soon{color:var(--t3);}
+  .card-link{position:absolute;inset:0;border-radius:14px;}
+
+  /* OVERVIEW */
+  .overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:48px;}
+  .ov-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;}
+  .ov-icon{font-size:24px;margin-bottom:10px;}
+  .ov-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:6px;}
+  .ov-card p{font-size:13px;color:var(--t2);line-height:1.6;}
+
+  /* HIGHLIGHT BOX */
+  .highlight{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:14px;padding:24px 28px;margin-bottom:48px;}
+  .highlight h3{font-family:var(--font-h);font-size:17px;font-weight:600;color:var(--rose);margin-bottom:10px;}
+  .highlight p{font-size:15px;color:var(--t2);line-height:1.7;}
+
+  /* FOOTER */
+  footer{text-align:center;padding:40px 32px;border-top:1px solid var(--border);color:var(--t3);font-size:13px;}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI <span>Stack</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="#modules">Modules</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5</div>
+  <h1>Training &<br><span class="accent">MLOps</span></h1>
+  <p class="hero-desc">How AI systems are built, trained at scale, deployed, and continuously monitored. The engineering infrastructure that separates frontier labs from the rest — and the growing commercial ecosystem around it.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">~$1–5B</div><div class="kpi-lbl">Frontier training run</div></div>
+    <div class="kpi"><div class="kpi-val">16,384</div><div class="kpi-lbl">GPUs in Llama 3 run</div></div>
+    <div class="kpi"><div class="kpi-val">&lt;4-bit</div><div class="kpi-lbl">Quantized inference</div></div>
+    <div class="kpi"><div class="kpi-val">$8B+</div><div class="kpi-lbl">MLOps tools market 2025E</div></div>
+    <div class="kpi"><div class="kpi-val">3–5×</div><div class="kpi-lbl">vLLM throughput gain</div></div>
+  </div>
+
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done"><span class="check">✓</span> M1: AI Landscape</a>
+    <a href="module-02-semiconductors.html" class="done"><span class="check">✓</span> M2: Hardware</a>
+    <a href="module-03-networking.html" class="done"><span class="check">✓</span> M3: Networking</a>
+    <a href="module-04-foundation-models.html" class="done"><span class="check">✓</span> M4: Foundation Models</a>
+    <a href="module-05-training-mlops.html" class="current">M5: Training & MLOps</a>
+    <a href="module-06-applications.html" style="color:#ffaa00;border-color:rgba(255,170,0,.25);background:rgba(255,170,0,.07);">M6: Applications →</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PIPELINE DIAGRAM -->
+  <div class="diagram-wrap">
+    <h2>The ML Training & Deployment Lifecycle</h2>
+    <svg class="diagram" viewBox="0 0 880 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stage boxes -->
+      <!-- 1: Data -->
+      <rect x="10" y="60" width="140" height="80" rx="10" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="80" y="92" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">DATA</text>
+      <text x="80" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Collection</text>
+      <text x="80" y="122" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Curation · Tokenization</text>
+      <!-- arrow -->
+      <path d="M150 100 L170 100" stroke="#ff4488" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- 2: Distributed Training -->
+      <rect x="170" y="60" width="160" height="80" rx="10" fill="#1e1e28" stroke="rgba(255,68,136,.4)" stroke-width="1.5"/>
+      <text x="250" y="92" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">DISTRIBUTED TRAINING</text>
+      <text x="250" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">DP · TP · PP · ZeRO</text>
+      <text x="250" y="122" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Mixed precision · FP8</text>
+      <!-- arrow -->
+      <path d="M330 100 L350 100" stroke="#ff4488" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- 3: Post-training -->
+      <rect x="350" y="60" width="160" height="80" rx="10" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="430" y="92" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">POST-TRAINING</text>
+      <text x="430" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">SFT · RLHF · DPO</text>
+      <text x="430" y="122" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Fine-tuning · LoRA</text>
+      <!-- arrow -->
+      <path d="M510 100 L530 100" stroke="#ff4488" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- 4: Evaluation -->
+      <rect x="530" y="60" width="140" height="80" rx="10" fill="#1e1e28" stroke="#2a2a38" stroke-width="1.5"/>
+      <text x="600" y="92" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">EVALUATION</text>
+      <text x="600" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Benchmarks · Red-teaming</text>
+      <text x="600" y="122" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Safety testing</text>
+      <!-- arrow -->
+      <path d="M670 100 L690 100" stroke="#ff4488" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- 5: Serving -->
+      <rect x="690" y="60" width="160" height="80" rx="10" fill="#1e1e28" stroke="rgba(255,68,136,.3)" stroke-width="1.5"/>
+      <text x="770" y="92" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600">INFERENCE SERVING</text>
+      <text x="770" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">vLLM · TRT-LLM</text>
+      <text x="770" y="122" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Quantization · Batching</text>
+
+      <!-- feedback loop arrow -->
+      <path d="M770 140 Q770 175 430 175 Q90 175 80 140" stroke="#2a2a38" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#arr2)"/>
+      <text x="430" y="192" text-anchor="middle" fill="#606078" font-family="Inter" font-size="10">Continuous monitoring → retraining loop</text>
+
+      <!-- MLOps layer label -->
+      <rect x="10" y="10" width="840" height="26" rx="6" fill="rgba(255,68,136,.06)" stroke="rgba(255,68,136,.15)" stroke-width="1"/>
+      <text x="430" y="27" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="11" font-weight="600" letter-spacing=".08em">MLOps PLATFORM LAYER: Experiment Tracking · Orchestration · Registry · Monitoring</text>
+
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ff4488"/>
+        </marker>
+        <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#606078"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- OVERVIEW -->
+  <h2 class="section-title">Why Training Infrastructure Matters to Investors</h2>
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-icon">🏭</div>
+      <h4>Compute Efficiency = Cost Moat</h4>
+      <p>Labs that train more efficiently can iterate faster and reduce cost-per-capability. DeepSeek's $6M V3 run vs. $100M+ equivalents shows the gap is narrowing.</p>
+    </div>
+    <div class="ov-card">
+      <div class="ov-icon">⚡</div>
+      <h4>Inference Cost Drives Margins</h4>
+      <p>70–90% of total AI compute is inference, not training. Techniques like quantization, speculative decoding, and continuous batching directly impact gross margin.</p>
+    </div>
+    <div class="ov-card">
+      <div class="ov-icon">🔧</div>
+      <h4>MLOps Is a Structural Market</h4>
+      <p>Every company deploying AI needs experiment tracking, model registries, and monitoring. Weights & Biases, Databricks, and cloud-native tools compete for $8B+ market.</p>
+    </div>
+    <div class="ov-card">
+      <div class="ov-icon">📐</div>
+      <h4>Fine-tuning Unlocks Enterprise AI</h4>
+      <p>LoRA/QLoRA reduced the compute barrier for customization by 100×. Enterprise-specific fine-tuning is how SaaS vendors add sticky AI differentiation.</p>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHT -->
+  <div class="highlight">
+    <h3>🎯 The Inference Cost Revolution</h3>
+    <p>Training a frontier model costs $50M–$1B+ and happens once (or a few times per year). But serving that model to millions of users happens billions of times per day. A 2× improvement in inference efficiency = 2× more gross margin or 2× lower API prices. This is why vLLM, TensorRT-LLM, PagedAttention, and quantization research are commercially critical — not just academic exercises. The company that halves inference cost for a large model creates a compounding competitive advantage.</p>
+  </div>
+
+  <!-- SUB-MODULE CARDS -->
+  <h2 class="section-title" id="modules">Module 5 Sub-Modules</h2>
+  <div class="cards-grid">
+
+    <div class="card available">
+      <a href="module-5-1-distributed-training.html" class="card-link"></a>
+      <div class="card-num">5.1</div>
+      <h3>Distributed Training</h3>
+      <p>How frontier models are trained across thousands of GPUs. Data parallelism, tensor parallelism, pipeline parallelism, ZeRO optimizer, and mixed-precision training.</p>
+      <div class="card-tags">
+        <span class="tag">DP/TP/PP</span><span class="tag">ZeRO</span><span class="tag">FSDP</span><span class="tag">FP8</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+    <div class="card available">
+      <a href="module-5-2-inference-optimization.html" class="card-link"></a>
+      <div class="card-num">5.2</div>
+      <h3>Inference Optimization</h3>
+      <p>Techniques to serve AI models faster and cheaper: quantization, speculative decoding, continuous batching, PagedAttention, and hardware-specific kernels.</p>
+      <div class="card-tags">
+        <span class="tag">vLLM</span><span class="tag">Quantization</span><span class="tag">TRT-LLM</span><span class="tag">PagedAttention</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+    <div class="card available">
+      <a href="module-5-3-finetuning.html" class="card-link"></a>
+      <div class="card-num">5.3</div>
+      <h3>Fine-tuning at Scale</h3>
+      <p>LoRA, QLoRA, and PEFT in practice. Instruction tuning datasets, domain adaptation, continued pre-training, and DPO fine-tuning for production use cases.</p>
+      <div class="card-tags">
+        <span class="tag">LoRA</span><span class="tag">QLoRA</span><span class="tag">PEFT</span><span class="tag">Instruction Tuning</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+    <div class="card available">
+      <a href="module-5-4-mlops.html" class="card-link"></a>
+      <div class="card-num">5.4</div>
+      <h3>MLOps & Experiment Tracking</h3>
+      <p>The toolchain for managing the ML lifecycle: Weights & Biases, MLflow, Ray, training orchestration, model registries, and the emerging LLMOps stack.</p>
+      <div class="card-tags">
+        <span class="tag">W&B</span><span class="tag">MLflow</span><span class="tag">Ray</span><span class="tag">Kubeflow</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+    <div class="card available">
+      <a href="module-5-5-evaluation.html" class="card-link"></a>
+      <div class="card-num">5.5</div>
+      <h3>Model Evaluation & Benchmarking</h3>
+      <p>How to measure AI capability and safety. MMLU, HumanEval, GPQA, LMSYS Chatbot Arena, red-teaming, and the growing evaluation-as-a-service market.</p>
+      <div class="card-tags">
+        <span class="tag">MMLU</span><span class="tag">HumanEval</span><span class="tag">Evals</span><span class="tag">Red-teaming</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+    <div class="card available">
+      <a href="module-5-6-mlops-investment.html" class="card-link"></a>
+      <div class="card-num">5.6</div>
+      <h3>MLOps Investment Framework</h3>
+      <p>Sizing the MLOps tools market, competitive dynamics, key public and private companies, and the investment thesis around AI infrastructure software.</p>
+      <div class="card-tags">
+        <span class="tag">Market Sizing</span><span class="tag">Databricks</span><span class="tag">NVDA SW</span><span class="tag">Cloud MLOps</span>
+      </div>
+      <div class="card-status status-available">→ Available</div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>The AI Stack — Module 5: Training & MLOps · Built for investors and technical practitioners</p>
+</footer>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

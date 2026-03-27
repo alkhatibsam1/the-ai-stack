@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5.1 Distributed Training — The AI Stack</title>
+<style>
+  :root{
+    --bg:#0c0c0f;--bg2:#16161c;--bg3:#1e1e28;
+    --border:#1e1e28;--border2:#2a2a38;
+    --t1:#f0f0f8;--t2:#a0a0b8;--t3:#606078;
+    --rose:#ff4488;
+    --font-h:'Space Grotesk',sans-serif;
+    --font-b:'Inter',sans-serif;
+    --font-m:'JetBrains Mono',monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.95);backdrop-filter:blur(10px);z-index:100;}
+  .nav-brand{font-family:var(--font-h);font-size:18px;font-weight:700;}.nav-brand span{color:var(--rose);}
+  .nav-back{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;}.nav-back:hover{color:var(--rose);}
+
+  .hero{padding:56px 32px 40px;max-width:860px;margin:0 auto;}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,68,136,.1);border:1px solid rgba(255,68,136,.25);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--rose);font-family:var(--font-h);font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:var(--font-h);font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--rose);}
+  .hero p{font-size:17px;color:var(--t2);max-width:640px;line-height:1.7;}
+
+  .main{max-width:860px;margin:0 auto;padding:8px 32px 80px;}
+
+  h2{font-family:var(--font-h);font-size:22px;font-weight:700;margin:48px 0 16px;color:var(--t1);}
+  h2:first-of-type{margin-top:24px;}
+  h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:28px 0 10px;color:var(--t1);}
+  p{color:var(--t2);margin-bottom:14px;font-size:15px;line-height:1.75;}
+  strong{color:var(--t1);}
+
+  .math-block{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--rose);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:14px;color:var(--t1);overflow-x:auto;line-height:1.8;}
+  .math-block .comment{color:var(--t3);}
+
+  .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .info-card h4{font-family:var(--font-h);font-size:15px;font-weight:600;margin-bottom:8px;color:var(--rose);}
+  .info-card p{font-size:14px;margin-bottom:0;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:700px){.three-col{grid-template-columns:1fr;}}
+
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+  th{background:var(--bg3);color:var(--rose);font-family:var(--font-h);font-size:13px;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);}
+  td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:first-child{color:var(--t1);font-weight:500;}
+
+  .callout{background:rgba(255,68,136,.05);border:1px solid rgba(255,68,136,.2);border-radius:12px;padding:20px 24px;margin:24px 0;}
+  .callout-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--rose);margin-bottom:8px;}
+  .callout p{font-size:14px;margin-bottom:0;}
+
+  .diagram-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0;overflow:hidden;}
+  svg.diagram{width:100%;max-width:780px;display:block;margin:0 auto;}
+
+  .tag{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--t3);font-family:var(--font-m);display:inline-block;margin:2px;}
+
+  .page-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+  .page-nav a{font-family:var(--font-h);font-size:14px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px;}
+  .page-nav a:hover{color:var(--rose);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-brand">The AI <span>Stack</span></div>
+  <a href="module-05-training-mlops.html" class="nav-back">← Module 5: Training & MLOps</a>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">⚙️ Module 5.1</div>
+  <h1>Distributed <span class="accent">Training</span></h1>
+  <p>How frontier models are trained across thousands of GPUs simultaneously — and why doing this efficiently is one of the deepest technical moats in AI.</p>
+</div>
+
+<div class="main">
+
+  <h2>Why Distributed Training Is Necessary</h2>
+  <p>A frontier model like Llama 3 405B has 405 billion parameters. In BF16 precision, storing the model weights alone requires ~810 GB. A single H100 GPU has 80 GB of HBM memory. Training requires storing not just the model, but optimizer states (2× weights in Adam), gradients, and activations — totalling roughly 16 bytes per parameter in full precision. That's ~6.5 TB for a 405B model. You need to distribute this across hundreds or thousands of GPUs.</p>
+  <p>Beyond memory, training Llama 3 405B consumed ~6.54 × 10²⁴ FLOPs. At an H100's peak throughput of ~2 petaFLOPS (realistic, including memory bandwidth constraints), a single GPU would take ~3,300 years. Meta used 16,384 H100s and trained for ~77 days — representing ~$50-100M in compute costs.</p>
+
+  <div class="math-block">
+<span class="comment">// Memory per parameter (full precision training)</span>
+Model weights:    2 bytes/param  (BF16)
+Optimizer states: 8 bytes/param  (Adam: m + v + fp32 master weights)
+Gradients:        2 bytes/param  (BF16)
+Activations:      variable (largest cost per forward pass)
+
+Total ≈ 16–20 bytes/param  (mixed precision with gradient checkpointing)
+
+<span class="comment">// Llama 3 405B memory requirement</span>
+405B params × 16 bytes ≈ 6.5 TB   → need ~82 H100s just for weights+optimizer
+  </div>
+
+  <h2>The Three Axes of Parallelism</h2>
+  <p>Modern distributed training uses three complementary parallelism strategies. Most frontier training runs combine all three — called <strong>3D parallelism</strong>.</p>
+
+  <div class="diagram-wrap">
+    <svg class="diagram" viewBox="0 0 760 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Data Parallelism -->
+      <rect x="10" y="40" width="220" height="160" rx="10" fill="#16161c" stroke="rgba(255,68,136,.3)" stroke-width="1.5"/>
+      <text x="120" y="65" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">Data Parallelism</text>
+      <!-- 3 mini-GPUs each with full model copy -->
+      <rect x="25" y="78" width="55" height="38" rx="5" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="52" y="97" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Full Model</text>
+      <text x="52" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="9">Batch 1/3</text>
+      <rect x="95" y="78" width="55" height="38" rx="5" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="122" y="97" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Full Model</text>
+      <text x="122" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="9">Batch 2/3</text>
+      <rect x="165" y="78" width="55" height="38" rx="5" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="192" y="97" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">Full Model</text>
+      <text x="192" y="108" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="9">Batch 3/3</text>
+      <!-- sync arrow -->
+      <path d="M80 125 L120 140 L160 125" stroke="#ff4488" stroke-width="1" fill="none" stroke-dasharray="3,2"/>
+      <text x="120" y="153" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">AllReduce gradients</text>
+      <text x="120" y="190" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Each GPU: same model</text>
+      <text x="120" y="203" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">different mini-batch</text>
+
+      <!-- Tensor Parallelism -->
+      <rect x="270" y="40" width="220" height="160" rx="10" fill="#16161c" stroke="rgba(255,68,136,.2)" stroke-width="1.5"/>
+      <text x="380" y="65" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">Tensor Parallelism</text>
+      <!-- weight matrix split -->
+      <rect x="290" y="80" width="80" height="50" rx="5" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="330" y="103" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">W[:, :N/2]</text>
+      <text x="330" y="117" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="9">GPU 0</text>
+      <rect x="385" y="80" width="80" height="50" rx="5" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="425" y="103" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">W[:, N/2:]</text>
+      <text x="425" y="117" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="9">GPU 1</text>
+      <text x="380" y="155" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Split weight matrix columns</text>
+      <text x="380" y="190" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Same batch, model layer</text>
+      <text x="380" y="203" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">partitioned across GPUs</text>
+
+      <!-- Pipeline Parallelism -->
+      <rect x="530" y="40" width="220" height="160" rx="10" fill="#16161c" stroke="rgba(255,68,136,.2)" stroke-width="1.5"/>
+      <text x="640" y="65" text-anchor="middle" fill="#ff4488" font-family="Space Grotesk" font-size="13" font-weight="600">Pipeline Parallelism</text>
+      <!-- Layers stacked -->
+      <rect x="548" y="78" width="60" height="24" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="578" y="94" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">L1–8  GPU0</text>
+      <path d="M608 90 L625 90" stroke="#ff4488" stroke-width="1" marker-end="url(#sm)"/>
+      <rect x="625" y="78" width="60" height="24" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="655" y="94" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">L9–16 GPU1</text>
+      <rect x="548" y="110" width="60" height="24" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="578" y="126" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">L17–24 GPU2</text>
+      <path d="M608 122 L625 122" stroke="#ff4488" stroke-width="1" marker-end="url(#sm)"/>
+      <rect x="625" y="110" width="60" height="24" rx="4" fill="#1e1e28" stroke="#2a2a38"/>
+      <text x="655" y="126" text-anchor="middle" fill="#f0f0f8" font-family="Inter" font-size="9">L25–32 GPU3</text>
+      <text x="640" y="157" text-anchor="middle" fill="#606078" font-family="Inter" font-size="9">Different layers per GPU</text>
+      <text x="640" y="190" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">Sequential layer groups</text>
+      <text x="640" y="203" text-anchor="middle" fill="#a0a0b8" font-family="Inter" font-size="10">micro-batch pipelining</text>
+
+      <text x="380" y="22" text-anchor="middle" fill="#606078" font-family="Space Grotesk" font-size="11" font-weight="600">3D Parallelism = DP × TP × PP combined</text>
+
+      <defs>
+        <marker id="sm" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#ff4488"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="three-col">
+    <div class="info-card">
+      <h4>Data Parallelism (DP)</h4>
+      <p>Each GPU holds a full model copy but processes a different mini-batch. Gradients are averaged (AllReduce) across replicas after each step. Scales compute linearly with GPU count but doesn't help with memory.</p>
+    </div>
+    <div class="info-card">
+      <h4>Tensor Parallelism (TP)</h4>
+      <p>Individual weight matrices are split across GPUs (column or row parallel). Each GPU holds a shard of each layer. Requires high-bandwidth interconnect (NVLink) since activations are communicated every layer.</p>
+    </div>
+    <div class="info-card">
+      <h4>Pipeline Parallelism (PP)</h4>
+      <p>Different layers assigned to different GPUs. Data flows through the pipeline in micro-batches. Creates "pipeline bubbles" (idle time) — mitigated by interleaving schedules (GPipe, 1F1B).</p>
+    </div>
+  </div>
+
+  <h2>ZeRO Optimizer: Eliminating Redundancy</h2>
+  <p>Standard data parallelism replicates optimizer states, gradients, and parameters across every GPU — most of that memory is redundant. <strong>ZeRO (Zero Redundancy Optimizer)</strong> partitions these across workers, making memory scale inversely with GPU count while preserving the communication patterns of data parallelism.</p>
+
+  <table>
+    <tr><th>ZeRO Stage</th><th>What's Partitioned</th><th>Memory Per GPU (N workers)</th><th>Extra Communication</th></tr>
+    <tr><td>Baseline DP</td><td>Nothing (full replicas)</td><td>16Ψ bytes</td><td>2Ψ AllReduce (gradients)</td></tr>
+    <tr><td>ZeRO-1</td><td>Optimizer states (m, v)</td><td>4Ψ + 12Ψ/N</td><td>Same as baseline</td></tr>
+    <tr><td>ZeRO-2</td><td>Optimizer states + gradients</td><td>2Ψ + 14Ψ/N</td><td>Same as baseline</td></tr>
+    <tr><td>ZeRO-3</td><td>Optimizer states + gradients + parameters</td><td>16Ψ/N</td><td>1.5× baseline AllReduce</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--t3)">Ψ = number of parameters. ZeRO-3 with 64 GPUs reduces per-GPU memory 64× compared to baseline DP.</p>
+
+  <p>PyTorch's <strong>FSDP (Fully Sharded Data Parallel)</strong> implements ZeRO-3 natively. It shards parameters, gradients, and optimizer states, gathering full layers only when needed for forward/backward passes.</p>
+
+  <h2>Mixed Precision & FP8 Training</h2>
+  <p>Training in lower precision reduces memory and increases throughput, but risks numerical instability. The standard approach is <strong>BF16 mixed-precision training</strong> with FP32 master weights maintained only for the optimizer.</p>
+
+  <div class="math-block">
+<span class="comment">// Mixed precision training workflow (standard)</span>
+Master weights (FP32): 4 bytes/param  ← optimizer updates in FP32
+Forward/backward pass: BF16           ← 2× memory savings, Tensor Core friendly
+Optimizer states (Adam): FP32         ← m, v vectors stored in FP32
+Loss scaling: applied to prevent FP16 underflow (less needed for BF16)
+
+<span class="comment">// BF16 vs FP16 vs FP8</span>
+BF16:  1 sign + 8 exponent +  7 mantissa bits  → same range as FP32, less precision
+FP16:  1 sign + 5 exponent + 10 mantissa bits  → more precision, overflow risk
+FP8:   1 sign + 4 exponent +  3 mantissa bits  → 2× less memory vs BF16, tricky numerics
+  </div>
+
+  <p><strong>FP8 training</strong> (used by DeepSeek V3, H100 native) halves memory/bandwidth vs BF16. The challenge is maintaining accuracy with only 3 mantissa bits — requires per-tensor scaling factors and careful handling of the optimizer. DeepSeek's claim of ~$6M V3 training was partly enabled by aggressive FP8 use reducing compute cost.</p>
+
+  <h2>Communication Collectives</h2>
+  <p>Distributed training requires GPUs to synchronize gradients and exchange activations. These operations — called <strong>collectives</strong> — are often the bottleneck, especially at scale.</p>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h4>AllReduce</h4>
+      <p>Every worker contributes data; the result (sum/mean) is returned to all workers. Used in data parallelism for gradient averaging. Typically implemented as ReduceScatter + AllGather.</p>
+    </div>
+    <div class="info-card">
+      <h4>AllGather</h4>
+      <p>Every worker broadcasts its shard; all workers receive the full concatenated tensor. Used in ZeRO-3 to reconstruct model layers before each forward pass.</p>
+    </div>
+    <div class="info-card">
+      <h4>ReduceScatter</h4>
+      <p>Each worker reduces and scatters — the result is distributed across workers (each gets a shard of the reduced tensor). Combined with AllGather to form ring-AllReduce.</p>
+    </div>
+    <div class="info-card">
+      <h4>Send/Recv (P2P)</h4>
+      <p>Point-to-point communication used in pipeline parallelism to send activations between stages (layer groups). Requires high bandwidth and low latency between adjacent pipeline stages.</p>
+    </div>
+  </div>
+
+  <h2>Gradient Checkpointing</h2>
+  <p>During backpropagation, all intermediate activations must be retained in memory — the biggest memory cost in training. <strong>Gradient checkpointing</strong> (activation recomputation) trades compute for memory: store only activations at checkpoint boundaries, recompute others during backward pass.</p>
+
+  <div class="math-block">
+<span class="comment">// Memory vs compute tradeoff</span>
+Without checkpointing: O(L) activation memory  (L = number of layers)
+With checkpointing:    O(√L) activation memory ← store every √L layers only
+Compute cost:          ~33% more FLOPs (each checkpoint segment recomputed once)
+
+<span class="comment">// Selective recomputation (Flash Attention style)</span>
+Flash Attention recomputes attention scores during backward pass
+→ never stores O(N²) attention matrix in HBM
+→ 5–20× memory reduction for attention layers, 2–4× speedup
+  </div>
+
+  <h2>Practical: How Llama 3 Was Trained</h2>
+
+  <table>
+    <tr><th>Dimension</th><th>Llama 3 8B</th><th>Llama 3 70B</th><th>Llama 3 405B</th></tr>
+    <tr><td>Parallelism</td><td>DP only</td><td>DP + TP-8</td><td>DP × TP-8 × PP-16</td></tr>
+    <tr><td>GPU Count</td><td>~1,024</td><td>~2,048</td><td>16,384 H100s</td></tr>
+    <tr><td>Training Tokens</td><td>15T</td><td>15T</td><td>15T</td></tr>
+    <tr><td>Training Duration</td><td>~27 days</td><td>~35 days</td><td>~77 days</td></tr>
+    <tr><td>Est. Compute Cost</td><td>~$3–5M</td><td>~$8–12M</td><td>~$50–100M</td></tr>
+    <tr><td>Precision</td><td>BF16 mixed</td><td>BF16 mixed</td><td>BF16 mixed</td></tr>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">💡 Investor Takeaway: Hardware Utilization Is Everything</div>
+    <p>The benchmark for elite AI infrastructure isn't peak FLOPS — it's Model FLOP Utilization (MFU): what fraction of peak hardware capability is actually used during training. Google's TPU pods achieve ~55–60% MFU. NVIDIA GPU clusters typically achieve 35–50% with NVLink. Getting from 35% to 50% MFU on the same hardware is equivalent to buying 40% more GPUs. This is why NVIDIA's CUDA ecosystem, cuDNN, and NVLink create a software moat that pure-hardware competitors can't easily replicate: higher MFU translates directly to lower training cost per capability unit.</p>
+  </div>
+
+  <h2>Fault Tolerance at Scale</h2>
+  <p>With 16,384 GPUs running for 77 days, hardware failures are inevitable — MTBF for a single H100 is ~3 years, meaning with 16K GPUs you expect a failure every ~1.5 hours. Production training must handle:</p>
+  <p><strong>Checkpoint recovery:</strong> save model state every 1,000–5,000 steps; restart from last checkpoint on failure. Overhead is ~2–5% of training time. <strong>Straggler mitigation:</strong> slowest GPU determines the global step time in synchronous training. Elastic training frameworks (PyTorch Elastic, Ray Train) handle node failures by dynamically adjusting world size. <strong>In-memory checkpointing:</strong> asynchronous checkpointing to CPU RAM while training continues, with periodic flush to persistent storage.</p>
+
+  <h2>Investor Framework</h2>
+  <div class="two-col">
+    <div class="info-card">
+      <h4>What to Monitor</h4>
+      <p>Training efficiency claims require scrutiny — always ask: MFU achieved, total compute spend, tokens trained per dollar. A lab claiming $6M training cost for a frontier model using novel techniques (FP8, MLA) deserves deep diligence on reproducibility.</p>
+    </div>
+    <div class="info-card">
+      <h4>Infrastructure Software Opportunity</h4>
+      <p>PyTorch/FSDP and Megatron-LM dominate frontier training. The commercial opportunity is in orchestration, observability, and fault tolerance tooling — Determined AI (acquired by HPE), MosaicML (Databricks), Anyscale (Ray).</p>
+    </div>
+    <div class="info-card">
+      <h4>Network Bandwidth = Training Bottleneck</h4>
+      <p>The AllReduce step's speed is bounded by bisection bandwidth. This is why InfiniBand HDR/NDR and NVLink dominate frontier training — and why the switch/network layer (Arista, Cisco, InfiniBand vendors) captures significant value in AI clusters.</p>
+    </div>
+    <div class="info-card">
+      <h4>Efficiency Research Is Compounding</h4>
+      <p>FP8 training, better parallelism schedules, and ZeRO improvements collectively reduced training cost 5–10× over 2021–2024 for equivalent model quality. This is bearish for linear extrapolations of training compute spend and bullish for labs with strong ML systems teams.</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-05-training-mlops.html">← Module 5 Overview</a>
+    <a href="module-5-2-inference-optimization.html">5.2: Inference Optimization →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

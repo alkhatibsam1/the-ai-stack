@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.4 Labor, Productivity & Society | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;--red:#ff4444;
+  --magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:860px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:16px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:860px;margin:0 auto 48px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.green-callout{background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.green-callout strong{color:var(--green)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,170,.03)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card-sm h4{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:8px}
+.card-sm p{font-size:13px;color:var(--t2);line-height:1.6}
+.card-sm .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.mono .hl2{color:var(--green)}
+.bar-row{display:flex;align-items:center;gap:12px;margin:7px 0}
+.bar-label{font-size:13px;color:var(--t2);min-width:180px}
+.bar-track{flex:1;height:10px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px}
+.bar-pct{font-size:12px;color:var(--t3);min-width:36px;text-align:right}
+.page-nav{display:flex;justify-content:space-between;max-width:860px;margin:0 auto;padding:24px 32px 40px;border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="done">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html" class="done">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html" class="done">10.3 Safety</a>
+  <a href="module-10-4-labor.html" class="current">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html">10.6 Synthesis</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.4 · Labor & Society</div>
+  <h1>Labor, Productivity<br><span>&amp; Society</span></h1>
+  <p>Who loses jobs, who gains productivity, and who captures the economic surplus? The macro-level analysis of AI's impact on work, wages, GDP, and inequality — with investment implications for every sector of the economy.</p>
+</div>
+
+<div class="section">
+  <h2>1. The Productivity Dividend Math</h2>
+  <p class="body">The core bull case for AI is that it dramatically raises worker productivity, which flows through to GDP growth. The math is straightforward but the assumptions vary widely.</p>
+
+  <div class="mono">
+<span class="hl">McKinsey Global Institute (2023) baseline estimate:</span>
+  AI-driven productivity contribution: +0.5–0.9% annual GDP growth globally
+  Over 10 years: +$4.4T – $15.7T total economic value
+  With generative AI specifically: additional $2.6–4.4T per year
+
+<span class="hl2">Goldman Sachs (2023) estimate:</span>
+  AI automates ~25–30% of work tasks across economy
+  Potential GDP boost: +7% over 10 years globally
+  US specific: +1.5% annual labor productivity growth premium
+
+<span class="hl">MIT / Acemoglu (2024) more conservative view:</span>
+  Only ~5% of tasks currently automatable at cost-competitive prices
+  GDP impact: +0.53–0.71% over 10 years
+  Critique: most AI use cases augment expensive workers, not replace low-cost labor
+  Productivity gains accrue to capital, not broad wages
+
+<span class="hl">Interpretation:</span>
+  Bear: +0.5% GDP / year — meaningful but not revolutionary
+  Bull: +1.5% GDP / year — historically transformative
+  Historical comp: IT revolution added ~1.0% / year in 1990s productivity surge
+  </div>
+
+  <p class="body">The critical uncertainty is <em>diffusion speed</em>. The full productivity impact of electricity took ~40 years to materialize (Solow Paradox). The full productivity impact of computers took ~20–30 years. AI may diffuse faster due to digital delivery, but organizational restructuring and workflow redesign remain bottlenecks.</p>
+</div>
+
+<div class="section">
+  <h2>2. Job Exposure by Sector</h2>
+  <p class="body">AI does not affect all jobs equally. The pattern differs sharply from prior automation waves, which primarily displaced physical, routine manual labor (manufacturing). AI disproportionately impacts cognitive, white-collar, and creative work — the jobs that prior automation couldn't touch.</p>
+
+  <h3>Exposure by Sector (% of tasks with high AI substitution potential)</h3>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin:12px 0">
+    <div class="bar-row">
+      <span class="bar-label">Legal / Paralegal</span>
+      <div class="bar-track"><div class="bar-fill" style="width:80%;background:#ff44aa"></div></div>
+      <span class="bar-pct">80%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Financial Analysis</span>
+      <div class="bar-track"><div class="bar-fill" style="width:78%;background:#ff44aa"></div></div>
+      <span class="bar-pct">78%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Software Engineering</span>
+      <div class="bar-track"><div class="bar-fill" style="width:70%;background:#ff7733"></div></div>
+      <span class="bar-pct">70%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Customer Support</span>
+      <div class="bar-track"><div class="bar-fill" style="width:68%;background:#ff7733"></div></div>
+      <span class="bar-pct">68%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Content / Writing</span>
+      <div class="bar-track"><div class="bar-fill" style="width:65%;background:#ff7733"></div></div>
+      <span class="bar-pct">65%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Accounting / Audit</span>
+      <div class="bar-track"><div class="bar-fill" style="width:62%;background:#ff7733"></div></div>
+      <span class="bar-pct">62%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Healthcare / Radiology</span>
+      <div class="bar-track"><div class="bar-fill" style="width:45%;background:#ffaa00"></div></div>
+      <span class="bar-pct">45%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Education / Teaching</span>
+      <div class="bar-track"><div class="bar-fill" style="width:35%;background:#ffaa00"></div></div>
+      <span class="bar-pct">35%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Construction / Trades</span>
+      <div class="bar-track"><div class="bar-fill" style="width:15%;background:#00e87a"></div></div>
+      <span class="bar-pct">15%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Personal Care / Childcare</span>
+      <div class="bar-track"><div class="bar-fill" style="width:10%;background:#00e87a"></div></div>
+      <span class="bar-pct">10%</span>
+    </div>
+    <p style="font-size:11px;color:var(--t3);margin-top:12px">Source: Goldman Sachs / OpenAI analysis; "high exposure" = tasks AI can perform at human-equivalent quality. Exposure ≠ displacement (augmentation also possible).</p>
+  </div>
+
+  <div class="callout">
+    <strong>Inversion from prior automation:</strong> The Industrial Revolution and subsequent automation waves hurt low-skill, low-wage workers most. AI flips this pattern — it most heavily exposes high-skill, high-wage cognitive work (lawyers, analysts, programmers, writers). This creates politically novel dynamics: the affected workers have more political voice and economic resources to respond.
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. Displacement vs. Augmentation</h2>
+  <p class="body">High task exposure does not directly equal job displacement. History shows that technology more often augments workers than replaces them wholesale — but this historical pattern may be weaker with AI than prior general-purpose technologies.</p>
+
+  <div class="grid-2">
+    <div class="card-sm">
+      <div class="label" style="color:var(--green)">Augmentation Case</div>
+      <h4>Baumol's Cost Disease Escape</h4>
+      <p>AI makes individual workers dramatically more productive. Instead of 1 lawyer doing 1 lawyer's work, 1 lawyer does 3 lawyers' work. Demand expands to fill supply — more legal services at lower cost, employment holds. ATM example: bank teller jobs didn't disappear; ATMs reduced per-branch costs, enabling branch expansion, net teller employment rose.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--red)">Displacement Case</div>
+      <h4>This Time Different?</h4>
+      <p>AI may be uniquely displacive because (1) it scales infinitely at near-zero marginal cost — one AI can serve millions, (2) it covers the cognitive tasks that historically generated new job categories, (3) agentic AI can complete entire workflows, not just tasks. A "1000x engineer" reduces headcount, not expands it.</p>
+    </div>
+  </div>
+
+  <h3>What the Early Evidence Shows (2023–2025)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Sector / Data Point</th><th>Observation</th><th>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Software engineering hiring</td>
+          <td>Entry-level SWE hiring down 25–35% at major tech firms 2023–2024</td>
+          <td>AI coding tools reducing need for junior engineers; may be cyclical + structural</td>
+        </tr>
+        <tr>
+          <td>Customer service</td>
+          <td>Klarna: AI handles 2/3 of chats; "equivalent of 700 FTEs"</td>
+          <td>Clear displacement at scale — automation replacing not augmenting</td>
+        </tr>
+        <tr>
+          <td>Content / writing</td>
+          <td>Freelance platform revenue for writing/translation down ~25% 2023–2024</td>
+          <td>Commodity content commoditized; premium creative/strategic less affected</td>
+        </tr>
+        <tr>
+          <td>Radiologists</td>
+          <td>FDA-approved AI for specific radiology tasks; radiologist employment flat 2023</td>
+          <td>Augmentation dominating — AI handles volume, radiologists handle edge cases</td>
+        </tr>
+        <tr>
+          <td>Overall employment</td>
+          <td>US unemployment remained ~3.5–4% through AI investment surge</td>
+          <td>No macro displacement visible yet — consistent with 5–10 year diffusion lag</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. Who Captures the Gains?</h2>
+  <p class="body">The distribution of AI's productivity dividend is as important as its size. If productivity gains flow primarily to capital (shareholders, AI companies) rather than labor (workers, consumers), AI could exacerbate inequality even while growing aggregate GDP.</p>
+
+  <div class="mono">
+<span class="hl">Historical technology transitions — who won:</span>
+  1980s PC revolution: broad wage gains for educated workers
+  1990s internet: bifurcated — knowledge workers won big; services/manufacturing flat
+  2000s offshoring + automation: factory workers, admin → lost; management/tech → won
+  
+<span class="hl">AI income distribution scenarios:</span>
+  Case A (Optimistic): AI = "electricity" — cheap input raises all productivity
+    → Broad wage gains, lower prices, higher living standards for most
+    → Like 1990s tech boom but more evenly distributed
+    
+  Case B (Pessimistic): AI = "robot" — capital substitutes for labor at scale
+    → Capital share of GDP rises (already at record highs)
+    → Labor share falls further; inequality increases
+    → Policy response: UBI discussions, wealth taxes, retraining programs
+    
+<span class="hl2">Key indicator to watch:</span>
+  Labor share of GDP: currently ~57% in US (down from 65% in 1970)
+  If AI accelerates capital substitution → Labor share falls further
+  If AI augments → Labor share should stabilize or rise
+  </div>
+
+  <div class="green-callout">
+    <strong>Investment implication (productivity play):</strong> If AI does deliver a broad productivity dividend, the clearest beneficiary stocks are not AI infrastructure companies — it's the sectors that adopt AI for operational leverage. Healthcare companies reducing administrative burden, financial services cutting compliance costs, industrial companies automating planning — these are the "Jevons companies" where efficiency gains translate to margin expansion and reinvestment in growth.
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. Policy Responses in Motion</h2>
+  <div class="grid-3">
+    <div class="card-sm">
+      <div class="label" style="color:var(--orange)">Retraining</div>
+      <h4>Worker Upskilling Programs</h4>
+      <p>US DOL AI workforce programs, EU Digital Skills agenda, Singapore's SkillsFuture. Limited scale vs. displacement velocity. Historical success rate of retraining programs for displaced workers is poor — ~30% transition successfully.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--blue)">Taxation</div>
+      <h4>Robot / AI Tax Proposals</h4>
+      <p>Bill Gates proposed a robot tax in 2017. South Korea levied a modest capital depreciation reduction. No major economy has implemented a meaningful AI tax. Academic consensus: taxing labor substitution is theoretically sound but politically challenging.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--magenta)">UBI</div>
+      <h4>Universal Basic Income</h4>
+      <p>OpenAI's Sam Altman is a major UBI proponent; Stockton CA pilot showed positive employment effects. Requires dramatic fiscal commitment (~$10–15T/year US-wide). Most economists support smaller, targeted expansions of EITC over full UBI.</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-3-safety.html">← 10.3 AI Safety</a>
+  <a href="module-10-5-scenarios.html">10.5 Long-Term Scenarios →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

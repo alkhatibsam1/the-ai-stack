@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.6 Cloud Infrastructure Investment Framework | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .warn { color:#ffd54f; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+.callout.green { border-left-color:var(--green); background:var(--green-dim); }
+.callout.green strong { color:var(--green); }
+
+/* PORTFOLIO GRID */
+.portfolio-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin:24px 0; }
+@media(max-width:700px){ .portfolio-grid { grid-template-columns:1fr; } }
+.port-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.port-card .port-hdr { padding:14px 18px 12px; border-bottom:1px solid var(--border); }
+.port-card.t1 .port-hdr { border-top:3px solid #4477ff; }
+.port-card.t2 .port-hdr { border-top:3px solid var(--green); }
+.port-card.t3 .port-hdr { border-top:3px solid #a855f7; }
+.port-card .port-tier { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+.port-card.t1 .port-tier { color:var(--indigo); }
+.port-card.t2 .port-tier { color:var(--green); }
+.port-card.t3 .port-tier { color:#a855f7; }
+.port-card h4 { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; }
+.port-card .port-body { padding:14px 18px; }
+.port-card .port-kv { display:flex; justify-content:space-between; font-size:12px; padding:5px 0; border-bottom:1px solid var(--border); }
+.port-card .port-kv:last-child { border-bottom:none; }
+.port-card .port-kv .k { color:var(--muted); }
+.port-card.t1 .port-kv .v { color:var(--indigo); font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; }
+.port-card.t2 .port-kv .v { color:var(--green); font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; }
+.port-card.t3 .port-kv .v { color:#a855f7; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; }
+
+/* NVDA VALUATION */
+.val-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:24px 0; }
+@media(max-width:600px){ .val-grid { grid-template-columns:1fr; } }
+.val-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.val-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; }
+.val-card .val-scenario { font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-weight:700; margin-bottom:6px; }
+.val-card.bull .val-scenario { color:var(--green); }
+.val-card.base .val-scenario { color:var(--indigo); }
+.val-card.bear .val-scenario { color:#ff5252; }
+
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+/* THESIS CARD */
+.thesis-card { background:linear-gradient(135deg, rgba(68,119,255,.08) 0%, rgba(68,119,255,.04) 100%); border:1px solid var(--indigo-border); border-radius:12px; padding:28px 32px; margin:32px 0; }
+.thesis-card h3 { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--indigo); margin-bottom:18px; }
+.thesis-card ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.thesis-card ul li { font-size:14px; color:#c8d8ff; padding-left:22px; position:relative; line-height:1.55; }
+.thesis-card ul li::before { content:"✦"; position:absolute; left:0; color:var(--indigo); font-size:10px; top:4px; }
+
+/* MODULE COMPLETE */
+.mod-complete { background:var(--green-dim); border:1px solid rgba(0,230,118,.2); border-radius:12px; padding:28px 32px; text-align:center; margin:40px 0; }
+.mod-complete h3 { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; color:var(--green); margin-bottom:8px; }
+.mod-complete p { color:#b0d8c0; margin-bottom:16px; font-size:14px; }
+.mod-complete a { display:inline-block; padding:10px 24px; background:var(--green-dim); border:1px solid rgba(0,230,118,.3); border-radius:8px; color:var(--green); font-weight:600; font-size:14px; }
+
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.6 Cloud Infrastructure Investment Framework</div>
+  <div class="mod-badge">📊 Sub-module 8.6</div>
+  <h1>Cloud Infrastructure <em>Investment Framework</em></h1>
+  <p class="hero-sub">AI infrastructure is the most capital-intensive technology build-out in history. Synthesizing everything in Module 8 into an actionable investment framework: NVIDIA valuation scenarios, the picks-and-shovels thesis, data center REIT positioning, power infrastructure, and a 7-point investment conviction checklist for AI infrastructure.</p>
+  <div class="tag-row">
+    <span class="tag">NVIDIA Valuation</span>
+    <span class="tag">Picks & Shovels</span>
+    <span class="tag">DC REITs</span>
+    <span class="tag">Power Infrastructure</span>
+    <span class="tag">AI Infrastructure ETFs</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">$3T+</span><span class="lbl">NVIDIA peak market cap (2024)</span></div>
+    <div class="stat-box"><span class="val">~74%</span><span class="lbl">NVIDIA data center gross margin</span></div>
+    <div class="stat-box"><span class="val">$1T</span><span class="lbl">Cumulative AI infra capex 2024–2028E</span></div>
+    <div class="stat-box"><span class="val">5×</span><span class="lbl">AI data center power premium vs. traditional cloud</span></div>
+    <div class="stat-box"><span class="val">30yr</span><span class="lbl">Typical nuclear PPA duration (AI DCs)</span></div>
+  </div>
+
+  <h2>The Three-Tier AI Infrastructure Portfolio</h2>
+  <p>AI infrastructure investments span a risk/return spectrum from low-risk critical infrastructure (utilities, REITs) to high-risk pure-plays (GPU clouds, custom silicon). A well-constructed AI infrastructure portfolio allocates across all three tiers based on risk tolerance.</p>
+
+  <div class="portfolio-grid">
+    <div class="port-card t1">
+      <div class="port-hdr">
+        <div class="port-tier">Tier 1 — Foundation</div>
+        <h4>Picks & Shovels Infrastructure</h4>
+      </div>
+      <div class="port-body">
+        <div class="port-kv"><span class="k">Risk Profile</span><span class="v">LOW</span></div>
+        <div class="port-kv"><span class="k">Return Profile</span><span class="v">2–5× (3–5 yr)</span></div>
+        <div class="port-kv"><span class="k">Category</span><span class="v">REITs, utilities, cooling</span></div>
+        <div class="port-kv"><span class="k">Examples</span><span class="v">EQIX, DLR, VRT, ETN</span></div>
+        <div class="port-kv"><span class="k">Why Wins</span><span class="v">Benefits regardless of model winner</span></div>
+        <div class="port-kv"><span class="k">Key Risk</span><span class="v">Rate environment (REITs), competition</span></div>
+      </div>
+    </div>
+    <div class="port-card t2">
+      <div class="port-hdr">
+        <div class="port-tier">Tier 2 — Platform</div>
+        <h4>AI Silicon & Platform Leaders</h4>
+      </div>
+      <div class="port-body">
+        <div class="port-kv"><span class="k">Risk Profile</span><span class="v">MEDIUM</span></div>
+        <div class="port-kv"><span class="k">Return Profile</span><span class="v">3–10× (3–5 yr)</span></div>
+        <div class="port-kv"><span class="k">Category</span><span class="v">GPU, hyperscalers, software</span></div>
+        <div class="port-kv"><span class="k">Examples</span><span class="v">NVDA, MSFT, GOOGL, AMZN</span></div>
+        <div class="port-kv"><span class="k">Why Wins</span><span class="v">CUDA moat, platform lock-in</span></div>
+        <div class="port-kv"><span class="k">Key Risk</span><span class="v">Valuation, CUDA disruption</span></div>
+      </div>
+    </div>
+    <div class="port-card t3">
+      <div class="port-hdr">
+        <div class="port-tier">Tier 3 — High Conviction</div>
+        <h4>Pure-Play AI Infrastructure</h4>
+      </div>
+      <div class="port-body">
+        <div class="port-kv"><span class="k">Risk Profile</span><span class="v">HIGH</span></div>
+        <div class="port-kv"><span class="k">Return Profile</span><span class="v">5–30× (3–7 yr)</span></div>
+        <div class="port-kv"><span class="k">Category</span><span class="v">GPU clouds, AI networking, edge</span></div>
+        <div class="port-kv"><span class="k">Examples</span><span class="v">CoreWeave IPO, MRVL, AVGO, SMCI</span></div>
+        <div class="port-kv"><span class="k">Why Wins</span><span class="v">Concentrated AI exposure</span></div>
+        <div class="port-kv"><span class="k">Key Risk</span><span class="v">Customer concentration, competition</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>NVIDIA: The Defining AI Infrastructure Investment</h2>
+  <p>No AI infrastructure analysis is complete without a rigorous NVIDIA valuation framework. NVIDIA is simultaneously the most important enabler of the AI buildout and one of the most debated valuation questions in public markets.</p>
+
+  <div class="math-block">
+<span class="section">NVIDIA Revenue Model (FY2025 Actuals → FY2027 Scenarios)</span>
+<span class="comment">// FY2025 (Jan 2025) actual results</span>
+Data Center Revenue:         $115.2B
+  GPU compute:               ~$100B (H100/H200/B100/B200)
+  Networking (Mellanox):     ~$15B
+Other segments:              ~$15B (Gaming, Automotive, Professional)
+Total Revenue:               ~$130B
+Gross Margin:                ~74.6%
+Operating Income:            ~$81B
+Free Cash Flow:              ~$60B+
+
+<span class="comment">// FY2026E (Jan 2026) — consensus estimate range</span>
+Data Center Growth:          35–60% (Blackwell ramp)
+Total Revenue Est.:          $175–210B
+Gross Margin:                ~73–76% (Blackwell margin similar)
+FCF:                         ~$80–100B
+
+<span class="comment">// FY2027E scenarios</span>
+Bull (60% DC growth):        $290B revenue → 22× = $6.4T mkt cap
+Base (35% DC growth):        $230B revenue → 18× = $4.1T mkt cap
+Bear (15% DC growth):        $190B revenue → 12× = $2.3T mkt cap
+
+<span class="comment">// Key debate: what multiple does NVIDIA deserve?</span>
+Cyclical chip company:       8–12× forward revenue
+Platform/software company:   18–25× forward revenue
+<span class="result">The multiple question = the CUDA moat durability question</span>
+  </div>
+
+  <div class="val-grid">
+    <div class="val-card bull">
+      <div class="val-scenario">🟢 Bull Case: Platform Company</div>
+      <h4>CUDA is Durable + Inference Scales</h4>
+      <p style="font-size:13px;color:var(--muted);">CUDA switching costs prevent AMD/custom silicon displacement for 5+ years. Inference scaling (o1/o3 reasoning, agents) drives GPU demand 3–5× higher than training alone. NVIDIA software (NIM, CUDA, cuDNN) commands software-level margins. FCF reaches $80B+ annually by FY2026. Target: $200–250 per share (FY2025 adj.).</p>
+    </div>
+    <div class="val-card bear">
+      <div class="val-scenario">🔴 Bear Case: Cyclical Peak</div>
+      <h4>Capex Digestion + Custom Silicon</h4>
+      <p style="font-size:13px;color:var(--muted);">Hyperscalers digest $200B+ capex in 2025 → order slowdown 2026. AMD MI300X + Trainium2 take meaningful share on inference (30–40% by 2027). Chinese market effectively closed to Hopper/Blackwell. Gross margins compress to 65–68%. Revenue growth decelerates to 15% by FY2027. Target: $80–110 per share.</p>
+    </div>
+  </div>
+
+  <h2>The Picks & Shovels Investment Map</h2>
+  <p>The "picks and shovels" thesis states that infrastructure enablers — companies that sell to all AI builders regardless of who wins — may offer better risk-adjusted returns than betting on which model or application wins. Here is the complete infrastructure investment map.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Public Companies</th><th>AI Revenue %</th><th>Moat</th><th>Valuation</th><th>Signal to Watch</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>AI Silicon</strong></td>
+          <td>NVDA, AMD, INTC, AVGO, MRVL</td>
+          <td>85%+ (NVDA)</td>
+          <td>CUDA, custom silicon</td>
+          <td>Premium (18–25× rev)</td>
+          <td>NVIDIA Blackwell revenue ramp</td>
+        </tr>
+        <tr>
+          <td><strong>AI Networking</strong></td>
+          <td>AVGO, MRVL, Arista (ANET)</td>
+          <td>25–50%</td>
+          <td>InfiniBand standard, ASIC design</td>
+          <td>Fair value</td>
+          <td>Custom ASIC hyperscaler wins</td>
+        </tr>
+        <tr>
+          <td><strong>Power Management</strong></td>
+          <td>VRT, ETN, HUBB, ABB</td>
+          <td>20–40% incremental</td>
+          <td>Long-cycle customer relationships</td>
+          <td>Moderate premium</td>
+          <td>Transformer lead times</td>
+        </tr>
+        <tr>
+          <td><strong>Data Center REITs</strong></td>
+          <td>EQIX, DLR, IRM</td>
+          <td>30–50% of growth</td>
+          <td>Location, power access</td>
+          <td>Premium to historical NAV</td>
+          <td>Hyperscaler lease signings</td>
+        </tr>
+        <tr>
+          <td><strong>DC Construction</strong></td>
+          <td>SMCI, DPW (Dell), HPE</td>
+          <td>40–70%</td>
+          <td>Speed-to-market, GPU qualification</td>
+          <td>Compressed (SMCI controversy)</td>
+          <td>SMCI regulatory resolution</td>
+        </tr>
+        <tr>
+          <td><strong>Power Generation</strong></td>
+          <td>CEG, VST, TLN</td>
+          <td>AI-driven uplift</td>
+          <td>Nuclear baseload, PPA pricing power</td>
+          <td>Reasonable to moderate premium</td>
+          <td>Nuclear PPA deal flow</td>
+        </tr>
+        <tr>
+          <td><strong>Optical Interconnect</strong></td>
+          <td>CIEN, II-VI, LUMN</td>
+          <td>20–35%</td>
+          <td>Technical specs, customer approval</td>
+          <td>Varied</td>
+          <td>AI data center interconnect specs</td>
+        </tr>
+        <tr>
+          <td><strong>Cloud Hyperscalers</strong></td>
+          <td>AMZN, MSFT, GOOGL</td>
+          <td>10–35% of revenue growth</td>
+          <td>Platform, ecosystem, data</td>
+          <td>Moderate premium</td>
+          <td>AI ARR disclosures</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The Nuclear Power + AI Nexus</h2>
+  <p>The convergence of AI's power needs with the nuclear energy renaissance is one of the most structurally compelling investment themes in the AI infrastructure space. Nuclear provides 24/7 carbon-free baseload power — exactly what AI data centers need.</p>
+
+  <div class="math-block">
+<span class="section">Nuclear Power PPA Economics for AI Data Centers</span>
+<span class="comment">// Constellation Energy (CEG) — Three Mile Island (Crane Clean Energy Center)</span>
+Restart capacity:             835 MW
+Microsoft PPA:                20-year agreement
+Estimated PPA price:          ~$100–120/MWh (market speculation)
+
+vs. spot power price (PJM):   $30–60/MWh average
+Premium to spot:              2–4× for guaranteed clean 24/7 supply
+
+<span class="comment">// Why hyperscalers pay the premium</span>
+ESG commitments:   24/7 carbon-free = meaningful for Scope 2 emissions
+Reliability:       Nuclear 90%+ capacity factor vs. 25–35% solar/wind
+Price stability:   20-year fixed rate vs. volatile spot power
+Permitting:        Nuclear avoids new grid interconnection delays
+
+<span class="comment">// CEG revenue impact (illustrative at $110/MWh)</span>
+835 MW × 8,760 hr/yr × $110/MWh:  ~$804M incremental annual revenue
+CEG total power revenue (FY2024):  ~$7.5B
+AI nuclear PPA as % of revenue:    ~10%+ incremental
+
+<span class="result">Nuclear utility re-rating thesis: AI PPAs transform utilities from regulated return to premium-priced growth</span>
+  </div>
+
+  <h2>Key Indicators & Monitoring Framework</h2>
+  <p>What data should AI infrastructure investors track quarterly? These are the highest-signal indicators for the sector.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>📦 NVIDIA Datacenter Revenue</h4>
+      <p style="font-size:13px;">The single most important AI infrastructure metric. Quarterly data center revenue growth rate is the best real-time proxy for global AI capex spend. Guidance is particularly watched for deceleration signals.</p>
+    </div>
+    <div class="info-card">
+      <h4>☁️ Hyperscaler AI ARR Disclosures</h4>
+      <p style="font-size:13px;">AWS, Azure, GCP each disclose AI-related revenue signals quarterly. Azure's "AI contribution to growth" percentage is the most explicit. GCP's Vertex AI customer count and ARR signals are important secondary metrics.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔌 Transformer Lead Times</h4>
+      <p style="font-size:13px;">Electrical transformer lead times (currently 52–104 weeks) signal DC construction pipeline health. Shortening lead times signal either supply normalization or demand deceleration. Eaton and ABB earnings calls reference this explicitly.</p>
+    </div>
+    <div class="info-card">
+      <h4>⚡ US Utility Load Forecasts</h4>
+      <p style="font-size:13px;">PJM, MISO, ERCOT, and other grid operators publish 10-year load forecasts. AI data center-driven load additions are now the #1 growth driver in US power demand — tracking these forecasts is essential for power utility investment.</p>
+    </div>
+    <div class="info-card">
+      <h4>🏗️ DC Construction Starts</h4>
+      <p style="font-size:13px;">Jones Lang LaSalle and CBRE publish quarterly data center construction metrics. New construction starts (measured in MW under development) lead operational capacity by 2–4 years. Current data: ~45GW under construction globally.</p>
+    </div>
+    <div class="info-card">
+      <h4>💻 AI PC Shipments</h4>
+      <p style="font-size:13px;">IDC and Canalys track AI PC (40+ TOPS NPU) shipments quarterly. Currently ~30% of new PC shipments; expected to reach 60–70% by 2026. Key signal for Intel, AMD, Qualcomm on-device AI chip revenue.</p>
+    </div>
+  </div>
+
+  <h2>Bear Cases & Key Risks</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Risk</th><th>Description</th><th>Probability</th><th>Affected Assets</th><th>Hedge Strategy</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>AI Capex Digestion</strong></td>
+          <td>Hyperscalers pause new orders after 2025 buildout; NVIDIA revenue decelerates sharply</td>
+          <td><span class="badge med">Medium (2026)</span></td>
+          <td>NVDA, SMCI, power/cooling suppliers</td>
+          <td>Diversify into REITs (recurring leases) and utilities (long PPAs)</td>
+        </tr>
+        <tr>
+          <td><strong>Custom Silicon Displacement</strong></td>
+          <td>AMD ROCm matures; hyperscaler custom silicon takes 30%+ inference share by 2027</td>
+          <td><span class="badge med">Medium (3–5 yr)</span></td>
+          <td>NVDA primarily</td>
+          <td>AMD exposure; infrastructure layer plays (not model-specific)</td>
+        </tr>
+        <tr>
+          <td><strong>Interest Rate Sensitivity</strong></td>
+          <td>Rising rates compress REIT valuations and increase DC financing costs</td>
+          <td><span class="badge med">Medium</span></td>
+          <td>EQIX, DLR, IRM</td>
+          <td>Prefer REIT operators with long-duration PPAs and fixed-rate debt</td>
+        </tr>
+        <tr>
+          <td><strong>Regulatory / Export Controls</strong></td>
+          <td>US restricts additional chip exports; China develops competitive substitute</td>
+          <td><span class="badge med">Medium-High</span></td>
+          <td>NVDA (~20% China rev historically)</td>
+          <td>Monitor BIS export control updates; diversify into non-China exposed plays</td>
+        </tr>
+        <tr>
+          <td><strong>AI ROI Disappointment</strong></td>
+          <td>Enterprise AI deployments fail to generate promised ROI; C-suite AI budgets cut</td>
+          <td><span class="badge med">Medium (2025–2026)</span></td>
+          <td>Enterprise AI software; hyperscaler AI ARR growth</td>
+          <td>Infrastructure plays more resilient than application layer in this scenario</td>
+        </tr>
+        <tr>
+          <td><strong>Valuation Compression</strong></td>
+          <td>AI narrative fades; premium multiples compress even if fundamentals hold</td>
+          <td><span class="badge high">Always Present</span></td>
+          <td>All AI infrastructure names</td>
+          <td>Focus on FCF yield; avoid terminal value-dependent valuations</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- THESIS CARD -->
+  <div class="thesis-card">
+    <h3>Module 8 Investment Thesis: 7 Convictions on AI Infrastructure</h3>
+    <ul>
+      <li><strong>Conviction 1:</strong> The AI infrastructure buildout is the largest single capital allocation event in technology history. $1T+ cumulative 2024–2028 represents a generational investment cycle — not a cycle peak. Infrastructure investors benefit from the duration of the buildout regardless of which applications win.</li>
+      <li><strong>Conviction 2:</strong> NVIDIA's CUDA moat is the most durable competitive position in AI infrastructure. The 15-year software investment and 10M+ developer ecosystem cannot be replicated in &lt;5 years. NVIDIA is a platform company, not a cyclical chip company — the multiple premium is partially justified.</li>
+      <li><strong>Conviction 3:</strong> Inference will overtake training as the primary GPU demand driver by 2026. Test-time compute (reasoning models), AI agents, and multimodal expansion multiply inference volume. The GPU demand story persists even when training capex normalizes.</li>
+      <li><strong>Conviction 4:</strong> Power is the binding constraint for AI infrastructure growth — not GPU supply. Utilities and nuclear operators with 24/7 clean power capacity are being structurally re-rated. CEG, VST, and TLN are infrastructure investments, not utility investments. Power generation is "AI infrastructure."</li>
+      <li><strong>Conviction 5:</strong> Data center REITs with power-rich, AI-capable sites have 3–5 year pricing power. The 36+ month lead time for new AI-capable DC construction creates a structural supply gap that existing operators exploit through lease rate premium.</li>
+      <li><strong>Conviction 6:</strong> Sovereign AI is a durable multi-decade tailwind for on-prem infrastructure. 40+ national AI programs, EU data residency requirements, and US-China tech decoupling create permanent demand for local AI compute infrastructure outside hyperscaler clouds.</li>
+      <li><strong>Conviction 7:</strong> The second-order picks-and-shovels plays (Broadcom, Marvell, Vertiv, Eaton) offer better risk-adjusted returns than pure AI application bets. They benefit from the infrastructure buildout with less binary model-competition risk and often trade at meaningful valuation discounts to pure-play AI names.</li>
+    </ul>
+  </div>
+
+  <!-- MODULE COMPLETE -->
+  <div class="mod-complete">
+    <h3>✅ Module 8 Complete</h3>
+    <p>You've mastered the AI cloud infrastructure landscape — from the hyperscaler race and GPU economics, to data center architecture, cloud services, sovereign AI, and an actionable investment framework. You're ready for Module 9.</p>
+    <a href="module-08-cloud-infrastructure.html">← Back to Module 8 Hub</a>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-8-5-sovereign-edge.html">← 8.5 Sovereign AI & Edge</a>
+    <a href="module-08-cloud-infrastructure.html" class="next">Module 8 Hub →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

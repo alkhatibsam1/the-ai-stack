@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8.1 The Hyperscaler AI Race | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --card: #16161c;
+  --border: #1e1e28;
+  --text: #e8e8f0;
+  --muted: #8888a0;
+  --indigo: #4477ff;
+  --indigo-dim: rgba(68,119,255,.08);
+  --indigo-border: rgba(68,119,255,.22);
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,.08);
+  --aws: #ff9900;
+  --azure: #0078d4;
+  --gcp: #4285f4;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; font-size:15px; }
+a { color:var(--indigo); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+/* NAV */
+.top-nav { display:flex; align-items:center; gap:16px; padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(12,12,15,.95); position:sticky; top:0; z-index:100; }
+.top-nav .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; }
+.top-nav .logo span { color:var(--indigo); }
+.mod-nav { display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:center; }
+.mod-nav a { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; border:1px solid transparent; color:var(--muted); transition:all .2s; white-space:nowrap; }
+.mod-nav a.done { color:var(--green); border-color:rgba(0,230,118,.2); background:var(--green-dim); }
+.mod-nav a.current { color:var(--indigo); border-color:var(--indigo-border); background:var(--indigo-dim); }
+.mod-nav a.dim { opacity:.35; pointer-events:none; }
+.nav-cta { font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; background:var(--indigo-dim); border:1px solid var(--indigo-border); color:var(--indigo); white-space:nowrap; }
+
+/* HERO */
+.hero { padding:56px 32px 40px; max-width:900px; margin:0 auto; }
+.breadcrumb { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.breadcrumb a { color:var(--muted); } .breadcrumb a:hover { color:var(--indigo); }
+.mod-badge { display:inline-flex; align-items:center; gap:8px; background:var(--indigo-dim); border:1px solid var(--indigo-border); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--indigo); margin-bottom:18px; }
+h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:700; line-height:1.15; margin-bottom:16px; }
+h1 em { font-style:normal; color:var(--indigo); }
+.hero-sub { font-size:17px; color:var(--muted); max-width:680px; line-height:1.6; margin-bottom:28px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:rgba(68,119,255,.06); border:1px solid rgba(68,119,255,.15); color:var(--indigo); border-radius:20px; padding:3px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+
+/* CONTENT */
+.content { max-width:900px; margin:0 auto; padding:0 32px 80px; }
+h2 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); margin:48px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:28px 0 12px; }
+p { color:#b0b0c8; margin-bottom:14px; }
+
+/* STAT ROW */
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin:24px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 16px; text-align:center; }
+.stat-box .val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--indigo); display:block; margin-bottom:4px; }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:500; }
+
+/* HYPERSCALER CARDS */
+.hyper-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin:24px 0; }
+@media(max-width:700px){ .hyper-grid { grid-template-columns:1fr; } }
+.hyper-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.hyper-card .hdr { padding:16px 18px 12px; border-bottom:1px solid var(--border); }
+.hyper-card.aws .hdr { border-top:3px solid var(--aws); }
+.hyper-card.azure .hdr { border-top:3px solid var(--azure); }
+.hyper-card.gcp .hdr { border-top:3px solid var(--gcp); }
+.hyper-card .co { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+.hyper-card.aws .co { color:var(--aws); }
+.hyper-card.azure .co { color:var(--azure); }
+.hyper-card.gcp .co { color:var(--gcp); }
+.hyper-card .co-name { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; }
+.hyper-card .body { padding:16px 18px; }
+.hyper-card .kv { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.hyper-card .kv:last-child { border-bottom:none; }
+.hyper-card .kv .k { color:var(--muted); }
+.hyper-card .kv .v { font-weight:600; font-family:'JetBrains Mono',monospace; font-size:12px; }
+.hyper-card.aws .kv .v { color:var(--aws); }
+.hyper-card.azure .kv .v { color:var(--azure); }
+.hyper-card.gcp .kv .v { color:var(--gcp); }
+
+/* MATH BLOCK */
+.math-block { background:#0a0a12; border:1px solid var(--indigo-border); border-radius:10px; padding:22px 24px; margin:24px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.8; color:#c8d8ff; }
+.math-block .comment { color:#5566aa; }
+.math-block .hl { color:var(--indigo); font-weight:600; }
+.math-block .result { color:var(--green); font-weight:600; }
+.math-block .section { color:#aabbdd; font-weight:500; border-bottom:1px solid rgba(68,119,255,.15); padding-bottom:6px; margin-bottom:10px; font-family:'Inter',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+
+/* TABLE */
+.tbl-wrap { overflow-x:auto; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:#0f0f18; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:11px 14px; border-bottom:1px solid var(--border); color:#c0c0d8; vertical-align:top; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge.aws { background:rgba(255,153,0,.1); color:var(--aws); border:1px solid rgba(255,153,0,.2); }
+.badge.azure { background:rgba(0,120,212,.1); color:var(--azure); border:1px solid rgba(0,120,212,.2); }
+.badge.gcp { background:rgba(66,133,244,.1); color:var(--gcp); border:1px solid rgba(66,133,244,.2); }
+.badge.high { background:rgba(0,230,118,.08); color:var(--green); border:1px solid rgba(0,230,118,.18); }
+.badge.med { background:rgba(255,213,79,.08); color:#ffd54f; border:1px solid rgba(255,213,79,.18); }
+.badge.low { background:rgba(255,82,82,.08); color:#ff5252; border:1px solid rgba(255,82,82,.18); }
+
+/* SVG DIAGRAM */
+.diagram { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin:24px 0; overflow-x:auto; }
+.diagram svg { display:block; max-width:100%; }
+
+/* INFO GRID */
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.info-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.info-card p { font-size:13px; margin-bottom:0; }
+
+/* CALLOUT */
+.callout { border-left:3px solid var(--indigo); background:var(--indigo-dim); border-radius:0 8px 8px 0; padding:16px 20px; margin:20px 0; }
+.callout strong { color:var(--indigo); display:block; margin-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+.callout p { font-size:13px; color:#b0c0e8; margin:0; }
+
+.callout.warn { border-left-color:#ffd54f; background:rgba(255,213,79,.06); }
+.callout.warn strong { color:#ffd54f; }
+
+/* RACE TIMELINE */
+.timeline { margin:24px 0; }
+.tl-item { display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
+.tl-item:last-child { border-bottom:none; }
+.tl-year { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; color:var(--indigo); min-width:48px; padding-top:2px; }
+.tl-body h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; margin-bottom:4px; }
+.tl-body p { font-size:13px; color:var(--muted); margin:0; }
+
+/* STRATEGY CARD */
+.strat-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:20px 0; }
+@media(max-width:700px){ .strat-grid { grid-template-columns:1fr; } }
+.strat-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.strat-card .strat-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+.strat-card.aws .strat-label { color:var(--aws); }
+.strat-card.azure .strat-label { color:var(--azure); }
+.strat-card.gcp .strat-label { color:var(--gcp); }
+.strat-card h4 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; }
+.strat-card ul { list-style:none; }
+.strat-card ul li { font-size:13px; color:var(--muted); padding:3px 0; padding-left:14px; position:relative; }
+.strat-card ul li::before { content:"→"; position:absolute; left:0; color:var(--indigo); font-size:11px; top:4px; }
+
+/* PAGE NAV */
+.page-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:48px; }
+.page-nav a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:10px 18px; border-radius:8px; border:1px solid var(--border); color:var(--muted); transition:all .2s; }
+.page-nav a:hover { border-color:var(--indigo-border); color:var(--indigo); background:var(--indigo-dim); text-decoration:none; }
+.page-nav a.next { background:var(--indigo-dim); border-color:var(--indigo-border); color:var(--indigo); }
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">The <span>AI</span> Stack</div>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+  <a href="module-08-cloud-infrastructure.html" class="nav-cta">M8 Hub →</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="module-08-cloud-infrastructure.html">Module 8: Cloud Infrastructure</a> › 8.1 The Hyperscaler AI Race</div>
+  <div class="mod-badge">⚡ Sub-module 8.1</div>
+  <h1>The <em>Hyperscaler</em> AI Race</h1>
+  <p class="hero-sub">AWS, Azure, and GCP are each committing $50B+ annually to AI infrastructure. Their strategies diverge sharply — Microsoft bets on OpenAI exclusivity, Google on vertical integration across silicon and models, AWS on ecosystem breadth and customer choice. Understanding who wins determines the most important infrastructure investment of the decade.</p>
+  <div class="tag-row">
+    <span class="tag">AWS Trainium</span>
+    <span class="tag">Azure OpenAI</span>
+    <span class="tag">Google TPU</span>
+    <span class="tag">Capex Analysis</span>
+    <span class="tag">AI Cloud Strategy</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- STAT ROW -->
+  <div class="stat-row">
+    <div class="stat-box"><span class="val">$200B+</span><span class="lbl">Combined 2025E AI capex (big 3)</span></div>
+    <div class="stat-box"><span class="val">3.5×</span><span class="lbl">AI workload growth vs. general cloud</span></div>
+    <div class="stat-box"><span class="val">~33%</span><span class="lbl">Azure cloud growth driven by AI</span></div>
+    <div class="stat-box"><span class="val">$1T</span><span class="lbl">Cumulative AI infra capex 2024–2028</span></div>
+    <div class="stat-box"><span class="val">2026</span><span class="lbl">Year GPU supply expected to normalize</span></div>
+  </div>
+
+  <h2>The Three Combatants</h2>
+  <p>The hyperscaler AI race is unlike any prior technology competition. These three companies are simultaneously the largest AI customers, the largest AI infrastructure builders, and the largest AI service providers — making their capex decisions self-reinforcing in ways that compound rapidly.</p>
+
+  <div class="hyper-grid">
+    <div class="hyper-card aws">
+      <div class="hdr"><div class="co">Amazon Web Services</div><div class="co-name">AWS</div></div>
+      <div class="body">
+        <div class="kv"><span class="k">2024 Revenue</span><span class="v">~$107B</span></div>
+        <div class="kv"><span class="k">Operating Margin</span><span class="v">~37%</span></div>
+        <div class="kv"><span class="k">2025E Capex</span><span class="v">~$75B+</span></div>
+        <div class="kv"><span class="k">AI Strategy</span><span class="v">Ecosystem / Choice</span></div>
+        <div class="kv"><span class="k">Custom Silicon</span><span class="v">Trainium2 / Inferentia3</span></div>
+        <div class="kv"><span class="k">AI Revenue %</span><span class="v">~20% est. 2025</span></div>
+      </div>
+    </div>
+    <div class="hyper-card azure">
+      <div class="hdr"><div class="co">Microsoft Azure</div><div class="co-name">Azure AI</div></div>
+      <div class="body">
+        <div class="kv"><span class="k">2024 Revenue</span><span class="lbl" style="font-size:11px;color:var(--muted);">~$135B (Intelligent Cloud)</span></div>
+        <div class="kv"><span class="k">Operating Margin</span><span class="v">~45%</span></div>
+        <div class="kv"><span class="k">2025E Capex</span><span class="v">~$80B+</span></div>
+        <div class="kv"><span class="k">AI Strategy</span><span class="v">OpenAI exclusivity</span></div>
+        <div class="kv"><span class="k">Key Bet</span><span class="v">Copilot ecosystem</span></div>
+        <div class="kv"><span class="k">AI Revenue Signal</span><span class="v">~33% growth attribution</span></div>
+      </div>
+    </div>
+    <div class="hyper-card gcp">
+      <div class="hdr"><div class="co">Google Cloud</div><div class="co-name">GCP</div></div>
+      <div class="body">
+        <div class="kv"><span class="k">2024 Revenue</span><span class="v">~$43B</span></div>
+        <div class="kv"><span class="k">Operating Margin</span><span class="v">~17% (improving)</span></div>
+        <div class="kv"><span class="k">2025E Capex</span><span class="v">~$75B+</span></div>
+        <div class="kv"><span class="k">AI Strategy</span><span class="v">Vertical integration</span></div>
+        <div class="kv"><span class="k">Silicon Edge</span><span class="v">TPU v5 / Axion CPU</span></div>
+        <div class="kv"><span class="k">Model Brands</span><span class="v">Gemini / Gemma / Imagen</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Capex Deep Dive: The Numbers Behind the Headlines</h2>
+  <p>Capital expenditure announcements have become the primary signal for AI infrastructure competitive positioning. But the headline numbers require decomposition — not all capex is AI-specific, and the returns profile for AI vs. traditional cloud buildout differ materially.</p>
+
+  <div class="math-block">
+<span class="section">Hyperscaler AI Capex Decomposition (2025E)</span>
+<span class="comment">// AWS — $75B+ total capex guidance</span>
+AWS Total Capex:       ~$75–80B
+  AI-Specific Portion:  ~40–50% → ~$32–40B
+  Standard Cloud Infra: ~$35–40B
+  Key Commitment:       Anthropic ($4B), Trainium2 buildout
+
+<span class="comment">// Microsoft — largest absolute AI commitment</span>
+MSFT Total Capex:      ~$80–85B (FY2025)
+  AI-Specific Portion:  ~60–70% → ~$50–60B
+  OpenAI Infrastructure: significant embedded share
+  Key Commitment:       $13B+ in OpenAI (cumulative)
+  Azure AI vs. MSFT AI: Azure hosts OpenAI API for all customers
+
+<span class="comment">// Google — most vertically integrated</span>
+Alphabet Total Capex:  ~$75B
+  Google Cloud Share:   ~40–50% → ~$30–38B
+  TPU v5 + Gemini:      significant embedded share
+  Advantage:            builds its own chips → cost control
+
+<span class="section">Combined + Context</span>
+Big 3 AI Capex Total:  ~$230B (2025E)
+vs. GDP:               > GDP of Portugal (~$237B)
+vs. 2022 levels:        ~3–4× increase in 3 years
+<span class="result">Rule of Thumb: Every $1B in AI capex ≈ 10,000+ H100-equivalent GPUs deployed</span>
+  </div>
+
+  <div class="callout">
+    <strong>Why Capex Signals Matter for Investors</strong>
+    <p>Hyperscaler capex is a leading indicator of AI infrastructure demand, which flows through to GPU makers (NVIDIA), power/cooling suppliers, data center REITs, and the hyperscalers' own future revenue growth. The 18–24 month lag between capex spend and revenue recognition creates a predictable signal window.</p>
+  </div>
+
+  <h2>Strategic Divergence: Three Very Different Bets</h2>
+  <p>Despite similar capex levels, the three hyperscalers are pursuing fundamentally different AI strategies — each reflecting their existing competitive advantages and organizational DNA.</p>
+
+  <div class="strat-grid">
+    <div class="strat-card aws">
+      <div class="strat-label">AWS Strategy</div>
+      <h4>Ecosystem Breadth & Customer Choice</h4>
+      <ul>
+        <li>Amazon Bedrock: multi-model marketplace (Anthropic, Meta, Mistral, Stability)</li>
+        <li>Avoids single-model dependency risk</li>
+        <li>Trainium/Inferentia custom silicon for cost-competitive training & inference</li>
+        <li>SageMaker → Amazon SageMaker AI (full MLOps stack)</li>
+        <li>$4B Anthropic investment: model access, not exclusivity</li>
+        <li>Enterprise advantage: existing S3/EC2/VPC relationships</li>
+      </ul>
+    </div>
+    <div class="strat-card azure">
+      <div class="strat-label">Azure Strategy</div>
+      <h4>OpenAI Exclusivity & Copilot Flywheel</h4>
+      <ul>
+        <li>OpenAI API hosted exclusively on Azure (GPT-4o, o3)</li>
+        <li>M365 Copilot: 345M seat distribution advantage</li>
+        <li>GitHub Copilot: developer lock-in vector</li>
+        <li>Azure AI Foundry: enterprise model customization</li>
+        <li>Risk: OpenAI relationship uncertainty post-restructuring</li>
+        <li>Advantage: enterprise sales motion already in place</li>
+      </ul>
+    </div>
+    <div class="strat-card gcp">
+      <div class="strat-label">GCP Strategy</div>
+      <h4>Vertical Integration: Silicon → Model → Platform</h4>
+      <ul>
+        <li>TPU v5: ~2–3× cost efficiency vs. H100 for Gemini workloads</li>
+        <li>Gemini family: 1.5 Flash/Pro/Ultra (multimodal native)</li>
+        <li>Vertex AI: unified model platform (fine-tune, deploy, monitor)</li>
+        <li>Google Workspace AI: 3B+ users monetization opportunity</li>
+        <li>DeepMind integration: AlphaFold, Gemini research pipeline</li>
+        <li>Advantage: search/YouTube data moat for model training</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Custom Silicon Race: The NVIDIA Challenge</h2>
+  <p>All three hyperscalers are investing billions in proprietary AI chips. This is not primarily about displacing NVIDIA — it's about cost optimization at scale. At 10,000+ GPU equivalents, even a 20% cost reduction in compute translates to billions in savings.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Chip</th><th>Company</th><th>Type</th><th>Peak Performance</th><th>Key Workload</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Trainium2</strong></td>
+          <td><span class="badge aws">AWS</span></td>
+          <td>Training</td>
+          <td>~3.5× vs. Trainium1</td>
+          <td>LLM fine-tuning, pre-training</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+        <tr>
+          <td><strong>Inferentia3</strong></td>
+          <td><span class="badge aws">AWS</span></td>
+          <td>Inference</td>
+          <td>~4× vs. Inf2</td>
+          <td>Low-latency inference</td>
+          <td><span class="badge med">Preview</span></td>
+        </tr>
+        <tr>
+          <td><strong>Maia 2</strong></td>
+          <td><span class="badge azure">Azure</span></td>
+          <td>Training</td>
+          <td>Undisclosed vs. H100</td>
+          <td>Internal OpenAI training</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+        <tr>
+          <td><strong>Cobalt 100</strong></td>
+          <td><span class="badge azure">Azure</span></td>
+          <td>CPU / Inference</td>
+          <td>40% perf gain vs. comparable</td>
+          <td>General workloads + inference</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+        <tr>
+          <td><strong>TPU v5e</strong></td>
+          <td><span class="badge gcp">GCP</span></td>
+          <td>Training + Inference</td>
+          <td>2× v4 performance/watt</td>
+          <td>Gemini training, medium models</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+        <tr>
+          <td><strong>TPU v5p</strong></td>
+          <td><span class="badge gcp">GCP</span></td>
+          <td>Training (large)</td>
+          <td>~2.8× v4p performance</td>
+          <td>Frontier model training</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+        <tr>
+          <td><strong>Axion (ARM)</strong></td>
+          <td><span class="badge gcp">GCP</span></td>
+          <td>CPU / Inference</td>
+          <td>50% better perf/watt vs. x86</td>
+          <td>Inference, general compute</td>
+          <td><span class="badge high">GA 2024</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>The Custom Silicon Investment Thesis</strong>
+    <p>Custom silicon is primarily a cost play, not a performance play. AWS estimates Trainium is 40–50% cheaper than equivalent H100 compute for training. At their scale, this matters enormously. But NVIDIA still dominates frontier model training — custom chips currently serve inference and fine-tuning where workloads are more predictable. The key watch: if a hyperscaler's custom chip reaches training parity with H100, it changes NVIDIA's competitive positioning materially.</p>
+  </div>
+
+  <h2>Race Timeline: Key Inflection Points</h2>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">2022</div>
+      <div class="tl-body">
+        <h4>ChatGPT Triggers the Arms Race</h4>
+        <p>ChatGPT launches November 2022. Microsoft announces OpenAI partnership extension ($10B). Google declares "code red." AWS accelerates Bedrock development. The race begins in earnest.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2023</div>
+      <div class="tl-body">
+        <h4>Capacity Constraints & GPU Shortages</h4>
+        <p>H100 lead times reach 52+ weeks. Azure AI growth exceeds capacity constraints — MSFT explicitly cites supply as the binding limit. Google accelerates TPU deployment. AWS announces Trainium2. Every major enterprise AI project requires hyperscaler partnership to access compute.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2024</div>
+      <div class="tl-body">
+        <h4>Capex Acceleration + Custom Silicon GA</h4>
+        <p>All three announce $70–80B+ capex plans. NVIDIA Blackwell (H200/B100/B200) launches. TPU v5, Trainium2, Maia 2 all reach general availability. Azure AI Foundry launched. AWS announces $4B Anthropic investment. GCP hits $43B annual run rate with first meaningful AI ARR disclosure.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2025</div>
+      <div class="tl-body">
+        <h4>Supply Normalization + Inference Economics Shift</h4>
+        <p>GPU supply expected to normalize as TSMC capacity expands. Inference begins to dominate over training as the primary cost driver. Competition shifts from access to cost efficiency. Azure AI Foundry agents, AWS multi-agent orchestration, GCP Gemini agents all launch.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2026+</div>
+      <div class="tl-body">
+        <h4>Inference Commoditization & Differentiation Emerges</h4>
+        <p>Foundation model APIs become commoditized — price/performance converges. Winners differentiate on: data integration, enterprise workflow integration, agentic orchestration, compliance/sovereignty, and ecosystem lock-in. The infrastructure race gives way to the application layer battle.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Market Share & Competitive Dynamics</h2>
+
+  <div class="math-block">
+<span class="section">Cloud AI Market Share Estimates (2024–2025)</span>
+<span class="comment">// Overall Cloud IaaS/PaaS market share (Gartner, 2024 est.)</span>
+AWS:    ~31% overall cloud market share (declining slowly)
+Azure:  ~25% overall cloud market share (gaining)
+GCP:    ~11% overall cloud market share (gaining fastest %)
+Other:  ~33% (Alibaba, Oracle, IBM, etc.)
+
+<span class="comment">// AI-specific workload share (harder to measure, Semianalysis est.)</span>
+Azure:  ~35–40% AI workload share (OpenAI halo effect)
+AWS:    ~30–35% AI workload share (large enterprise base)
+GCP:    ~20–25% AI workload share (gaining)
+
+<span class="comment">// Key dynamic: AI share ≠ overall cloud share</span>
+Azure outperforms its overall market share on AI workloads
+GCP outperforms its overall market share on AI workloads
+AWS at risk of underperforming if OpenAI/Gemini continue to win models
+
+<span class="section">Revenue Growth Signals</span>
+Azure AI:    ~33% of Azure growth attributable to AI (FY2025 guidance)
+GCP AI:      "AI revenue on an annual run rate of several billion $" (2025)
+AWS AI:      "multi-billion dollar annual revenue run rate, growing 3× YoY"
+<span class="result">Key Insight: AI ARR is growing faster than overall cloud at all three hyperscalers</span>
+  </div>
+
+  <h2>Who Wins? The Investment Framework</h2>
+  <p>Investors need a framework for assessing hyperscaler AI positioning. The question is not "who wins AI" — all three will generate substantial AI revenue. The question is which benefits most on a margin-adjusted, risk-adjusted basis from the AI buildout.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Dimension</th><th>AWS Advantage</th><th>Azure Advantage</th><th>GCP Advantage</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Model Access</strong></td>
+          <td>Multi-model (Bedrock)</td>
+          <td>OpenAI exclusivity (GPT-4o)</td>
+          <td>Gemini 1.5 Pro/Ultra</td>
+          <td><span class="badge azure">Azure</span></td>
+        </tr>
+        <tr>
+          <td><strong>Enterprise Sales</strong></td>
+          <td>Broad SMB+Enterprise</td>
+          <td>M365 integration</td>
+          <td>Google Workspace</td>
+          <td><span class="badge azure">Azure</span></td>
+        </tr>
+        <tr>
+          <td><strong>Cost Efficiency</strong></td>
+          <td>Trainium2 (40–50% cheaper)</td>
+          <td>Maia 2 (internal use)</td>
+          <td>TPU v5 (best-in-class/watt)</td>
+          <td><span class="badge gcp">GCP</span></td>
+        </tr>
+        <tr>
+          <td><strong>Data/Search Moat</strong></td>
+          <td>S3 data gravity</td>
+          <td>GitHub Copilot data</td>
+          <td>Search + YouTube</td>
+          <td><span class="badge gcp">GCP</span></td>
+        </tr>
+        <tr>
+          <td><strong>Existing Revenue Base</strong></td>
+          <td>$107B, 37% margin</td>
+          <td>$135B (Intell. Cloud), 45% margin</td>
+          <td>$43B, 17% margin (improving)</td>
+          <td><span class="badge azure">Azure</span></td>
+        </tr>
+        <tr>
+          <td><strong>AI Upside Leverage</strong></td>
+          <td>Low — already dominant</td>
+          <td>Medium — Copilot attach</td>
+          <td>High — small base, AI-native</td>
+          <td><span class="badge gcp">GCP</span></td>
+        </tr>
+        <tr>
+          <td><strong>Risk Profile</strong></td>
+          <td>Lowest (diversified)</td>
+          <td>Medium (OpenAI dependency)</td>
+          <td>Medium (margin expansion needed)</td>
+          <td><span class="badge aws">AWS</span></td>
+        </tr>
+        <tr>
+          <td><strong>Margin Expansion Story</strong></td>
+          <td>Mature (already 37%+)</td>
+          <td>Strong (AI/Copilot leverage)</td>
+          <td>Best (17% → 30%+ pathway)</td>
+          <td><span class="badge gcp">GCP</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>🟠 AWS Bull Case</h4>
+      <p style="font-size:13px;">Customer choice strategy wins as enterprises resist lock-in. Trainium economics enable lowest-cost AI compute. Bedrock becomes the multi-model enterprise standard. $107B base + AI attach = massive FCF generation.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔵 Azure Bull Case</h4>
+      <p style="font-size:13px;">M365 Copilot reaches 20%+ attach rate (vs. 5–8% today) → $25B+ incremental ARR. OpenAI models continue to lead frontier benchmarks. GitHub Copilot reaches 20M+ developers. Azure AI Foundry becomes enterprise standard.</p>
+    </div>
+    <div class="info-card">
+      <h4>🔵 GCP Bull Case</h4>
+      <p style="font-size:13px;">Smallest AI base → highest growth rate. TPU cost efficiency enables margin expansion to 25–30% by 2027. Gemini 2.0+ achieves frontier parity. Google Workspace AI monetization begins. AlphaFold/DeepMind IP creates unique vertical moats.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Key Risk to Watch: OpenAI Restructuring</strong>
+    <p>Microsoft's AI bull case is heavily predicated on the OpenAI relationship. As OpenAI restructures from non-profit to capped-profit to for-profit, the exclusivity and preferential pricing that Azure currently enjoys may come under pressure. Any loosening of the Azure-OpenAI exclusivity (e.g., OpenAI models on AWS/GCP) would be a significant negative for Microsoft's AI differentiation.</p>
+  </div>
+
+  <h2>The Second-Order Winners</h2>
+  <p>Beyond the three hyperscalers, the AI infrastructure race creates substantial value for infrastructure enablers. These companies benefit from the capex spend regardless of which hyperscaler wins market share.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Companies</th><th>Exposure</th><th>Investment Thesis</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GPU / Silicon</strong></td>
+          <td>NVIDIA, AMD, Intel</td>
+          <td>Direct</td>
+          <td>Every dollar of AI capex is ~40–70% GPU spend</td>
+        </tr>
+        <tr>
+          <td><strong>Networking</strong></td>
+          <td>Broadcom, Marvell, Arista</td>
+          <td>High</td>
+          <td>AI clusters need 8–16× more bandwidth per node than standard cloud</td>
+        </tr>
+        <tr>
+          <td><strong>Power</strong></td>
+          <td>Eaton, Vertiv, Schneider Electric</td>
+          <td>High</td>
+          <td>AI data centers consume 5–10× more power per sq ft than standard</td>
+        </tr>
+        <tr>
+          <td><strong>Data Center REITs</strong></td>
+          <td>Equinix, Digital Realty, Iron Mountain</td>
+          <td>Medium-High</td>
+          <td>Hyperscalers lease colocation; AI demand driving 10GW+ new capacity need</td>
+        </tr>
+        <tr>
+          <td><strong>Cooling</strong></td>
+          <td>Vertiv, Rittal, CoolIT</td>
+          <td>High</td>
+          <td>Liquid cooling mandatory for GPU clusters — new market creation</td>
+        </tr>
+        <tr>
+          <td><strong>Grid / Utilities</strong></td>
+          <td>NextEra, Constellation, Vistra</td>
+          <td>Growing</td>
+          <td>AI data centers driving unprecedented utility load growth in key markets</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="math-block">
+<span class="section">Investment Thesis Summary: The Hyperscaler Race</span>
+<span class="comment">// Core conviction framework</span>
+
+1. ALL THREE HYPERSCALERS WIN — AI increases total cloud TAM
+   → "Rising tide" dynamic: AI workloads are NEW spend, not migration
+   → Total cloud market grows faster with AI than without
+
+2. AZURE has highest near-term AI revenue visibility
+   → Copilot attach rate is the single most important signal to watch
+   → Every 1% of M365 attach = ~$1.25B in incremental annual ARR
+
+3. GCP has highest margin expansion potential
+   → Operating from 17% → 30%+ margin trajectory if AI scales
+   → TPU cost advantage is structural, not cyclical
+
+4. AWS has the lowest execution risk
+   → $107B base, 37% margins, diversified AI strategy
+   → Trainium economics could become a meaningful cost moat
+
+5. SECOND-ORDER PLAYS are cleaner bets
+   → NVIDIA, power infra, networking benefit from ALL hyperscalers winning
+   → Less binary than "which hyperscaler wins AI"
+
+<span class="result">Watch: Azure Copilot attach rate (quarterly M365 disclosures) as the cleanest real-time signal</span>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <a href="module-08-cloud-infrastructure.html">← Module 8 Hub</a>
+    <a href="module-8-2-gpu-economics.html" class="next">8.2 GPU Economics →</a>
+  </div>
+
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

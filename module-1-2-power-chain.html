@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.2: The Power Delivery Chain | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0066ff;--cyan:#00ffff;--bg:#0c0c0f;--bg2:#111116;--card:#15151a;--border:#232329;--t1:#ebebf0;--t2:#8f8fa8;--t3:#52526a;--green:#00e87a;--yellow:#f5c842;--red:#ff4f4f;--orange:#ff8c42;--purple:#9b6dff;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.75;}
+nav{position:fixed;top:0;inset-inline:0;z-index:999;height:56px;background:rgba(12,12,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 52px;}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:22px;list-style:none;}
+.nav-links a{color:var(--t3);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-pill{font-size:12px;color:var(--t3);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;}
+/* Breadcrumb */
+.breadcrumb{margin-top:56px;padding:14px 52px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t3);}
+.breadcrumb a{color:var(--t3);text-decoration:none;transition:color .2s;}
+.breadcrumb a:hover{color:var(--t1);}
+.breadcrumb span{color:var(--t2);}
+/* Hero */
+.hero{padding:64px 80px 60px;background:linear-gradient(155deg,var(--bg) 0%,#080d1a 45%,#060b14 65%,var(--bg) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;right:-80px;width:700px;height:700px;background:radial-gradient(circle,rgba(0,102,255,.08) 0%,transparent 62%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:25%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,255,255,.025) 0%,transparent 60%);pointer-events:none;}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.28);color:#7aabff;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:22px;}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:46px;font-weight:700;line-height:1.08;margin-bottom:18px;max-width:720px;background:linear-gradient(130deg,#fff 25%,#9dbfff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:17px;color:var(--t2);max-width:620px;line-height:1.7;margin-bottom:40px;}
+.hero-kpi{display:flex;gap:44px;}
+.kpi{display:flex;flex-direction:column;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--cyan);line-height:1;margin-bottom:5px;}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.3px;}
+/* Layout */
+.wrap{max-width:1080px;margin:0 auto;padding:68px 44px 80px;}
+.sec{margin-bottom:84px;}
+.sec-hd{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.sec-n{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;min-width:50px;}
+.sec h2{font-family:'Space Grotesk',sans-serif;font-size:27px;font-weight:700;color:var(--t1);}
+.sec p{color:var(--t2);font-size:15.5px;margin-bottom:18px;}
+.sec p:last-child{margin-bottom:0;}
+.sec h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--t1);margin:30px 0 12px;}
+/* Grids */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.sc-n{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:5px;}
+.sc-d{font-size:12px;color:var(--t3);line-height:1.5;}
+.cb{color:var(--blue);}.cc{color:var(--cyan);}.cg{color:var(--green);}.cy{color:var(--yellow);}.cr{color:var(--red);}.co{color:var(--orange);}.cp{color:var(--purple);}
+/* Callouts */
+.callout{border-left:3px solid var(--cyan);background:rgba(0,255,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px;}
+.callout p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-orange{border-left:3px solid var(--orange);background:rgba(255,140,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-orange .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}
+.callout-orange p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-y{border-left:3px solid var(--yellow);background:rgba(245,200,66,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-y .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+.callout-y p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+.callout-p{border-left:3px solid var(--purple);background:rgba(155,109,255,.04);border-radius:0 8px 8px 0;padding:18px 22px;margin:22px 0;}
+.callout-p .ct{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:7px;}
+.callout-p p{font-size:14.5px;color:var(--t2);margin-bottom:0!important;}
+/* Diagrams */
+.dbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin:28px 0;overflow-x:auto;}
+.dtit{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.dsub{font-size:12px;color:var(--t3);margin-bottom:20px;}
+.dbox svg{max-width:100%;display:block;}
+/* Cards */
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.ccard h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:10px;}
+.ccard p{font-size:14px;color:var(--t2);margin-bottom:0!important;}
+.ccard ul{font-size:14px;color:var(--t2);padding-left:18px;line-height:1.8;}
+/* Math / code blocks */
+.math{background:#0d0d11;border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:13.5px;overflow-x:auto;}
+.math .eq{color:#c8c8f0;line-height:2.1;}
+.math .comment{color:var(--t3);font-size:12px;}
+/* Table */
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0;}
+.dt th{text-align:left;padding:11px 14px;background:#0f0f13;color:var(--t3);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.dt td{padding:11px 14px;border-bottom:1px solid #1a1a20;color:var(--t2);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(0,232,122,.12);color:var(--green);}
+.by{background:rgba(245,200,66,.12);color:var(--yellow);}
+.br{background:rgba(255,79,79,.12);color:var(--red);}
+.bb{background:rgba(0,102,255,.12);color:#7aabff;}
+/* Highlight box */
+.hbox{background:rgba(155,109,255,.06);border:1px solid rgba(155,109,255,.22);border-radius:10px;padding:22px 26px;margin:24px 0;}
+.hbox .ht{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:8px;letter-spacing:.5px;}
+.hbox p{font-size:14.5px;color:var(--t2);margin-bottom:0;}
+/* Investor section */
+.inv{background:linear-gradient(135deg,rgba(0,255,255,.035),rgba(0,102,255,.05));border:1px solid rgba(0,255,255,.14);border-radius:14px;padding:40px 44px;margin:64px 0 40px;}
+.inv h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+.inv .inv-sub{font-size:15px;color:var(--t2);margin-bottom:30px;line-height:1.65;}
+.inv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.ic{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.ic-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.ico{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.ico:last-child{border-bottom:none;}
+.ico-n{font-size:14px;color:var(--t1);}
+.ico-t{font-size:12px;font-family:'Space Grotesk',sans-serif;color:var(--t3);font-weight:600;}
+/* Takeaways */
+.tbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:38px 40px;margin-bottom:64px;}
+.tbox h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:26px;}
+.tk{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #1c1c22;}
+.tk:last-child{border-bottom:none;padding-bottom:0;}
+.tkn{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--blue);min-width:32px;padding-top:1px;}
+.tkb{font-size:15px;color:var(--t2);line-height:1.65;}
+.tkb strong{color:var(--t1);font-weight:600;}
+/* Footer nav */
+.mod-nav{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 52px;display:flex;justify-content:space-between;align-items:center;}
+.mn-link{text-decoration:none;font-size:14px;color:var(--t3);transition:color .2s;}
+.mn-link:hover{color:var(--t1);}
+.mn-link strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--t1);margin-bottom:3px;}
+footer{border-top:1px solid var(--border);padding:32px 80px;display:flex;justify-content:space-between;align-items:center;}
+.ft-brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.ft-nav{display:flex;gap:22px;list-style:none;}
+.ft-nav a{color:var(--t3);text-decoration:none;font-size:13px;transition:color .2s;}
+.ft-nav a:hover{color:var(--t1);}
+.ft-copy{font-size:12px;color:var(--t3);}
+/* Labels */
+.label-sm{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.lbl-blue{color:var(--blue);}.lbl-cyan{color:var(--cyan);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a2a35;border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--blue);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-brand" style="text-decoration:none">The AI Stack</a>
+  <ul class="nav-links">
+    <li><a href="#transmission">Transmission</a></li>
+    <li><a href="#substation">Substation</a></li>
+    <li><a href="#ups">UPS Systems</a></li>
+    <li><a href="#pdu">Distribution</a></li>
+    <li><a href="#losses">Losses</a></li>
+    <li><a href="#moat">Grid Moat</a></li>
+  </ul>
+  <div class="nav-pill">Module 1.2</div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="module-01-energy.html">Module 1: Energy &amp; Power</a>
+  <span>›</span>
+  <span style="color:var(--t1);">1.2 — The Power Delivery Chain</span>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">⚡ Sub-Module 1.2 &mdash; The AI Stack</div>
+  <h1>The Power Delivery Chain</h1>
+  <p class="hero-sub">Before a single computation occurs, electricity travels hundreds of miles through a cascade of transformation, conditioning, and distribution infrastructure. Every step costs efficiency — and every bottleneck is a business opportunity.</p>
+  <div class="hero-kpi">
+    <div class="kpi"><span class="kpi-val">77–83%</span><span class="kpi-lbl">Grid-to-GPU chain efficiency</span></div>
+    <div class="kpi"><span class="kpi-val">3–7 yrs</span><span class="kpi-lbl">Grid interconnection queue, major US markets</span></div>
+    <div class="kpi"><span class="kpi-val">$20–80M</span><span class="kpi-lbl">Cost of a new 100 MW substation connection</span></div>
+    <div class="kpi"><span class="kpi-val">6 stages</span><span class="kpi-lbl">Power transformation steps, generation to chip</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ SECTION 1: OVERVIEW ══ -->
+<div class="sec" id="overview">
+  <div class="sec-hd"><span class="sec-n">1.2.1</span><h2>The Full Chain: An Overview</h2></div>
+  <p>When a hyperscaler builds a new AI data center, the single most critical constraint is not land, labor, or construction materials — it is the availability of reliable, affordable electricity at scale. To understand why, you need to understand the remarkable journey that electricity takes before it powers a GPU. From the moment current is generated at a power plant to the moment it executes a matrix multiplication, electricity passes through at least six distinct transformation stages, each of which introduces losses, adds capital cost, and presents potential points of failure.</p>
+  <p>The chain runs: <strong>Generation → Transmission (HV AC) → Substation (step-down) → Medium-Voltage Campus Distribution → UPS &amp; Battery Systems → Power Distribution Units (PDUs) → Server Power Supplies (PSUs) → GPU voltage regulators (VRMs)</strong>. The laws of thermodynamics ensure that every conversion loses some fraction of the input energy to heat. The cumulative effect is significant: for every 100 watts drawn from the grid, roughly 77–83 watts reach the GPU die itself. The other 17–23 watts heat the electrical infrastructure.</p>
+  <p>For investors and operators, the chain is not just a technical curiosity — it is the primary determinant of data center construction timelines, capital requirements, operating costs, and competitive moats. A company that understood this chain and acted early to secure grid connections holds an advantage that cannot be bought at any price today in the most constrained markets.</p>
+
+  <div class="dbox">
+    <div class="dtit">The AI Data Center Power Chain — Complete Overview</div>
+    <div class="dsub">Six stages from generation to compute — with voltage levels, equipment, and approximate cumulative efficiency</div>
+    <svg viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="980" height="300" fill="#15151a" rx="8"/>
+      <defs>
+        <marker id="arr1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0066ff"/></marker>
+        <marker id="arr2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00ccee"/></marker>
+        <marker id="arr3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00ffff"/></marker>
+      </defs>
+      <!-- Stage boxes: w=118, h=64, y=50 -->
+      <!-- x positions: 18, 158, 298, 438, 578, 718, 858 (but 6 stages fit in 980) -->
+      <!-- Let's use: 18, 168, 318, 468, 618, 768; w=128, gap=22 -->
+      <!-- Stage 1: Generation -->
+      <rect x="18" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="77" y="73" text-anchor="middle" fill="#7aabff" font-size="22">⚡</text>
+      <text x="77" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">Generation</text>
+      <text x="77" y="130" text-anchor="middle" fill="#52526a" font-size="10">15–25 kV AC</text>
+      <text x="77" y="145" text-anchor="middle" fill="#00e87a" font-size="10" font-weight="600">Baseline 100%</text>
+      <!-- Stage 2: Transmission -->
+      <rect x="168" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="227" y="73" text-anchor="middle" fill="#7aabff" font-size="22">🗼</text>
+      <text x="227" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">Transmission</text>
+      <text x="227" y="130" text-anchor="middle" fill="#52526a" font-size="10">115–765 kV HVAC</text>
+      <text x="227" y="145" text-anchor="middle" fill="#00e87a" font-size="10" font-weight="600">~98–99% eff.</text>
+      <!-- Stage 3: Substation -->
+      <rect x="318" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="377" y="73" text-anchor="middle" fill="#7aabff" font-size="22">🔌</text>
+      <text x="377" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">Substation</text>
+      <text x="377" y="130" text-anchor="middle" fill="#52526a" font-size="10">13–69 kV step-down</text>
+      <text x="377" y="145" text-anchor="middle" fill="#00e87a" font-size="10" font-weight="600">~98–99% eff.</text>
+      <!-- Stage 4: UPS + Generators -->
+      <rect x="468" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="527" y="73" text-anchor="middle" fill="#7aabff" font-size="22">🔋</text>
+      <text x="527" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">UPS / Backup</text>
+      <text x="527" y="130" text-anchor="middle" fill="#52526a" font-size="10">AC/DC/AC conversion</text>
+      <text x="527" y="145" text-anchor="middle" fill="#f5c842" font-size="10" font-weight="600">~93–97% eff.</text>
+      <!-- Stage 5: PDU -->
+      <rect x="618" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="677" y="73" text-anchor="middle" fill="#00ccee" font-size="22">📦</text>
+      <text x="677" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">PDU</text>
+      <text x="677" y="130" text-anchor="middle" fill="#52526a" font-size="10">208–480 V dist.</text>
+      <text x="677" y="145" text-anchor="middle" fill="#00e87a" font-size="10" font-weight="600">~97–99% eff.</text>
+      <!-- Stage 6: PSU/VRM -->
+      <rect x="768" y="50" width="118" height="64" rx="8" fill="#0a1628" stroke="#00ffff" stroke-width="1.5"/>
+      <text x="827" y="73" text-anchor="middle" fill="#00ffff" font-size="22">🖥</text>
+      <text x="827" y="92" text-anchor="middle" fill="#ebebf0" font-size="11" font-weight="700">PSU + VRM</text>
+      <text x="827" y="130" text-anchor="middle" fill="#52526a" font-size="10">12 V → 0.7–1.8 V</text>
+      <text x="827" y="145" text-anchor="middle" fill="#f5c842" font-size="10" font-weight="600">~88–93% eff.</text>
+      <!-- Arrows -->
+      <line x1="138" y1="82" x2="166" y2="82" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="288" y1="82" x2="316" y2="82" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="438" y1="82" x2="466" y2="82" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="588" y1="82" x2="616" y2="82" stroke="#0066ff" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="738" y1="82" x2="766" y2="82" stroke="#00ccee" stroke-width="2" marker-end="url(#arr2)"/>
+      <!-- Cumulative efficiency bar -->
+      <text x="18" y="190" fill="#52526a" font-size="11">Cumulative chain efficiency (grid → chip):</text>
+      <rect x="18" y="200" width="870" height="12" rx="6" fill="#1a1a22"/>
+      <rect x="18" y="200" width="696" height="12" rx="6" fill="url(#effgrad)"/>
+      <defs>
+        <linearGradient id="effgrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#00e87a"/>
+          <stop offset="80%" stop-color="#f5c842"/>
+          <stop offset="100%" stop-color="#ff8c42"/>
+        </linearGradient>
+      </defs>
+      <text x="720" y="211" fill="#f5c842" font-size="11" font-weight="700">~80% arrives at GPU</text>
+      <!-- Stage efficiency labels below bar -->
+      <text x="77"  y="240" text-anchor="middle" fill="#52526a" font-size="10">100%</text>
+      <text x="227" y="240" text-anchor="middle" fill="#00e87a" font-size="10">98–99%</text>
+      <text x="377" y="240" text-anchor="middle" fill="#00e87a" font-size="10">97–98%</text>
+      <text x="527" y="240" text-anchor="middle" fill="#f5c842" font-size="10">94–95%</text>
+      <text x="677" y="240" text-anchor="middle" fill="#f5c842" font-size="10">92–94%</text>
+      <text x="827" y="240" text-anchor="middle" fill="#f5c842" font-size="10">80–83%</text>
+      <text x="490" y="275" text-anchor="middle" fill="#52526a" font-size="11">Net cumulative: each stage's efficiency multiplies; losses are irreversible heat. A 1 GW data center campus draws ~1.2–1.3 GW from the grid.</text>
+    </svg>
+  </div>
+
+  <div class="callout-y">
+    <div class="ct">The 20% You Never See</div>
+    <p>For every 1,000 megawatts of AI compute capacity, a data center operator must contract for roughly 1,200–1,300 MW of grid power. That invisible 20% overhead is entirely real infrastructure cost — transformers, UPS systems, cable, switchgear — that must be paid for, maintained, and cooled. It also means every efficiency improvement in the power chain has a multiplier effect on operating costs at scale.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: TRANSMISSION ══ -->
+<div class="sec" id="transmission">
+  <div class="sec-hd"><span class="sec-n">1.2.2</span><h2>High-Voltage Transmission: The Grid Backbone</h2></div>
+  <p>Electricity leaves a power plant at relatively low voltage — typically 15,000–25,000 volts AC — and is immediately stepped up to high voltage by a generator step-up (GSU) transformer for transmission. Modern transmission lines operate at 115 kV, 230 kV, 345 kV, 500 kV, or 765 kV AC, with the highest voltages used for very long-distance "bulk" transmission. Higher voltage reduces the current for a given power level (P = V × I), which dramatically reduces resistive losses in the wire (P_loss = I² × R). A 765 kV line can carry the same power with 44× less loss than a 115 kV line of equal resistance.</p>
+  <p>The US transmission grid is divided into three major interconnections: the Eastern Interconnection, the Western Interconnection, and the Texas grid (ERCOT). These operate largely independently — power cannot flow freely between them — which has significant implications for AI data center location. The constraints of a local grid are not ameliorated by having surplus power elsewhere in the country. Northern Virginia's power shortage is real even if Nevada utilities have excess capacity.</p>
+  <h3>HVDC: The Long-Distance Alternative</h3>
+  <p>High-Voltage Direct Current (HVDC) transmission is increasingly used for very long-distance or subsea power delivery. HVDC lines have no reactive power losses, making them more efficient than AC for distances over ~500 miles. Several proposed HVDC projects specifically targeting AI-driven data center demand have been announced, including lines designed to carry wind power from the Midwest to Eastern data center clusters. HVDC requires expensive converter stations at each end — typically $250–500M each — but the efficiency advantages over long distances justify the investment at multi-gigawatt scale.</p>
+
+  <div class="dbox">
+    <div class="dtit">AC Transmission Voltage Levels — Use Cases &amp; Power Capacity</div>
+    <div class="dsub">Standard North American transmission voltages with typical power capacity and primary application</div>
+    <table class="dt">
+      <thead><tr><th>Voltage Class</th><th>Typical Capacity</th><th>Line Loss / 100 miles</th><th>Primary Use</th><th>Data Center Relevance</th></tr></thead>
+      <tbody>
+        <tr><td><strong>115 kV</strong></td><td>50–200 MW</td><td>~2–4%</td><td>Sub-transmission, local distribution</td><td>Final delivery to campus substation</td></tr>
+        <tr><td><strong>230 kV</strong></td><td>200–600 MW</td><td>~1–2%</td><td>Regional bulk transfer</td><td>Large campus or multi-campus feeds</td></tr>
+        <tr><td><strong>345 kV</strong></td><td>600–1,500 MW</td><td>~0.5–1%</td><td>Inter-regional bulk power</td><td>Hyperscale campus (500 MW+)</td></tr>
+        <tr><td><strong>500 kV</strong></td><td>1,000–3,000 MW</td><td>~0.3–0.6%</td><td>Long-distance bulk power</td><td>Nuclear/large renewables to DCs</td></tr>
+        <tr><td><strong>765 kV</strong></td><td>2,000–5,000 MW</td><td>~0.15–0.3%</td><td>Ultra-high voltage backbone</td><td>Future AI campus clusters (GW scale)</td></tr>
+        <tr><td><strong>HVDC ±500 kV</strong></td><td>2,000–3,000 MW per pole</td><td>~0.2–0.4% / 100mi</td><td>Very long distance (&gt;500 mi)</td><td>Midwest wind → East Coast DCs</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Grid Stability and Frequency</h3>
+  <p>The North American grid operates at 60 Hz AC. Maintaining precisely 60 Hz is essential — frequency deviations indicate imbalance between generation and load. Large data centers drawing 100–500 MW represent non-trivial grid loads; a sudden shutdown (e.g., a facility-level emergency) can cause local frequency disturbances. Grid operators require large customers to follow specific interconnection standards (IEEE 1547, NERC reliability standards) governing how they can connect, disconnect, and modulate their load. This is why every major data center has carefully engineered "shedding" protocols — the ability to rapidly reduce or disconnect load in coordination with grid operators.</p>
+  <div class="callout">
+    <div class="ct">Frequency Regulation as a Revenue Source</div>
+    <p>Some large energy consumers are beginning to offer "demand response" and frequency regulation services to grid operators — essentially agreeing to reduce consumption on short notice in exchange for payments. Forward-thinking hyperscalers are exploring whether AI training workloads could be made "interruptible" in ways that allow them to earn grid stability payments, partially offsetting energy costs while also helping stabilize the grid.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: SUBSTATION ══ -->
+<div class="sec" id="substation">
+  <div class="sec-hd"><span class="sec-n">1.2.3</span><h2>The Substation: Infrastructure Bottleneck &amp; Capital Moat</h2></div>
+  <p>The point at which the transmission grid "hands off" to the data center is the substation — a collection of transformers, circuit breakers, disconnect switches, and protective relaying equipment that steps voltage down from transmission levels (typically 115–345 kV) to "distribution" or "subtransmission" voltage (typically 13.8–69 kV) suitable for on-campus routing. For most AI data centers, a dedicated or shared utility substation is located either on or immediately adjacent to the campus property.</p>
+  <p>Substations are among the most capital-intensive and time-consuming elements of data center infrastructure to build or expand. A new substation serving a 100 MW data center typically costs $20–80 million and requires 18–36 months to design, procure equipment for, and install. The main transformers themselves — large oil-filled units that can weigh 100+ tons — have lead times of 18–24 months from US manufacturers and 12–18 months from international suppliers. This transformer shortage has become a genuine constraint on new data center development, with some projects reporting 2–3 year waits for critical equipment.</p>
+
+  <div class="dbox">
+    <div class="dtit">Substation Anatomy — Key Equipment for an AI Data Center Campus</div>
+    <div class="dsub">A 100–200 MW AI campus substation: components, function, and approximate cost contribution</div>
+    <svg viewBox="0 0 940 280" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="940" height="280" fill="#15151a" rx="8"/>
+      <!-- Utility side (left) -->
+      <rect x="20" y="20" width="130" height="240" rx="8" fill="#0d1118" stroke="#0066ff" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="85" y="40" text-anchor="middle" fill="#0066ff" font-size="11" font-weight="700">UTILITY SIDE</text>
+      <rect x="35" y="52" width="100" height="32" rx="6" fill="#0a1628" stroke="#0066ff" stroke-width="1"/>
+      <text x="85" y="72" text-anchor="middle" fill="#7aabff" font-size="11">Transmission Line</text>
+      <text x="85" y="84" text-anchor="middle" fill="#52526a" font-size="10">115–345 kV</text>
+      <rect x="35" y="102" width="100" height="36" rx="6" fill="#0a1628" stroke="#0066ff" stroke-width="1"/>
+      <text x="85" y="124" text-anchor="middle" fill="#7aabff" font-size="11">HV Disconnect</text>
+      <text x="85" y="136" text-anchor="middle" fill="#52526a" font-size="10">+ Surge Arresters</text>
+      <text x="85" y="220" text-anchor="middle" fill="#52526a" font-size="10" font-style="italic">Utility-owned</text>
+      <!-- Main transformer -->
+      <rect x="200" y="60" width="160" height="120" rx="10" fill="#0a1020" stroke="#00ccee" stroke-width="2"/>
+      <text x="280" y="85" text-anchor="middle" fill="#00ccee" font-size="13" font-weight="700">🔌 Main Power</text>
+      <text x="280" y="102" text-anchor="middle" fill="#00ccee" font-size="13" font-weight="700">Transformer</text>
+      <text x="280" y="122" text-anchor="middle" fill="#8f8fa8" font-size="11">(GSU or Step-Down)</text>
+      <text x="280" y="140" text-anchor="middle" fill="#52526a" font-size="11">115 kV → 13.8–34.5 kV</text>
+      <text x="280" y="158" text-anchor="middle" fill="#f5c842" font-size="10">Lead time: 18–24 months</text>
+      <text x="280" y="196" text-anchor="middle" fill="#52526a" font-size="10">Cost: $3–15M per unit</text>
+      <text x="280" y="210" text-anchor="middle" fill="#52526a" font-size="10">Weight: 50–200 tons</text>
+      <!-- Customer side -->
+      <rect x="420" y="20" width="500" height="240" rx="8" fill="#0d110f" stroke="#00e87a" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="670" y="40" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="700">CUSTOMER / DATA CENTER SIDE</text>
+      <!-- Circuit Breakers -->
+      <rect x="440" y="55" width="110" height="60" rx="6" fill="#0f1a0f" stroke="#00e87a" stroke-width="1"/>
+      <text x="495" y="78" text-anchor="middle" fill="#00e87a" font-size="11">Medium-Voltage</text>
+      <text x="495" y="93" text-anchor="middle" fill="#00e87a" font-size="11">Switchgear</text>
+      <text x="495" y="108" text-anchor="middle" fill="#52526a" font-size="10">13.8 kV Circuit Breakers</text>
+      <!-- Bus -->
+      <rect x="440" y="135" width="110" height="45" rx="6" fill="#0f1a0f" stroke="#00e87a" stroke-width="1"/>
+      <text x="495" y="156" text-anchor="middle" fill="#00e87a" font-size="11">Bus / Ring Main</text>
+      <text x="495" y="171" text-anchor="middle" fill="#52526a" font-size="10">N+1 or 2N redundancy</text>
+      <!-- Metering -->
+      <rect x="440" y="200" width="110" height="45" rx="6" fill="#0f1a0f" stroke="#52526a" stroke-width="1"/>
+      <text x="495" y="221" text-anchor="middle" fill="#8f8fa8" font-size="11">Revenue Metering</text>
+      <text x="495" y="236" text-anchor="middle" fill="#52526a" font-size="10">Billing boundary</text>
+      <!-- Building feeds -->
+      <rect x="590" y="55" width="110" height="55" rx="6" fill="#0f1a0f" stroke="#00e87a" stroke-width="1"/>
+      <text x="645" y="78" text-anchor="middle" fill="#00e87a" font-size="11">Step-Down</text>
+      <text x="645" y="93" text-anchor="middle" fill="#00e87a" font-size="11">Transformers</text>
+      <text x="645" y="108" text-anchor="middle" fill="#52526a" font-size="10">13.8 kV → 480 V</text>
+      <rect x="590" y="135" width="110" height="55" rx="6" fill="#0f1a0f" stroke="#00ccee" stroke-width="1"/>
+      <text x="645" y="158" text-anchor="middle" fill="#00ccee" font-size="11">Protective</text>
+      <text x="645" y="173" text-anchor="middle" fill="#00ccee" font-size="11">Relaying</text>
+      <text x="645" y="188" text-anchor="middle" fill="#52526a" font-size="10">SCADA-connected</text>
+      <!-- Building -->
+      <rect x="740" y="55" width="155" height="135" rx="8" fill="#0a1f15" stroke="#00ffff" stroke-width="1.5"/>
+      <text x="817" y="80" text-anchor="middle" fill="#00ffff" font-size="12" font-weight="700">Data Center</text>
+      <text x="817" y="97" text-anchor="middle" fill="#00ffff" font-size="12" font-weight="700">Campus</text>
+      <text x="817" y="120" text-anchor="middle" fill="#52526a" font-size="11">480 V → UPS</text>
+      <text x="817" y="138" text-anchor="middle" fill="#52526a" font-size="11">→ PDU → Rack</text>
+      <text x="817" y="156" text-anchor="middle" fill="#52526a" font-size="11">→ Server PSU</text>
+      <text x="817" y="178" text-anchor="middle" fill="#00e87a" font-size="10">100–500 MW load</text>
+      <!-- Arrows -->
+      <line x1="150" y1="120" x2="198" y2="120" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="362" y1="120" x2="418" y2="85" stroke="#00ccee" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="553" y1="85" x2="588" y2="85" stroke="#00e87a" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="703" y1="85" x2="738" y2="110" stroke="#00ccee" stroke-width="1.5" marker-end="url(#arr2)"/>
+    </svg>
+  </div>
+
+  <h3>Redundancy Architecture: N+1 vs. 2N</h3>
+  <p>Substation design for data centers follows specific redundancy standards that dramatically affect cost. An <strong>N+1</strong> configuration has one more unit than required for full operation — if one transformer fails, capacity is reduced but not lost. A <strong>2N</strong> configuration has full redundancy: two completely independent feed paths from the grid, each capable of supplying 100% of the load. Hyperscale AI training facilities increasingly demand 2N substations because a training run failure costs millions of dollars per hour. A 100 MW 2N substation requires two separate 100 MW grid connections — effectively doubling the grid infrastructure cost but providing the reliability required for frontier model training.</p>
+
+  <div class="g2">
+    <div class="ccard">
+      <h3>⏱ The Transformer Shortage Crisis</h3>
+      <p>As of 2024–2025, lead times for large power transformers (100+ MVA) from US manufacturers have stretched to 24–36 months, and even international suppliers report 18–24 month queues. The US has only a handful of transformer manufacturers (GE, ABB, Eaton, SPX), and global demand has surged. This transformer bottleneck is now a top-5 supply chain risk for AI data center development, cited by executives at Microsoft, Google, and Digital Realty. Companies that placed transformer orders 2+ years ago are in a meaningfully better position than those entering the market today.</p>
+    </div>
+    <div class="ccard">
+      <h3>📋 Interconnection Study Process</h3>
+      <p>Connecting to the grid requires a formal "interconnection study" process with the local utility. This involves: (1) Feasibility study — 3–6 months, $50–150K; (2) System impact study — 6–12 months, $200–500K; (3) Facilities study — 6–12 months; (4) Construction — 12–24 months. The entire process takes 2.5–5 years for a new large connection. In constrained markets like Northern Virginia and Phoenix, even the queue entry process takes months. This timeline is the single biggest limit on new AI data center supply.</p>
+    </div>
+  </div>
+
+  <div class="callout-p">
+    <div class="ct">The Grid Queue Problem — By the Numbers</div>
+    <p>The Lawrence Berkeley National Laboratory's 2024 Interconnection Queue report found over 2,600 GW of generation and storage projects waiting in interconnection queues across the US — compared to roughly 1,100 GW of current installed capacity. While generation queues differ from load interconnection queues, they reflect the same overwhelmed process. Data centers in peak markets like Northern Virginia face utility queues of 90 months (7.5 years) for new large service connections. The bottleneck is not hardware or capital — it is regulatory and engineering capacity at local utilities.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: UPS ══ -->
+<div class="sec" id="ups">
+  <div class="sec-hd"><span class="sec-n">1.2.4</span><h2>UPS Systems: Power Conditioning &amp; Backup</h2></div>
+  <p>Between the utility power feed and the computing equipment sits one of the most capital-intensive and technically sophisticated elements of data center infrastructure: the Uninterruptible Power Supply (UPS) system. The UPS serves three critical functions: (1) it provides a clean, regulated power output even when the incoming utility power is dirty or fluctuating; (2) it bridges the power gap during a utility outage while diesel generators spin up; and (3) it provides protection against short-duration power disturbances that would corrupt or crash computing hardware.</p>
+  <p>In the context of AI workloads, the UPS is especially important because a training run interruption doesn't just lose productivity — it can invalidate hours or days of checkpoint-unsaved work, requiring complete re-computation. While modern training frameworks checkpoint frequently, a mid-batch power interruption can corrupt model states in ways that require restarting from the last clean checkpoint. For a 10,000 GPU cluster at $3–4 per GPU-hour, even a 30-minute outage costs $15,000–20,000 in lost compute time, plus potential data corruption losses.</p>
+
+  <h3>UPS Topologies: Double Conversion vs. Eco Mode</h3>
+  <p>The most common UPS topology in data centers is <strong>double-conversion (online) UPS</strong>: incoming AC is converted to DC (rectifier), the DC bus is maintained by batteries, and DC is continuously converted back to clean AC (inverter) for the load. This means the computing equipment is always running from the inverter — the grid connection is effectively "invisible" to the IT load. Efficiency of double-conversion systems: typically 94–96% at full load, dropping to 88–93% at partial loads.</p>
+  <p>A more efficient alternative gaining adoption is <strong>Eco mode (or ESS — Energy Saver System)</strong>, in which the UPS normally passes utility power directly through to the load (very high efficiency, ~98–99%), switching to battery-backed inverter mode only when grid disturbances occur. The transfer to inverter mode takes 2–4 milliseconds — fast enough for modern server power supplies but potentially problematic for some legacy equipment. Hyperscalers running homogeneous, modern GPU clusters increasingly use eco-mode UPS configurations to recover 2–5% efficiency.</p>
+
+  <div class="dbox">
+    <div class="dtit">UPS System Architecture — Double Conversion (Standard Data Center)</div>
+    <div class="dsub">Power flow in normal operation vs. battery backup mode — plus the battery chemistry comparison</div>
+    <svg viewBox="0 0 940 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="940" height="240" fill="#15151a" rx="8"/>
+      <!-- Normal operation flow (top) -->
+      <text x="20" y="22" fill="#52526a" font-size="11" font-weight="700">NORMAL OPERATION (Double-Conversion)</text>
+      <!-- Blocks -->
+      <rect x="20" y="30" width="90" height="45" rx="6" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="65" y="49" text-anchor="middle" fill="#7aabff" font-size="10" font-weight="600">Utility Input</text>
+      <text x="65" y="64" text-anchor="middle" fill="#52526a" font-size="10">208–480 V AC</text>
+      <rect x="150" y="30" width="90" height="45" rx="6" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="195" y="55" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">Rectifier</text>
+      <text x="195" y="69" text-anchor="middle" fill="#52526a" font-size="10">AC → DC</text>
+      <rect x="280" y="30" width="90" height="45" rx="6" fill="#0a1020" stroke="#00ccee" stroke-width="1.5"/>
+      <text x="325" y="50" text-anchor="middle" fill="#00ccee" font-size="11" font-weight="600">DC Bus</text>
+      <text x="325" y="65" text-anchor="middle" fill="#52526a" font-size="10">480–800 V DC</text>
+      <rect x="410" y="30" width="90" height="45" rx="6" fill="#0a1628" stroke="#0066ff" stroke-width="1.5"/>
+      <text x="455" y="55" text-anchor="middle" fill="#7aabff" font-size="11" font-weight="600">Inverter</text>
+      <text x="455" y="69" text-anchor="middle" fill="#52526a" font-size="10">DC → AC</text>
+      <rect x="540" y="30" width="90" height="45" rx="6" fill="#0a1f15" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="585" y="55" text-anchor="middle" fill="#00e87a" font-size="11" font-weight="600">Clean Output</text>
+      <text x="585" y="69" text-anchor="middle" fill="#52526a" font-size="10">208–480 V AC</text>
+      <!-- Battery branch -->
+      <rect x="280" y="95" width="90" height="45" rx="6" fill="#0a1020" stroke="#f5c842" stroke-width="1.5"/>
+      <text x="325" y="115" text-anchor="middle" fill="#f5c842" font-size="11" font-weight="600">Batteries</text>
+      <text x="325" y="130" text-anchor="middle" fill="#52526a" font-size="10">VRLA or Li-ion</text>
+      <!-- Arrows normal -->
+      <line x1="112" y1="52" x2="148" y2="52" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="242" y1="52" x2="278" y2="52" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <line x1="372" y1="52" x2="408" y2="52" stroke="#00ccee" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="502" y1="52" x2="538" y2="52" stroke="#0066ff" stroke-width="2" marker-end="url(#arr1)"/>
+      <!-- Battery charge arrow -->
+      <line x1="325" y1="77" x2="325" y2="93" stroke="#f5c842" stroke-width="1.5" marker-end="url(#arr1)" stroke-dasharray="4,2"/>
+      <text x="338" y="90" fill="#f5c842" font-size="10">Trickle charge</text>
+      <!-- Battery backup arrow -->
+      <path d="M325,142 L325,155 L455,155 L455,77" stroke="#f5c842" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arr1)"/>
+      <text x="360" y="170" fill="#f5c842" font-size="10">Backup: batteries → inverter (10–15 min at full load)</text>
+      <!-- Chemistry comparison -->
+      <text x="680" y="22" fill="#52526a" font-size="11" font-weight="700">BATTERY CHEMISTRY COMPARISON</text>
+      <rect x="680" y="30" width="240" height="150" rx="8" fill="#0f0f13" stroke="#232329" stroke-width="1"/>
+      <text x="690" y="52" fill="#8f8fa8" font-size="11" font-weight="600">VRLA (Lead Acid)</text>
+      <text x="690" y="69" fill="#52526a" font-size="11">✓ Proven, inexpensive ($150–250/kWh)</text>
+      <text x="690" y="85" fill="#52526a" font-size="11">✓ Simple, low fire risk</text>
+      <text x="690" y="101" fill="#ff4f4f" font-size="11">✗ Heavy, short cycle life (300–500)</text>
+      <text x="690" y="117" fill="#ff4f4f" font-size="11">✗ Large footprint, poor temp tolerance</text>
+      <text x="690" y="140" fill="#8f8fa8" font-size="11" font-weight="600">Li-Ion (NMC/LFP)</text>
+      <text x="690" y="157" fill="#52526a" font-size="11">✓ 3–4× more energy dense</text>
+      <text x="690" y="173" fill="#52526a" font-size="11">✓ 2,000–5,000 cycle life</text>
+    </svg>
+  </div>
+
+  <h3>Generator Integration: The Diesel Backup System</h3>
+  <p>UPS batteries are not designed to power a data center indefinitely — they are designed to bridge the gap while diesel generators start up. Generator start time is typically 10–30 seconds; a UPS must hold the load for this period. Modern hyperscale facilities maintain 48–72 hours of on-site diesel fuel — enough to operate through most extended grid outages. A 100 MW facility burns approximately 8,000–10,000 gallons of diesel per hour at full load, requiring either massive on-site storage (hundreds of thousands of gallons) or just-in-time delivery contracts with fuel suppliers. Maintaining fuel contracts and delivery reliability is a genuine operational concern, particularly in natural disaster scenarios.</p>
+  <div class="callout-orange">
+    <div class="ct">The Lithium Transition</div>
+    <p>The data center industry is rapidly transitioning from VRLA (valve-regulated lead-acid) batteries to lithium-ion for UPS applications. Li-ion UPS systems cost 2–3× more upfront but have 4–5× longer service life, occupy 40–60% less floor space, and weigh 60–70% less. Vertiv (VRT), Eaton (ETN), and Schneider Electric are the dominant UPS vendors benefiting from this transition. As hyperscalers replace aging VRLA systems with Li-ion in existing facilities and specify Li-ion as standard in all new builds, this represents a multi-billion dollar capital refresh cycle.</p>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: PDU & DISTRIBUTION ══ -->
+<div class="sec" id="pdu">
+  <div class="sec-hd"><span class="sec-n">1.2.5</span><h2>Power Distribution: PDUs, Busways &amp; the Last Mile</h2></div>
+  <p>Once power exits the UPS system at 208–480 V AC, it still must travel to individual server racks — a journey known as "last-mile" power distribution. This stage involves Power Distribution Units (PDUs), busway systems, and ultimately the server-level Power Supply Units (PSUs). While individual stage efficiencies are high (97–99%), the cumulative losses and the capital investment required at this level are significant at hyperscale.</p>
+  <p>Traditional data centers used floor-mounted PDUs mounted in or near each rack row. Modern hyperscale designs increasingly use overhead busway systems — continuous runs of pre-engineered bus bars installed in cable trays above the racks — which allow tapping power at any point along the run. Busway systems reduce cabling labor, improve serviceability, and support higher rack power densities more cleanly than traditional cabling approaches. The shift from 208 V to 480 V distribution further reduces cable size and current for the same power delivery, cutting both copper cost and I²R losses.</p>
+
+  <h3>Server Power Supplies (PSUs) — The Final Conversion</h3>
+  <p>Every server contains one or more Power Supply Units that convert the facility AC voltage (208 V or 240 V for most US hyperscale) to the low-voltage DC levels required by the motherboard, GPUs, and storage devices. Modern server PSUs operate at 208 V AC input, delivering 12 V DC output at efficiencies of 90–96% (tested under the 80 PLUS Titanium standard). NVIDIA's H100 SXM server draws up to 10.2 kW from dual 5.1 kW PSUs.</p>
+  <p>A newer standard — <strong>48V Power Architecture</strong> — is being adopted in some hyperscale designs. Running the server bus at 48 V rather than 12 V reduces current by 4× for the same power, dramatically reducing I²R losses in the server's internal wiring and enabling more efficient VRMs (Voltage Regulator Modules) that convert 48 V to the ~1 V needed by the GPU die. Google, Meta, and OpenCompute have standardized on 48V architecture for some of their AI server designs, claiming 2–4% efficiency improvement at the server level.</p>
+
+  <div class="dbox">
+    <div class="dtit">Power Distribution Voltage Levels Within the Data Center</div>
+    <div class="dsub">From medium-voltage grid feed to GPU core voltage — six levels of transformation inside a modern AI data center</div>
+    <svg viewBox="0 0 900 180" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="900" height="180" fill="#15151a" rx="8"/>
+      <!-- Voltage step diagram -->
+      <!-- V levels: 13,800 V → 480 V → 208 V → 48 V → 12 V → 1 V -->
+      <!-- x positions: 50, 200, 350, 500, 650, 800 -->
+      <!-- Bar heights representing log scale of voltage -->
+      <!-- log10(13800)=4.14, log10(480)=2.68, log10(208)=2.32, log10(48)=1.68, log10(12)=1.08, log10(1)=0 -->
+      <!-- Scale: 150px = 4.14; y_base = 155 -->
+      <!-- h = (log10(v)/4.14)*150 -->
+      <!-- 13800: h=150, 480: h=97, 208: h=84, 48: h=61, 12: h=39, 1: h=0 -->
+      <!-- Bar width = 80, centered -->
+      <rect x="60"  y="5"   width="80" height="150" rx="4" fill="#0066ff" opacity="0.85"/>
+      <rect x="210" y="58"  width="80" height="97"  rx="4" fill="#0066ff" opacity="0.75"/>
+      <rect x="360" y="71"  width="80" height="84"  rx="4" fill="#00aaee" opacity="0.75"/>
+      <rect x="510" y="94"  width="80" height="61"  rx="4" fill="#00ccee" opacity="0.75"/>
+      <rect x="660" y="116" width="80" height="39"  rx="4" fill="#00ddff" opacity="0.7"/>
+      <rect x="810" y="148" width="80" height="7"   rx="4" fill="#00ffff" opacity="0.65"/>
+      <!-- Value labels -->
+      <text x="100" y="18"  text-anchor="middle" fill="#7aabff" font-size="12" font-weight="700">13.8 kV</text>
+      <text x="250" y="71"  text-anchor="middle" fill="#7aabff" font-size="12" font-weight="700">480 V</text>
+      <text x="400" y="84"  text-anchor="middle" fill="#00ccee" font-size="12" font-weight="700">208 V</text>
+      <text x="550" y="107" text-anchor="middle" fill="#00ccee" font-size="12" font-weight="700">48 V</text>
+      <text x="700" y="129" text-anchor="middle" fill="#00ddff" font-size="12" font-weight="700">12 V</text>
+      <text x="850" y="148" text-anchor="middle" fill="#00ffff" font-size="12" font-weight="700">~1 V</text>
+      <!-- Labels below -->
+      <text x="100" y="172" text-anchor="middle" fill="#52526a" font-size="11">On-campus MV</text>
+      <text x="250" y="172" text-anchor="middle" fill="#52526a" font-size="11">Step-down Xfmr</text>
+      <text x="400" y="172" text-anchor="middle" fill="#52526a" font-size="11">PDU output</text>
+      <text x="550" y="172" text-anchor="middle" fill="#52526a" font-size="11">Server bus (48V arch)</text>
+      <text x="700" y="172" text-anchor="middle" fill="#52526a" font-size="11">Server bus (legacy)</text>
+      <text x="850" y="172" text-anchor="middle" fill="#52526a" font-size="11">GPU core (VRM)</text>
+    </svg>
+  </div>
+
+  <div class="math">
+    <div class="eq">VRM Efficiency Impact:</div>
+    <div class="eq">  Power_loss = P_load × (1 - η_VRM)</div>
+    <div class="eq">  At η = 90%:  100 W GPU → 111 W drawn from 12V bus → 11 W lost as heat in VRM</div>
+    <div class="eq">  At η = 95%:  100 W GPU → 105 W drawn → 5 W lost — a 55% reduction in VRM loss</div>
+    <div class="comment">  VRM losses are generated inches from the GPU die, directly contributing to chip cooling load</div>
+    <div class="comment">  Each 1% improvement in VRM efficiency ≈ saving ~1% of total facility power at constant GPU load</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: LOSSES & ACCOUNTING ══ -->
+<div class="sec" id="losses">
+  <div class="sec-hd"><span class="sec-n">1.2.6</span><h2>Loss Accounting: Where Every Watt Goes</h2></div>
+  <p>To understand the true cost of powering an AI data center, you must account for every loss in the power chain. The losses are not merely engineering imperfections to be minimized — they are the primary drivers of operating cost, cooling load, and carbon footprint. A facility running 1,000 MW of GPU compute requires understanding exactly where the other 200–300 MW of grid power goes.</p>
+
+  <div class="dbox">
+    <div class="dtit">Loss Breakdown — 1 GW AI Campus at Full Load</div>
+    <div class="dsub">Where the 200–250 MW of non-compute power goes — approximate breakdown for a best-in-class hyperscale facility (PUE ≈ 1.15)</div>
+    <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="900" height="260" fill="#15151a" rx="8"/>
+      <!-- Horizontal stacked bar showing where grid power goes -->
+      <!-- Total grid input = 1,150 MW; compute = 1,000 MW; loss = 150 MW -->
+      <!-- Bar width = 800px starting at x=60; scale = 800/1150 = 0.696 px/MW -->
+      <!-- Compute: 1000 * 0.696 = 696px; losses break into segments -->
+      <!-- Losses total = 150 MW: -->
+      <!--   Transmission/substation: ~10 MW → 7px -->
+      <!--   UPS/generator: ~35 MW → 24px -->
+      <!--   Cooling/HVAC: ~65 MW → 45px (this is the PUE overhead) -->
+      <!--   PDU/PSU/VRM: ~25 MW → 17px -->
+      <!--   Lighting/mgmt: ~15 MW → 10px -->
+      <!-- Compute: 696px -->
+      <rect x="60" y="60" width="696" height="50" rx="0" fill="#0066ff" opacity="0.85"/>
+      <text x="408" y="91" text-anchor="middle" fill="white" font-size="13" font-weight="700">Compute (GPUs, CPUs, Memory, Storage) — 1,000 MW</text>
+      <!-- UPS losses: x=756, w=24 -->
+      <rect x="756" y="60" width="24" height="50" fill="#f5c842" opacity="0.75"/>
+      <!-- PDU/PSU/VRM: x=780, w=17 -->
+      <rect x="780" y="60" width="17" height="50" fill="#ff8c42" opacity="0.75"/>
+      <!-- Lighting/misc: x=797, w=10 -->
+      <rect x="797" y="60" width="10" height="50" fill="#9b6dff" opacity="0.75"/>
+      <!-- Cooling: shown below main bar -->
+      <!-- Actually, cooling is separate from the power chain - it's the PUE overhead -->
+      <!-- Let me show it differently - as a row below -->
+      <text x="60"  y="50" fill="#52526a" font-size="11">Grid Input: 1,150 MW</text>
+      <text x="860" y="50" text-anchor="end" fill="#52526a" font-size="11">← 150 MW overhead →</text>
+      <!-- Legend below -->
+      <rect x="60"  y="140" width="14" height="14" rx="2" fill="#0066ff" opacity="0.85"/>
+      <text x="80"  y="152" fill="#8f8fa8" font-size="12">Compute Load: 1,000 MW (87%)</text>
+      <rect x="60"  y="165" width="14" height="14" rx="2" fill="#f5c842" opacity="0.75"/>
+      <text x="80"  y="177" fill="#8f8fa8" font-size="12">UPS / Power Conditioning: ~30–35 MW (3%)</text>
+      <rect x="60"  y="190" width="14" height="14" rx="2" fill="#ff8c42" opacity="0.75"/>
+      <text x="80"  y="202" fill="#8f8fa8" font-size="12">PDU / PSU / VRM losses: ~20–25 MW (2%)</text>
+      <rect x="60"  y="215" width="14" height="14" rx="2" fill="#9b6dff" opacity="0.75"/>
+      <text x="80"  y="227" fill="#8f8fa8" font-size="12">Lighting, security, IT management: ~10–15 MW (1%)</text>
+      <!-- Cooling note -->
+      <rect x="480" y="140" width="14" height="14" rx="2" fill="#00ccee" opacity="0.75"/>
+      <text x="500" y="152" fill="#8f8fa8" font-size="12">Cooling (PUE overhead, not in chain): ~65–100 MW (6–9%)</text>
+      <text x="500" y="175" fill="#52526a" font-size="11">Best-in-class PUE 1.15 = 15% overhead above IT load</text>
+      <text x="500" y="192" fill="#52526a" font-size="11">Industry avg PUE 1.55 = 55% overhead — 3.5× more cooling waste</text>
+      <text x="80"  y="248" fill="#52526a" font-size="11">Note: Cooling is the dominant "waste" category. Power chain losses (UPS + PDU + VRM) total only ~5–6% in best-in-class facilities.</text>
+    </svg>
+  </div>
+
+  <h3>The Reactive Power Problem</h3>
+  <p>AC power systems have a complexity that doesn't exist in DC: reactive power. In AC circuits, inductors (motors, transformers) and capacitors draw current that doesn't do useful work but does flow through the wires, adding to the apparent power the utility must supply. The ratio of real (useful) power to apparent power is the <em>power factor</em>. Older data centers with lots of induction motors (for cooling fans, pumps) had power factors of 0.7–0.8, meaning utilities had to supply 25–43% more apparent power than was actually consumed as real work.</p>
+  <p>Modern data center equipment — especially variable-frequency drives and high-efficiency power supplies — typically achieves power factors of 0.95–0.99. Many hyperscalers also install Power Factor Correction (PFC) capacitor banks to bring their facility power factor above 0.98. This matters commercially: many utilities charge penalties for power factors below 0.90–0.95, and low power factors mean larger cables and transformer ratings are needed for the same real power delivery.</p>
+
+  <div class="math">
+    <div class="eq">Power Factor:  PF = P_real (W) / P_apparent (VA)</div>
+    <div class="eq">               = cos(φ)   where φ = phase angle between V and I</div>
+    <div class="eq"></div>
+    <div class="eq">Example: 100 MW facility at PF = 0.80</div>
+    <div class="eq">  Apparent power = 100 MW / 0.80 = 125 MVA</div>
+    <div class="eq">  Utility must size transformers/cables for 125 MVA, not 100 MW</div>
+    <div class="eq">  PFC correction to PF = 0.98: apparent power → 102 MVA (-19% infrastructure)</div>
+    <div class="comment">  PFC capacitor banks cost ~$1–3M per 100 MW but avoid much larger transformer/cable costs</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: GRID MOAT ══ -->
+<div class="sec" id="moat">
+  <div class="sec-hd"><span class="sec-n">1.2.7</span><h2>The Grid Connection as Competitive Moat</h2></div>
+  <p>In the history of technology infrastructure, few assets have become as strategically valuable as quickly as existing, high-capacity, grid-connected data center sites. The confluence of multi-year interconnection queues, transformer shortages, and the AI demand surge has transformed what was once a commodity (land with power) into a near-irreplaceable strategic asset. Understanding why this moat exists, how deep it is, and how long it lasts is critical for any investor in this space.</p>
+  <h3>Why the Moat Exists</h3>
+  <p>The grid connection moat has several reinforcing dimensions: (1) <strong>Time</strong> — queue times of 3–7 years in major markets mean any competitor trying to build new capacity from scratch will not be live until 2028–2031 at the earliest, even if they break ground immediately; (2) <strong>Capital</strong> — $20–80M substation build, $3–15M transformers, $5–15M UPS per 10 MW, plus grid upgrade costs often pushed to the developer; (3) <strong>Regulatory friction</strong> — environmental permitting, utility commission filings, noise ordinances, and local zoning battles in prime markets; (4) <strong>Physical scarcity</strong> — large contiguous parcels near existing transmission lines and fiber routes, in temperate climates, near water, with non-union labor markets are genuinely finite.</p>
+
+  <div class="dbox">
+    <div class="dtit">Grid Interconnection Queue Wait Times — Major US Data Center Markets (2024)</div>
+    <div class="dsub">Estimated queue time for a new 100+ MW load interconnection request — based on utility disclosures and industry reporting</div>
+    <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+      <rect width="860" height="240" fill="#15151a" rx="8"/>
+      <!-- Scale: max 90 months = 600px; base x=200 -->
+      <!-- Northern Virginia: 90 mo -->
+      <text x="194" y="43" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Northern Virginia</text>
+      <rect x="200" y="28" width="600" height="24" rx="4" fill="#ff4f4f" opacity="0.75"/>
+      <text x="808" y="45" fill="#ff4f4f" font-size="12" font-weight="700">90 months (7.5 yrs)</text>
+      <!-- Phoenix, AZ: 60 mo -->
+      <text x="194" y="83" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Phoenix, AZ</text>
+      <rect x="200" y="68" width="400" height="24" rx="4" fill="#ff8c42" opacity="0.75"/>
+      <text x="608" y="85" fill="#ff8c42" font-size="12" font-weight="700">60 months (5 yrs)</text>
+      <!-- Dallas–Fort Worth: 42 mo -->
+      <text x="194" y="123" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Dallas–Fort Worth</text>
+      <rect x="200" y="108" width="280" height="24" rx="4" fill="#f5c842" opacity="0.75"/>
+      <text x="488" y="125" fill="#f5c842" font-size="12" font-weight="700">42 months (3.5 yrs)</text>
+      <!-- Columbus, OH: 24 mo -->
+      <text x="194" y="163" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Columbus, OH</text>
+      <rect x="200" y="148" width="160" height="24" rx="4" fill="#00e87a" opacity="0.7"/>
+      <text x="368" y="165" fill="#00e87a" font-size="12" font-weight="700">24 months (2 yrs)</text>
+      <!-- Atlanta / Chicago: 18 mo -->
+      <text x="194" y="203" text-anchor="end" fill="#ebebf0" font-size="13" font-weight="600">Atlanta / Chicago</text>
+      <rect x="200" y="188" width="120" height="24" rx="4" fill="#00e87a" opacity="0.55"/>
+      <text x="328" y="205" fill="#00e87a" font-size="12" font-weight="700">18 months (1.5 yrs)</text>
+      <!-- Scale bar -->
+      <text x="200" y="230" fill="#52526a" font-size="10">0</text>
+      <text x="395" y="230" fill="#52526a" font-size="10">30 mo</text>
+      <text x="595" y="230" fill="#52526a" font-size="10">60 mo</text>
+      <text x="795" y="230" fill="#52526a" font-size="10">90 mo</text>
+    </svg>
+  </div>
+
+  <h3>How to Evaluate the Moat's Durability</h3>
+  <p>The grid connection moat is real and deep, but it is not permanent. Investors should track: (1) <strong>Utility investment plans</strong> — Dominion Energy, Duke, Xcel, and others have filed multi-billion dollar transmission upgrade plans; if these plans execute on schedule, queue times will compress by 2028–2030; (2) <strong>New market emergence</strong> — Ohio, Indiana, and the Mountain West are absorbing large data center investment, partly because grid conditions are better today; (3) <strong>Demand fluctuation risk</strong> — if AI capex cycles reverse or algorithmic efficiency gains (e.g., DeepSeek-style efficiency) reduce compute intensity per model, some of the queue premium could deflate; (4) <strong>Stranded asset risk</strong> — operators who contracted power at premium prices during the squeeze could face margin compression if power markets ease.</p>
+
+  <div class="hbox">
+    <div class="ht">⚠ The "Northern Virginia Lesson" for Investors</div>
+    <p>Northern Virginia's Loudoun County has approved a moratorium on new data center construction in several districts and is requiring new builds to demonstrate power availability before permits are issued. This is the logical endpoint of unconstrained demand colliding with finite grid infrastructure. The lesson: don't model perpetual growth in constrained markets; instead, follow power availability to determine where the next buildout cycle will occur. Current emerging markets with available power: Ohio, Indiana, Wyoming, Montana, and second-tier Texas markets (San Antonio, Austin outskirts).</p>
+  </div>
+</div>
+
+<!-- ══ INVESTOR LENS ══ -->
+<div class="inv" id="investor">
+  <div class="label-sm lbl-cyan">Investor Lens</div>
+  <h2>The Power Chain as an Investment Framework</h2>
+  <p class="inv-sub">Every stage of the power chain represents a distinct investment opportunity — from regulated utilities holding the interconnection keys, to equipment makers supplying the transformers and UPS systems, to specialized engineering firms building it all out. The common thread: they all benefit from AI capex growth with less binary model-company risk.</p>
+  <div class="inv-g">
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--blue);">🏭 Power Equipment OEMs</div>
+      <div class="ico"><span class="ico-n">Eaton Corporation</span><span class="ico-t">ETN</span></div>
+      <div class="ico"><span class="ico-n">Vertiv Holdings</span><span class="ico-t">VRT</span></div>
+      <div class="ico"><span class="ico-n">Hubbell Inc.</span><span class="ico-t">HUBB</span></div>
+      <div class="ico"><span class="ico-n">ABB Group (CH)</span><span class="ico-t">ABB</span></div>
+      <div class="ico"><span class="ico-n">Hitachi Energy</span><span class="ico-t">Private</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--cyan);">⚡ Utilities / Grid Owners</div>
+      <div class="ico"><span class="ico-n">Dominion Energy</span><span class="ico-t">D</span></div>
+      <div class="ico"><span class="ico-n">Duke Energy</span><span class="ico-t">DUK</span></div>
+      <div class="ico"><span class="ico-n">Entergy Corp.</span><span class="ico-t">ETR</span></div>
+      <div class="ico"><span class="ico-n">American Electric Power</span><span class="ico-t">AEP</span></div>
+      <div class="ico"><span class="ico-n">Exelon Corp.</span><span class="ico-t">EXC</span></div>
+    </div>
+    <div class="ic">
+      <div class="ic-cat" style="color:var(--green);">🔧 Electrical Contractors</div>
+      <div class="ico"><span class="ico-n">Quanta Services</span><span class="ico-t">PWR</span></div>
+      <div class="ico"><span class="ico-n">MYR Group</span><span class="ico-t">MYRG</span></div>
+      <div class="ico"><span class="ico-n">EMCOR Group</span><span class="ico-t">EME</span></div>
+      <div class="ico"><span class="ico-n">Comfort Systems USA</span><span class="ico-t">FIX</span></div>
+      <div class="ico"><span class="ico-n">IES Holdings</span><span class="ico-t">IESC</span></div>
+    </div>
+  </div>
+  <div class="callout">
+    <div class="ct">Key Metric to Watch: Transformer Lead Times</div>
+    <p>Transformer delivery lead times are the single most reliable real-time indicator of data center supply constraint. When large transformer lead times begin compressing from 24–36 months back toward 12–18 months, it signals that utility infrastructure investment is catching up with demand — which will eventually allow new supply to enter the market. Monitor quarterly commentary from Eaton, ABB, and Hitachi Energy for lead time signals.</p>
+  </div>
+</div>
+
+<!-- ══ KEY TAKEAWAYS ══ -->
+<div class="tbox">
+  <h2>🎯 Key Takeaways — Sub-Module 1.2</h2>
+  <div class="tk"><div class="tkn">1</div><div class="tkb"><strong>The chain has six distinct stages, each introducing loss.</strong> From generation to GPU die, typical chain efficiency is 77–83%. Every 1% efficiency improvement at any stage multiplies across the entire load — at 1 GW scale, a 1% gain saves ~10 MW and ~$4M/year in electricity costs at $50/MWh.</div></div>
+  <div class="tk"><div class="tkn">2</div><div class="tkb"><strong>The substation is the strategic chokepoint.</strong> Transformer lead times of 18–36 months and grid interconnection queues of 2–7 years in major markets make substation capacity the scarcest resource in AI infrastructure. No amount of capital can compress a 7-year grid queue.</div></div>
+  <div class="tk"><div class="tkn">3</div><div class="tkb"><strong>UPS technology is undergoing a generational shift.</strong> Li-ion batteries are replacing VRLA across the industry, driven by density, efficiency, and lifecycle advantages. The transition represents a multi-billion dollar upgrade cycle for Vertiv, Eaton, and Schneider Electric over the next 5–7 years.</div></div>
+  <div class="tk"><div class="tkn">4</div><div class="tkb"><strong>Power factor and reactive power matter at scale.</strong> A 100 MW facility with PF = 0.80 vs. 0.98 requires 22.5% more apparent power handling capacity. PFC investments of $1–3M can avoid $20–50M in over-sized transformer and cable costs. This is a genuine, if unglamorous, efficiency lever.</div></div>
+  <div class="tk"><div class="tkn">5</div><div class="tkb"><strong>The grid connection moat is real but finite.</strong> Operators with secured, powered sites in constrained markets hold assets worth extraordinary premiums today. But utility investment plans and new market development will gradually erode this advantage — the question is timeline. Moat durability varies dramatically by market: Northern Virginia (7+ years of protection) vs. Columbus, Ohio (2–3 years).</div></div>
+  <div class="tk"><div class="tkn">6</div><div class="tkb"><strong>48V power architecture is quietly revolutionizing server efficiency.</strong> The shift from 12V to 48V server bus architectures reduces internal server wiring losses by 16× for the same current, enabling more efficient VRMs and smaller cables. Google, Meta, and OCP members have standardized on 48V for new AI server designs — a quiet but significant efficiency gain unfolding across the industry.</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="mod-nav">
+  <a href="module-1-1-power-hunger.html" class="mn-link">
+    ← Previous
+    <strong>1.1: Why AI Needs So Much Energy</strong>
+  </a>
+  <a href="module-01-energy.html" class="mn-link" style="text-align:center;">
+    ↑ Module 1 Overview
+    <strong>Energy &amp; Power Infrastructure</strong>
+  </a>
+  <a href="module-1-3-pue.html" class="mn-link" style="text-align:right;">
+    Next →
+    <strong>1.3: PUE &amp; Efficiency Metrics</strong>
+  </a>
+</div>
+
+<footer>
+  <div class="ft-brand">The AI Stack</div>
+  <ul class="ft-nav">
+    <li><a href="module-01-energy.html">← Module 1 Hub</a></li>
+    <li><a href="#overview">Top ↑</a></li>
+    <li><a href="module-1-3-pue.html">1.3: PUE →</a></li>
+  </ul>
+  <div class="ft-copy">Sub-Module 1.2 of 7 &nbsp;·&nbsp; The Power Delivery Chain</div>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

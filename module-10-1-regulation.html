@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.1 AI Regulation Landscape | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;
+  --magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:860px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:16px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:860px;margin:0 auto 48px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px;color:var(--t1)}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.info-callout{background:rgba(68,119,255,.06);border:1px solid rgba(68,119,255,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.info-callout strong{color:var(--blue)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,170,.03)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card-sm h4{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:8px;color:var(--t1)}
+.card-sm p{font-size:13px;color:var(--t2);line-height:1.6}
+.card-sm .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:6px}
+.risk-high{color:#ff4444}
+.risk-med{color:#ffaa00}
+.risk-low{color:var(--green)}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.page-nav{display:flex;justify-content:space-between;max-width:860px;margin:0 auto;padding:24px 32px 40px;
+  border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="current">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html">10.3 Safety</a>
+  <a href="module-10-4-labor.html">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html">10.6 Synthesis</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.1 · AI Regulation</div>
+  <h1>AI Regulation <span>Landscape</span></h1>
+  <p>From the EU AI Act to US executive orders to China's generative AI rules — understanding how global regulation shapes AI markets, creates compliance costs, and generates durable competitive moats.</p>
+</div>
+
+<div class="section">
+  <h2>1. Why Regulation Matters for Investors</h2>
+  <p class="body">AI regulation is not merely a legal compliance issue — it is a structural force that reshapes competitive dynamics, alters TAM sizing, creates entry barriers, and can rapidly change the value of AI investments. A product banned in the EU is excluded from 450 million consumers. A company that builds compliance infrastructure early gains a moat that slower competitors must spend years replicating.</p>
+  <p class="body">The key insight is that regulation is simultaneously a threat (compliance cost, market exclusion, forced product changes) and an opportunity (regulatory moat, incumbent protection, compliance-as-a-product). Sophisticated investors read regulatory developments the same way they read earnings: as signals about future competitive positioning.</p>
+
+  <div class="grid-3">
+    <div class="card-sm">
+      <div class="label">Threat</div>
+      <h4>Market Exclusion</h4>
+      <p>Products that fail compliance requirements are banned from regulated markets. The EU represents ~20% of global AI revenue potential.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label">Cost</div>
+      <h4>Compliance Burden</h4>
+      <p>Conformity assessments, documentation, human oversight systems, and auditing add 5–15% to product development costs for high-risk AI.</p>
+    </div>
+    <div class="card-sm" style="border-color:rgba(255,68,170,.2)">
+      <div class="label" style="color:var(--green)">Moat</div>
+      <h4>Regulatory Barrier</h4>
+      <p>First-movers who build compliant pipelines create high switching costs. Startups lack the legal teams and processes to match enterprise compliance infrastructure.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2. EU AI Act — The World's First Comprehensive AI Law</h2>
+  <p class="body">The EU AI Act entered into force August 2024, making it the world's first binding horizontal AI law. It uses a risk-tiered approach that assigns obligations proportional to potential harm. Critically, it applies to any AI system used in the EU — regardless of where the developer is based. This extraterritorial reach gives it global impact similar to GDPR.</p>
+
+  <h3>Risk Tier Structure</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Risk Tier</th><th>Examples</th><th>Key Obligations</th><th>Penalty</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="risk-high">■</span> Unacceptable</td>
+          <td>Social scoring, real-time biometric surveillance in public, subliminal manipulation</td>
+          <td>Banned entirely — no path to compliance</td>
+          <td>Up to €35M or 7% global revenue</td>
+        </tr>
+        <tr>
+          <td><span class="risk-high">■</span> High-Risk</td>
+          <td>Medical devices, credit scoring, hiring/HR, law enforcement, critical infrastructure</td>
+          <td>Conformity assessment, data governance, human oversight, transparency docs, registration</td>
+          <td>Up to €15M or 3% global revenue</td>
+        </tr>
+        <tr>
+          <td><span class="risk-med">■</span> Limited Risk</td>
+          <td>Chatbots, emotion recognition, deep fakes, AI-generated content</td>
+          <td>Disclosure obligations ("you are speaking to an AI"), watermarking of AI content</td>
+          <td>Up to €7.5M or 1.5% revenue</td>
+        </tr>
+        <tr>
+          <td><span class="risk-low">■</span> Minimal Risk</td>
+          <td>Spam filters, AI in video games, recommendation engines</td>
+          <td>Voluntary codes of conduct only — no mandatory requirements</td>
+          <td>None mandated</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>GPAI Model Obligations (General Purpose AI)</h3>
+  <p class="body">The EU AI Act added a new category specifically for foundation models/GPAI. Models above certain capability thresholds (estimated ~10²³ FLOPs training compute as a proxy) face additional obligations:</p>
+  <div class="mono">
+<span class="hl">All GPAI providers must:</span>
+• Publish technical documentation (model cards, training data summary)
+• Comply with EU copyright law for training data
+• Provide downstream users sufficient information to comply
+
+<span class="hl">High-capability GPAI (>10²⁵ FLOPs) additionally:</span>
+• Adversarial testing / red-teaming before deployment
+• Report serious incidents to the EU AI Office
+• Cybersecurity protections for model weights
+• Energy efficiency reporting
+  </div>
+
+  <div class="callout">
+    <strong>Investor signal:</strong> GPAI obligations effectively require frontier labs (GPT-4 class and above) to implement red-teaming, incident reporting, and documentation pipelines. This is operationally expensive and favors incumbents. OpenAI, Anthropic, and Google have the infrastructure and legal teams to comply; a well-funded startup in a garage does not.
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. United States — Fragmented but Influential</h2>
+  <p class="body">Unlike the EU, the US has no comprehensive federal AI law as of 2025. AI governance operates through a patchwork of executive orders, agency guidance, voluntary commitments, and sector-specific rules. This creates a lighter touch environment domestically but with unpredictable policy shifts between administrations.</p>
+
+  <h3>Key Policy Instruments</h3>
+  <div class="grid-2">
+    <div class="card-sm">
+      <div class="label">Executive Action</div>
+      <h4>Biden EO on AI (Oct 2023)</h4>
+      <p>Required safety testing and reporting for frontier models above compute thresholds. Directed NIST to develop standards. Largely revoked/revised by Trump administration in 2025, which emphasized AI dominance over restriction.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label">Standards Body</div>
+      <h4>NIST AI Risk Management Framework</h4>
+      <p>Voluntary framework for managing AI risks across four functions: Govern, Map, Measure, Manage. Widely adopted by enterprise procurement and government contracting — effectively mandatory for federal suppliers.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label">Export Controls</div>
+      <h4>BIS Chip/AI Export Rules</h4>
+      <p>Bureau of Industry and Security controls export of advanced semiconductors (H100-class and above) to adversary nations. Covered in detail in 10.2 — the single most impactful US AI policy action to date.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label">Sector Rules</div>
+      <h4>FDA, FTC, CFPB, EEOC</h4>
+      <p>Existing agencies applying existing laws to AI. FDA for AI-in-medical-devices, FTC for AI-in-advertising/deception, CFPB for AI in lending, EEOC for AI in hiring. Creates a patchwork of binding rules without a unified framework.</p>
+    </div>
+  </div>
+
+  <div class="info-callout">
+    <strong>State-level action:</strong> In the absence of federal law, states are moving independently. California has proposed the most ambitious state-level AI safety bill (SB 1047 failed 2024, new attempts ongoing). Colorado, Illinois, and New York have sector-specific AI rules. This fragmentation creates compliance complexity for companies operating nationally.
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. China — State-Directed Governance</h2>
+  <p class="body">China's approach to AI regulation is distinctive: it combines top-down strategic direction for AI development with targeted content controls designed to preserve social stability and Party authority. The result is a system that simultaneously accelerates domestic AI capability and restricts what AI systems can say or do.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Regulation</th><th>Year</th><th>Key Requirements</th><th>Strategic Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Generative AI Measures</td>
+          <td>2023</td>
+          <td>Content must align with "socialist core values"; security assessment before launch; user identity verification</td>
+          <td>Control narrative, prevent destabilizing content</td>
+        </tr>
+        <tr>
+          <td>Deep Synthesis Rules</td>
+          <td>2023</td>
+          <td>Watermarking of AI-generated content; no synthetic content of public officials without consent</td>
+          <td>Combat disinformation, protect authority figures</td>
+        </tr>
+        <tr>
+          <td>Algorithm Recommendation Rules</td>
+          <td>2022</td>
+          <td>Transparency in recommendation systems; no algorithmic "addiction" features; must promote "mainstream values"</td>
+          <td>Reduce social time-wasting, promote Party values</td>
+        </tr>
+        <tr>
+          <td>New Generation AI Plan</td>
+          <td>2017</td>
+          <td>National strategic targets: AI leader by 2030; $150B industry; civilian-military fusion</td>
+          <td>Strategic dominance, defense capability</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Market implication:</strong> Foreign AI companies face deep structural barriers to operating in China: content controls require models aligned to Chinese government standards (not feasible for US/EU companies), data localization prevents training on Chinese data from abroad, and national security reviews create effective prohibitions. This bifurcation is accelerating — China is building its own AI ecosystem largely independent of Western models.
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. The "Brussels Effect" — Regulatory Export</h2>
+  <p class="body">The EU AI Act may do more than regulate EU markets — it may become the de facto global standard. This "Brussels Effect" (coined by Anu Bradford) occurs when the EU's large market, stringent standards, and extraterritorial reach force multinationals to apply EU rules globally rather than maintain parallel systems.</p>
+
+  <h3>Evidence for Brussels Effect in AI</h3>
+  <div class="mono">
+<span class="hl">Factors supporting global standardization around EU AI Act:</span>
+• Large market: 450M consumers, major enterprise buyers
+• Extraterritorial reach: any AI used in EU must comply
+• Lead time: 24-36 month compliance phase-in creates
+  "comply once globally" incentive vs. fragmented local builds
+• Procurement requirements: EU public sector will require compliance
+• GDPR precedent: EU privacy rules became global standard
+
+<span class="hl">Factors limiting Brussels Effect:</span>
+• US resistance to extraterritorial EU rules
+• China complete decoupling (different system entirely)
+• SMEs may maintain separate EU / non-EU product lines
+• Admin transition risk: EU enforcement track record mixed (GDPR fines slow)
+  </div>
+
+  <h3>Investment Implication: Compliance as Moat</h3>
+  <p class="body">If the Brussels Effect takes hold, companies that build EU AI Act-compliant pipelines early gain a durable structural advantage in enterprise sales globally. Large enterprises — especially in financial services, healthcare, and government — will use EU compliance as a vendor qualification criterion even in markets where it's not legally required. This creates a compliance moat that takes 18–36 months to replicate.</p>
+</div>
+
+<div class="section">
+  <h2>6. Regulatory Risk Matrix for AI Investors</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Company Category</th><th>Primary Regulatory Risk</th><th>Severity</th><th>Opportunity</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Frontier model labs (OpenAI, Anthropic, Google)</td>
+          <td>GPAI obligations, incident reporting, liability for downstream harms</td>
+          <td><span class="risk-med">Medium</span></td>
+          <td>Compliance infrastructure = GPAI market barrier</td>
+        </tr>
+        <tr>
+          <td>AI in healthcare / medtech</td>
+          <td>FDA 510(k) pathway, EU high-risk tier, clinical validation requirements</td>
+          <td><span class="risk-high">High</span></td>
+          <td>Regulatory approval = durable defensibility once cleared</td>
+        </tr>
+        <tr>
+          <td>AI in financial services</td>
+          <td>Fair lending laws, explainability mandates, CFPB AI rules</td>
+          <td><span class="risk-high">High</span></td>
+          <td>Compliance expertise commands 30–50% price premium</td>
+        </tr>
+        <tr>
+          <td>Horizontal AI platforms (MSFT, Salesforce)</td>
+          <td>GPAI requirements for embedded models; EU high-risk for enterprise use cases</td>
+          <td><span class="risk-med">Medium</span></td>
+          <td>Enterprise compliance certification = upsell vector</td>
+        </tr>
+        <tr>
+          <td>AI chips (NVDA, AMD)</td>
+          <td>Export controls (covered in 10.2) — hardware is primary risk</td>
+          <td><span class="risk-high">High</span></td>
+          <td>BIS rules protect US market from Chinese competition</td>
+        </tr>
+        <tr>
+          <td>AI infrastructure / cloud</td>
+          <td>Data residency, EU Digital Services Act, national security review</td>
+          <td><span class="risk-low">Low-Med</span></td>
+          <td>Sovereign cloud build-out creates new revenue streams</td>
+        </tr>
+        <tr>
+          <td>Open-source AI (Meta Llama)</td>
+          <td>EU AI Act unclear on open-source exemptions; GPAI obligations uncertain</td>
+          <td><span class="risk-med">Medium</span></td>
+          <td>OSS exemptions if adopted could accelerate Llama ecosystem</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Key signal to watch:</strong> The EU AI Office's first enforcement actions (expected 2025–2026) will reveal whether the EU AI Act has GDPR-style sluggish enforcement or rapid teeth. High-profile enforcement against a major US company would be the clearest signal that compliance moat investing is a real thesis.
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-policy.html">← Module 10 Hub</a>
+  <a href="module-10-2-geopolitics.html">10.2 US-China Competition →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

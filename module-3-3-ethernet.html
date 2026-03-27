@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3.3: Ethernet & Arista | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--bg2:#111115;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4444;
+  --purple:#9966ff;--orange:#ff7733;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6;}
+a{color:inherit;text-decoration:none;}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.nav-brand span{color:var(--orange);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:all .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--t1);background:rgba(255,119,51,.12);}
+.hero{padding:60px 24px 48px;max-width:960px;margin:0 auto;}
+.breadcrumb{font-family:var(--font-m);font-size:12px;color:var(--t3);margin-bottom:16px;}
+.breadcrumb span{color:var(--orange);}
+h1{font-family:var(--font-h);font-size:clamp(32px,4.5vw,52px);font-weight:700;
+  line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+h1 em{color:var(--orange);font-style:normal;}
+.hero-sub{font-size:16px;color:var(--t2);max-width:680px;line-height:1.65;margin-bottom:32px;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{font-family:var(--font-m);font-size:11px;background:rgba(255,119,51,.1);
+  color:var(--orange);padding:4px 10px;border-radius:4px;border:1px solid rgba(255,119,51,.2);}
+.section{max-width:960px;margin:0 auto 56px;padding:0 24px;}
+.section-hd{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;
+  border-bottom:1px solid var(--border);}
+.section-num{font-family:var(--font-m);font-size:12px;color:var(--orange);}
+h2{font-family:var(--font-h);font-size:26px;font-weight:700;letter-spacing:-.01em;}
+h3{font-family:var(--font-h);font-size:18px;font-weight:600;margin-bottom:12px;color:var(--t1);}
+p{color:var(--t2);margin-bottom:16px;line-height:1.7;font-size:15px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0;}
+@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.card-orange{border-color:rgba(255,119,51,.25);background:rgba(255,119,51,.05);}
+.card-blue{border-color:rgba(0,102,255,.25);background:rgba(0,102,255,.05);}
+.card-cyan{border-color:rgba(0,255,255,.2);background:rgba(0,255,255,.04);}
+.card-green{border-color:rgba(0,232,122,.25);background:rgba(0,232,122,.05);}
+.card-gold{border-color:rgba(245,200,66,.25);background:rgba(245,200,66,.05);}
+.card-red{border-color:rgba(255,68,68,.25);background:rgba(255,68,68,.05);}
+.callout{background:var(--card);border-left:3px solid var(--orange);padding:16px 20px;
+  border-radius:0 10px 10px 0;margin:24px 0;}
+.callout-label{font-family:var(--font-m);font-size:11px;color:var(--orange);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.callout p{margin-bottom:0;font-size:14px;}
+.callout-blue{border-left-color:var(--blue);}.callout-blue .callout-label{color:var(--blue);}
+.callout-cyan{border-left-color:var(--cyan);}.callout-cyan .callout-label{color:var(--cyan);}
+.callout-green{border-left-color:var(--green);}.callout-green .callout-label{color:var(--green);}
+.callout-gold{border-left-color:var(--gold);}.callout-gold .callout-label{color:var(--gold);}
+.callout-red{border-left-color:var(--red);}.callout-red .callout-label{color:var(--red);}
+.math-block{background:#0a0a0e;border:1px solid var(--border);border-radius:8px;
+  padding:16px 20px;margin:20px 0;font-family:var(--font-m);font-size:13px;
+  color:var(--cyan);line-height:1.8;overflow-x:auto;}
+.math-comment{color:var(--t3);}
+table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px;}
+th{background:var(--card);color:var(--t2);font-family:var(--font-h);font-weight:600;
+  text-align:left;padding:10px 14px;border-bottom:2px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t2);}
+tr:hover td{background:rgba(255,255,255,.02);}
+td:first-child{color:var(--t1);font-weight:500;}
+.td-orange{color:var(--orange) !important;}.td-green{color:var(--green) !important;}
+.td-cyan{color:var(--cyan) !important;}.td-gold{color:var(--gold) !important;}
+.td-red{color:var(--red) !important;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:24px 0;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.stat-val{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--orange);}
+.stat-lbl{font-size:12px;color:var(--t2);margin-top:4px;}
+.stat-ctx{font-size:11px;color:var(--t3);margin-top:3px;font-style:italic;}
+.company-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;}
+.company-head{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+.company-ticker{font-family:var(--font-m);font-size:22px;font-weight:700;color:var(--orange);}
+.company-name{font-family:var(--font-h);font-size:18px;font-weight:600;color:var(--t1);}
+.company-desc{font-size:13px;color:var(--t2);line-height:1.6;}
+.company-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+@media(max-width:600px){.company-stats{grid-template-columns:repeat(2,1fr);}}
+.cs{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.cs-val{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);}
+.cs-lbl{font-size:11px;color:var(--t3);margin-top:2px;}
+.invest-box{background:linear-gradient(135deg,rgba(255,119,51,.07),rgba(12,12,15,0));
+  border:1px solid rgba(255,119,51,.2);border-radius:12px;padding:28px;margin-top:24px;}
+.invest-box h3{color:var(--orange);margin-bottom:14px;}
+.invest-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.invest-list li{font-size:14px;color:var(--t2);padding-left:18px;position:relative;line-height:1.5;}
+.invest-list li::before{content:"▶";position:absolute;left:0;color:var(--orange);font-size:9px;top:5px;}
+.page-nav{max-width:960px;margin:0 auto;padding:32px 24px;
+  display:flex;justify-content:space-between;border-top:1px solid var(--border);}
+.page-nav a{font-size:14px;color:var(--t3);transition:color .2s;}
+.page-nav a:hover{color:var(--orange);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span> · M3: Networking</div>
+  <div class="nav-links">
+    <a href="module-03-networking.html">Hub</a>
+    <a href="module-3-1-cluster-architecture.html">3.1</a>
+    <a href="module-3-2-infiniband.html">3.2</a>
+    <a href="module-3-3-ethernet.html" class="active">3.3</a>
+    <a href="module-3-4-optical.html">3.4</a>
+    <a href="module-3-5-storage.html">3.5</a>
+    <a href="module-3-6-networking-investment.html">3.6</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb">The AI Stack › <span>Module 3: Networking & Systems</span> › Sub-Module 3.3</div>
+  <h1>Ethernet &<br><em>Arista Networks</em></h1>
+  <p class="hero-sub">Spine-leaf architecture, the 400G→800G→1.6T Ethernet roadmap, the Ultra Ethernet Consortium's challenge to InfiniBand, and how Arista became the backbone of AI hyperscaler networks.</p>
+  <div class="hero-tags">
+    <span class="tag">Spine-Leaf</span>
+    <span class="tag">400G/800G/1.6T</span>
+    <span class="tag">Ultra Ethernet Consortium</span>
+    <span class="tag">RoCEv2</span>
+    <span class="tag">Arista EOS</span>
+    <span class="tag">Tomahawk 5</span>
+  </div>
+</div>
+
+<!-- SECTION 1: WHY ETHERNET FOR AI -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.1</span>
+    <h2>Why Ethernet Is Fighting Back</h2>
+  </div>
+
+  <p>InfiniBand dominates high-performance AI training clusters, but Ethernet is not going away — and for large hyperscalers, it may ultimately win. The reasons are economic, operational, and strategic, and understanding them is key to analyzing the networking landscape.</p>
+
+  <div class="three-col">
+    <div class="card card-orange">
+      <h3>Economics</h3>
+      <p style="font-size:14px;">InfiniBand switches cost 3–5× more than equivalent-bandwidth Ethernet switches. For a hyperscaler building 50,000–100,000 GPU clusters, this cost differential is billions of dollars. At sufficient scale, even a 10–15% performance advantage from IB cannot justify the premium — particularly for inference workloads where latency tolerance is higher.</p>
+    </div>
+    <div class="card card-blue">
+      <h3>Ecosystem & Skills</h3>
+      <p style="font-size:14px;">Ethernet is ubiquitous. Every network engineer knows it. Management tools, monitoring systems, routing protocols (BGP, OSPF), and operational playbooks are all built for Ethernet. InfiniBand requires specialized staff and vendor-specific tools. For a team running a million-node data center, Ethernet operational leverage matters enormously.</p>
+    </div>
+    <div class="card card-green">
+      <h3>Vendor Diversity</h3>
+      <p style="font-size:14px;">Hyperscalers deeply dislike single-vendor dependencies. InfiniBand = NVIDIA. Ethernet allows multi-vendor procurement: Arista, Cisco, Broadcom merchant silicon, Juniper, and even in-house custom silicon (Google Jupiter, Meta's own switches). The ability to play vendors off each other is worth hundreds of millions in cost savings annually.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">The Latency Gap is Closing</div>
+    <p>InfiniBand's 400–500 ns latency vs. Ethernet's 1–5 µs gap was decisive when AI clusters were 1,000–5,000 GPUs. At 50,000+ GPU scale with sophisticated congestion control and hardware RDMA (RoCEv2), Ethernet latency for AI workloads has reached 800 ns–1.2 µs — still worse than IB but within 2–3× rather than 10×. For many inference workloads and even some training configurations (large batch sizes that tolerate communication overhead), this gap no longer justifies the IB premium.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-val">~60%</div>
+      <div class="stat-lbl">Ethernet share of AI networking capex (est. 2024)</div>
+      <div class="stat-ctx">Includes inference and smaller training clusters</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">$20B+</div>
+      <div class="stat-lbl">Ethernet switching AI-related revenue 2024–26E</div>
+      <div class="stat-ctx">400G/800G upgrade cycle</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">1.6T</div>
+      <div class="stat-lbl">Ethernet port target speed by 2026</div>
+      <div class="stat-ctx">Broadcom Tomahawk 6 + Trident 5</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">~10</div>
+      <div class="stat-lbl">Members of Ultra Ethernet Consortium</div>
+      <div class="stat-ctx">AMD, Intel, Arista, Cisco, Meta, Microsoft…</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: SPINE-LEAF ARCHITECTURE -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.2</span>
+    <h2>Spine-Leaf Architecture</h2>
+  </div>
+
+  <p>Modern data center Ethernet networks use <em>spine-leaf</em> architecture — a two-tier fat-tree variant optimized for east-west (server-to-server) traffic rather than the north-south (server-to-internet) traffic of legacy networks. AI clusters are perfectly suited to spine-leaf: all traffic flows between GPU servers, never to the internet.</p>
+
+  <!-- SVG: Spine-Leaf -->
+  <svg viewBox="0 0 800 220" style="width:100%;max-width:800px;height:auto;display:block;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="400" y="22" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="13" font-weight="700">Spine-Leaf Fabric — Full Bisection Bandwidth</text>
+    <!-- Spine layer -->
+    <text x="30" y="72" fill="#ff7733" font-family="JetBrains Mono" font-size="10">SPINE</text>
+    <rect x="150" y="55" width="120" height="32" rx="6" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="210" y="75" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="12" font-weight="600">Spine 1</text>
+    <text x="210" y="87" text-anchor="middle" fill="#ff7733" font-family="JetBrains Mono" font-size="9">800G × 64p</text>
+    <rect x="340" y="55" width="120" height="32" rx="6" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="400" y="75" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="12" font-weight="600">Spine 2</text>
+    <text x="400" y="87" text-anchor="middle" fill="#ff7733" font-family="JetBrains Mono" font-size="9">800G × 64p</text>
+    <rect x="530" y="55" width="120" height="32" rx="6" fill="rgba(255,119,51,.2)" stroke="#ff7733" stroke-width="1.5"/>
+    <text x="590" y="75" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="12" font-weight="600">Spine 3</text>
+    <text x="590" y="87" text-anchor="middle" fill="#ff7733" font-family="JetBrains Mono" font-size="9">800G × 64p</text>
+    <!-- Leaf layer -->
+    <text x="30" y="152" fill="#0066ff" font-family="JetBrains Mono" font-size="10">LEAF</text>
+    <rect x="80" y="135" width="110" height="32" rx="6" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="135" y="154" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">Leaf 1</text>
+    <text x="135" y="166" text-anchor="middle" fill="#0066ff" font-family="JetBrains Mono" font-size="9">48×400G server</text>
+    <rect x="270" y="135" width="110" height="32" rx="6" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="325" y="154" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">Leaf 2</text>
+    <text x="325" y="166" text-anchor="middle" fill="#0066ff" font-family="JetBrains Mono" font-size="9">48×400G server</text>
+    <rect x="460" y="135" width="110" height="32" rx="6" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="515" y="154" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">Leaf 3</text>
+    <text x="515" y="166" text-anchor="middle" fill="#0066ff" font-family="JetBrains Mono" font-size="9">48×400G server</text>
+    <rect x="650" y="135" width="110" height="32" rx="6" fill="rgba(0,102,255,.2)" stroke="#0066ff" stroke-width="1.5"/>
+    <text x="705" y="154" text-anchor="middle" fill="#f0f0f5" font-family="Space Grotesk" font-size="11" font-weight="600">Leaf 4</text>
+    <text x="705" y="166" text-anchor="middle" fill="#0066ff" font-family="JetBrains Mono" font-size="9">48×400G server</text>
+    <!-- Server row -->
+    <text x="30" y="205" fill="#606078" font-family="JetBrains Mono" font-size="9">SERVERS</text>
+    <text x="135" y="205" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">48× GPU servers</text>
+    <text x="325" y="205" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">48× GPU servers</text>
+    <text x="515" y="205" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">48× GPU servers</text>
+    <text x="705" y="205" text-anchor="middle" fill="#606078" font-family="JetBrains Mono" font-size="9">48× GPU servers</text>
+    <!-- Spine→Leaf connections (every spine to every leaf) -->
+    <line x1="210" y1="87" x2="135" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="210" y1="87" x2="325" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="210" y1="87" x2="515" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="210" y1="87" x2="705" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="400" y1="87" x2="135" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="400" y1="87" x2="325" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="400" y1="87" x2="515" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="400" y1="87" x2="705" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="590" y1="87" x2="135" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="590" y1="87" x2="325" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="590" y1="87" x2="515" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <line x1="590" y1="87" x2="705" y2="135" stroke="#ff7733" stroke-width="1" opacity=".4"/>
+    <!-- Leaf→Server lines -->
+    <line x1="135" y1="167" x2="135" y2="195" stroke="#0066ff" stroke-width="1" opacity=".4"/>
+    <line x1="325" y1="167" x2="325" y2="195" stroke="#0066ff" stroke-width="1" opacity=".4"/>
+    <line x1="515" y1="167" x2="515" y2="195" stroke="#0066ff" stroke-width="1" opacity=".4"/>
+    <line x1="705" y1="167" x2="705" y2="195" stroke="#0066ff" stroke-width="1" opacity=".4"/>
+    <!-- Bandwidth labels -->
+    <text x="730" y="75" fill="#ff7733" font-family="JetBrains Mono" font-size="9">Uplinks:</text>
+    <text x="730" y="87" fill="#ff7733" font-family="JetBrains Mono" font-size="9">800G each</text>
+  </svg>
+
+  <p>The key property of a spine-leaf fabric is that <strong style="color:var(--orange);">every leaf switch connects directly to every spine switch</strong>. This eliminates multiple hops between servers and ensures deterministic latency — any two servers are always exactly 2–3 hops apart (server → leaf → spine → leaf → server). There are no hierarchical chokepoints.</p>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Oversubscription</h3>
+      <p style="font-size:14px;">In non-AI data centers, oversubscription ratios of 4:1 to 8:1 are common — meaning 8 server ports share 1 uplink port. AI clusters require 1:1 or 2:1 maximum because distributed training generates simultaneous high-bandwidth traffic from every GPU. This "non-blocking" requirement multiplies switch cost and is why AI networking buildout is so capital-intensive.</p>
+    </div>
+    <div class="card">
+      <h3>ECMP and Load Balancing</h3>
+      <p style="font-size:14px;">With multiple equal-cost paths between any two servers (one through each spine switch), the fabric must balance flows across all paths. Equal-Cost Multi-Path (ECMP) routing is standard, but it hash-balances by flow, not by packet — a single large all-reduce flow can hash to one path and saturate it. Adaptive load balancing (NVIDIA's feature, Arista's Dynamic Load Balance) does per-packet or per-flowlet rebalancing, critical for AI traffic patterns.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: 400G to 1.6T ROADMAP -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.3</span>
+    <h2>The 400G → 800G → 1.6T Ethernet Roadmap</h2>
+  </div>
+
+  <p>Ethernet bandwidth doubles approximately every 2–3 years, driven by both optical transceiver improvements and ASIC advances. The AI buildout has dramatically accelerated adoption timelines at each node speed.</p>
+
+  <table>
+    <thead>
+      <tr><th>Speed</th><th>Standard</th><th>Year</th><th>Primary Silicon</th><th>AI Adoption</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>100G</td><td>IEEE 802.3bs</td><td>2016</td><td>Broadcom Tomahawk (12.8T)</td><td>Legacy AI (2017–21)</td></tr>
+      <tr><td>400G</td><td>IEEE 802.3bs</td><td>2018</td><td>Broadcom Tomahawk 3/4 (25.6T)</td><td>A100-era AI clusters</td></tr>
+      <tr><td class="td-orange">800G</td><td class="td-orange">IEEE 802.3ck</td><td class="td-orange">2022–23</td><td class="td-orange">Tomahawk 5 (51.2T), Trident 5</td><td class="td-orange">H100/H200 clusters — dominant now</td></tr>
+      <tr><td class="td-cyan">1.6T</td><td class="td-cyan">IEEE 800G draft</td><td class="td-cyan">2025–26</td><td class="td-cyan">Tomahawk 6 (102.4T), Jericho 3</td><td class="td-cyan">B200/GB200 clusters — ramping</td></tr>
+      <tr><td class="td-gold">3.2T</td><td class="td-gold">Roadmap</td><td class="td-gold">2027+</td><td class="td-gold">Tomahawk 7 (est.)</td><td class="td-gold">Vera Rubin era</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout-blue callout">
+    <div class="callout-label">Broadcom's Role: The Silent Backbone</div>
+    <p>Broadcom's Tomahawk and Trident ASIC families supply the merchant silicon that runs inside Arista, Cisco, Juniper, and nearly every major Ethernet switch vendor's products. Broadcom has ~75–80% share of data center Ethernet switching silicon. This creates a structural dynamic: when Arista wins an AI networking deal, Broadcom wins too. When a hyperscaler builds in-house switches (Facebook FBOSS on Wedge, Google Jupiter), they still often use Broadcom silicon. Broadcom's semiconductor position in Ethernet networking may be more durable than Arista's software position, though Arista's EOS operating system creates its own switching moat.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: ARISTA NETWORKS DEEP DIVE -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.4</span>
+    <h2>Arista Networks: The AI Networking Winner</h2>
+  </div>
+
+  <p>Arista Networks (ANET) has emerged as the primary beneficiary of AI networking buildout in the Ethernet segment. Its combination of EOS (Extensible Operating System), CloudVision management platform, and strong hyperscaler relationships position it to capture a disproportionate share of the 800G/1.6T upgrade cycle.</p>
+
+  <div class="company-card">
+    <div class="company-head">
+      <div class="company-ticker">ANET</div>
+      <div>
+        <div class="company-name">Arista Networks</div>
+        <div style="font-size:13px;color:var(--t3);">NYSE: ANET · Founded 2004 · HQ: Santa Clara, CA</div>
+      </div>
+    </div>
+    <div class="company-stats">
+      <div class="cs"><div class="cs-val">$7.0B</div><div class="cs-lbl">FY2024 Revenue</div></div>
+      <div class="cs"><div class="cs-val">~43%</div><div class="cs-lbl">Non-GAAP Gross Margin</div></div>
+      <div class="cs"><div class="cs-val">~40%</div><div class="cs-lbl">Hyperscaler Revenue Share</div></div>
+      <div class="cs"><div class="cs-val">~35%</div><div class="cs-lbl">5-Year Revenue CAGR</div></div>
+    </div>
+    <div class="company-desc">Arista's competitive moat rests on three pillars: (1) <strong style="color:var(--t1);">EOS</strong> — a single-image, containerized network OS running on all Arista hardware that enables software-defined networking at scale without proprietary lock-in; (2) <strong style="color:var(--t1);">CloudVision</strong> — a centralized network state database and management platform that gives hyperscalers a single pane of glass across hundreds of thousands of ports; and (3) <strong style="color:var(--t1);">hyperscaler relationships</strong> — Microsoft, Meta, and Google are all major Arista customers who have deployed Arista at 10,000+ port scales. The risk is Spectrum-X adoption and hyperscaler in-house silicon.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-green">
+      <h3>Bull Case</h3>
+      <p style="font-size:14px;">AI cluster networking is a multi-year supercycle. Every hyperscaler is building 100K-GPU-scale clusters requiring complete re-networking from 100G to 800G. Arista's installed base and EOS loyalty make it the default switch vendor. The 800G → 1.6T transition in 2026–27 will drive another complete refresh. Consensus underestimates the duration and intensity of this cycle.</p>
+    </div>
+    <div class="card card-red">
+      <h3>Bear Case</h3>
+      <p style="font-size:14px;">NVIDIA Spectrum-X is explicitly designed to displace Arista in AI training clusters. If hyperscalers standardize on Spectrum-X (buying switches from NVIDIA), Arista loses its most profitable growth segment. Additionally, hyperscaler in-house networking silicon (Microsoft's Marvell-based NICs, Meta's custom switches) reduces Arista's addressable market. The concentration risk — 40%+ of revenue from 4 hyperscalers — amplifies any shift in purchasing decisions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: ULTRA ETHERNET CONSORTIUM -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.5</span>
+    <h2>Ultra Ethernet Consortium: The Open Standard Bet</h2>
+  </div>
+
+  <p>Formed in July 2023, the Ultra Ethernet Consortium (UEC) is the networking industry's organized response to NVIDIA's InfiniBand + Spectrum-X strategy. Its goal: define open standards for Ethernet-based RDMA that match InfiniBand performance for AI training workloads, eliminating the technical justification for IB while preserving Ethernet's cost and ecosystem advantages.</p>
+
+  <div class="three-col">
+    <div class="card card-gold">
+      <h3>UEC Technical Goals</h3>
+      <p style="font-size:14px;">Standardize hardware RDMA over Ethernet with latency below 1 µs (matching IB NDR), define congestion control algorithms for bursty all-reduce traffic, specify in-network collective operations (matching NVIDIA's SHARP), and create open multipath transport protocols for better load balancing than standard ECMP.</p>
+    </div>
+    <div class="card card-blue">
+      <h3>Key Members</h3>
+      <p style="font-size:14px;">AMD, Intel, Microsoft, Meta, Cisco, Arista, Oracle, Hewlett Packard Enterprise, Juniper, and others. Conspicuous absence: NVIDIA (obviously), Google (has proprietary ICI), and Amazon (has Nitro/EFA). The UEC represents the "rest of the world" alliance against NVIDIA's networking monopoly.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>Timeline & Risk</h3>
+      <p style="font-size:14px;">UEC 1.0 specification was published in 2024. Silicon implementations are expected in 2025–26. The critical risk: standards bodies move slowly, and NVIDIA will have XDR InfiniBand (800G) shipping before UEC implementations are production-ready. If GB200 NVL72 clusters launch with XDR IB as the reference, UEC may arrive too late to matter for the current GPU generation.</p>
+    </div>
+  </div>
+
+  <div class="callout-cyan callout">
+    <div class="callout-label">RoCEv2: The Existing Bridge</div>
+    <p>RDMA over Converged Ethernet v2 (RoCEv2) is the current Ethernet RDMA standard — it provides hardware-offloaded RDMA over standard IP/UDP, enabling GPU-to-GPU transfers without CPU involvement over Ethernet. It works today and is deployed in many AI clusters. Its limitation: congestion sensitivity. Standard Ethernet congestion control (PFC pause frames) can cause head-of-line blocking and cascade instability in all-reduce patterns. UEC is solving this with new transport-layer congestion algorithms. Until UEC arrives, RoCEv2 + DCQCN (Data Center Quantized Congestion Notification) is the best available Ethernet RDMA, with 10–20% throughput loss vs. IB in high-congestion AI workloads.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: FINANCIAL COMPARISON -->
+<div class="section">
+  <div class="section-hd">
+    <span class="section-num">3.3.6</span>
+    <h2>IB vs. Ethernet: TCO Analysis for AI Clusters</h2>
+  </div>
+
+  <div class="math-block">
+<span class="math-comment"># TCO Comparison: 10,000 H100 GPU Cluster Networking</span>
+<span class="math-comment"># Assumptions: 2-tier spine-leaf, 8 ports/server for IB, 2 ports/server for Ethernet</span>
+
+# === InfiniBand NDR ===
+# Leaf switches:  156 × Quantum-3 (128-port NDR) @ $300K    = $46.8M
+# Spine switches: 78 × Quantum-3                @ $300K    = $23.4M
+# NICs:           10,000 × ConnectX-7           @ $2,500   = $25.0M
+# Cables (AOC):   ~85,000 × 400G AOC 5m         @ $80      = $6.8M
+# Total IB fabric:                                           = $102M
+
+# === Ethernet 800G ===
+# Leaf switches:  104 × Arista 7800R3 (64-port 800G) @ $150K = $15.6M
+# Spine switches: 64 × Arista 7800R3               @ $150K  = $9.6M
+# NICs:           10,000 × ConnectX-7 (RoCEv2 mode) @ $2,000 = $20.0M
+# Cables:         ~42,000 × 800G AOC               @ $150   = $6.3M
+# Total Ethernet fabric:                                     = $51.5M
+
+# IB premium vs. Ethernet: ~2× cost for ~15–25% performance advantage
+# Break-even GPU utilization improvement needed:
+# ($102M - $51.5M) / ($10K/GPU × 10,000 GPUs) = ~5% GPU utilization improvement
+# → IB is economically justified if it improves GPU utilization by >5%
+# → For H100 training workloads: typically achieves 8–15% improvement → IB wins
+# → For inference workloads: typically <3% improvement → Ethernet wins
+  </div>
+
+  <div class="invest-box">
+    <h3>🔑 Ethernet & Arista: Investor Framework</h3>
+    <ul class="invest-list">
+      <li><strong>Watch the IB vs. Ethernet split in hyperscaler capex calls:</strong> When AWS, Azure, or Google mentions "AI networking upgrades" without specifying InfiniBand, it likely means Ethernet — Arista's territory. Any IB mention is NVIDIA's turf.</li>
+      <li><strong>Arista's hyperscaler concentration:</strong> Meta (~15%), Microsoft (~20%), and Google (~5%) together represent ~40% of Arista revenue. Any slowdown in these customers' AI capex programs hits Arista harder than peers. Conversely, they're the first-movers when new cycles begin.</li>
+      <li><strong>Broadcom (AVGO) as the cleaner play:</strong> Broadcom's Tomahawk silicon goes into Arista, Cisco, Juniper, and even some custom hyperscaler switches simultaneously. Broadcom wins regardless of who wins the vendor battle, making it a higher-certainty pick for investors who can't determine the IB vs. Ethernet outcome.</li>
+      <li><strong>Cisco's AI networking positioning:</strong> Cisco's market share in data center switching has been eroding for a decade. Their Silicon One custom ASIC program and Nexus 9000 switches are targeting AI, but Cisco lacks Arista's operational simplicity and hyperscaler credibility. Cisco is a risk-adjusted underweight in AI networking.</li>
+      <li><strong>The UEC timeline matters:</strong> If UEC hardware ships in volume by mid-2025, it extends the runway for Ethernet-based AI networking and reduces the incentive to adopt Spectrum-X. Monitor Intel's Gaudi integration with UEC and AMD's commitment to UEC silicon as leading indicators.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-3-2-infiniband.html">← 3.2: NVIDIA's Networking Business</a>
+  <a href="module-3-4-optical.html">3.4: Optical Networking →</a>
+</div>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

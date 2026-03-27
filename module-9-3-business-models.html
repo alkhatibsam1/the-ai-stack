@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9.3 AI Business Models — The AI Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--bg2:#16161c;--bg3:#1c1c24;--border:#1e1e28;--border2:#2a2a38;
+  --t1:#f0f0f8;--t2:#b0b0c8;--t3:#6e6e88;--lime:#aaff44;--green:#00e87a;--gold:#f5c842;
+  --cyan:#00ffff;--red:#ff4444;--purple:#9966ff;--orange:#ff7733;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.7}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:20px;height:52px;font-size:13px}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--lime)}
+.nav-bc{display:flex;gap:8px;align-items:center;color:var(--t3);margin-left:8px}
+.nav-bc .sep{color:var(--border2)}
+.nav-sections{display:flex;gap:18px;margin-left:auto}
+.nav-sections a{color:var(--t3);font-size:12px;font-weight:500;transition:color .2s}
+.nav-sections a:hover{color:var(--lime)}
+.hero{padding:60px 40px 44px;max-width:1060px;margin:0 auto}
+.mod-badge{display:inline-flex;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;
+  background:rgba(170,255,68,.08);border:1px solid rgba(170,255,68,.2);color:var(--lime)}
+h1{font-family:var(--font-h);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--lime)}
+.hero-sub{font-size:17px;color:var(--t2);max-width:600px;line-height:1.6}
+main{max-width:1060px;margin:0 auto;padding:0 40px 80px}
+.sec{margin-bottom:56px}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-n{font-family:var(--font-h);font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(170,255,68,.1);border:1px solid rgba(170,255,68,.2);padding:3px 10px;border-radius:12px}
+.sec-hd h2{font-family:var(--font-h);font-size:22px;font-weight:700}
+p{color:var(--t2);margin-bottom:16px;font-size:15px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.dtit{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.dsub{font-size:14px;color:var(--t2);line-height:1.6}
+.math{background:#0a0a10;border:1px solid var(--border2);border-left:3px solid var(--lime);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9}
+.math .eq{color:var(--lime)}
+.math .comment{color:var(--t3)}
+.callout{background:rgba(170,255,68,.04);border:1px solid rgba(170,255,68,.2);
+  border-radius:10px;padding:16px 20px;margin:20px 0;font-size:14px;color:var(--t2)}
+.callout strong{color:var(--lime)}
+.callout-gold{background:rgba(245,200,66,.04);border-color:rgba(245,200,66,.25)}
+.callout-gold strong{color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+.tbl th{text-align:left;padding:10px 14px;background:rgba(170,255,68,.06);color:var(--lime);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
+.tbl .hl{color:var(--t1);font-weight:600}
+.tbl tr:hover td{background:rgba(170,255,68,.02)}
+/* BM Cards */
+.bm-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+.bm-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:26px}
+.bm-card.highlight{border-color:rgba(170,255,68,.3);background:linear-gradient(135deg,var(--bg2),rgba(170,255,68,.02))}
+.bm-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.bm-name{font-family:var(--font-h);font-size:17px;font-weight:700}
+.bm-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;margin-top:2px}
+.bm-badge-g{background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.bm-badge-y{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+.bm-badge-p{background:rgba(153,102,255,.1);color:var(--purple);border:1px solid rgba(153,102,255,.2)}
+.bm-badge-r{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2)}
+.bm-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.bm-stat{background:var(--bg3);border-radius:8px;padding:10px 12px}
+.bm-stat-val{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--lime)}
+.bm-stat-lbl{font-size:11px;color:var(--t3);margin-top:2px}
+.bm-body{font-size:13px;color:var(--t2);line-height:1.5}
+.page-nav{display:flex;justify-content:space-between;padding:24px 0;border-top:1px solid var(--border);margin-top:40px}
+.page-nav a{font-size:14px;font-weight:600;color:var(--t3);transition:color .2s}
+.page-nav a:hover{color:var(--lime)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">⚡ The AI Stack</a>
+  <div class="nav-bc">
+    <a href="module-09-economics.html">Module 9</a>
+    <span class="sep">›</span>
+    <span style="color:var(--lime)">9.3 Business Models</span>
+  </div>
+  <div class="nav-sections">
+    <a href="#archetypes">Archetypes</a>
+    <a href="#perseat">Per-Seat</a>
+    <a href="#consumption">Consumption</a>
+    <a href="#outcomes">Outcomes</a>
+    <a href="#data-licensing">Data Licensing</a>
+    <a href="#investment">Investor Lens</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 9.3 · Business Model Archetypes</div>
+  <h1>How AI Companies<br><span>Make Money</span></h1>
+  <p class="hero-sub">From per-seat subscriptions to consumption-based billing to outcome-based pricing — the four AI business model archetypes, their unit economics, and which produce durable returns.</p>
+</div>
+
+<main>
+  <!-- Overview -->
+  <div class="sec" id="archetypes">
+    <div class="sec-hd"><span class="sec-n">9.3.1</span><h2>The Four AI Business Model Archetypes</h2></div>
+    <p>AI has disrupted traditional SaaS business models. New pricing paradigms have emerged because AI cost structures are fundamentally different from traditional software: the marginal cost of serving a customer is non-zero (compute cost), and value delivery is often harder to measure and attribute than feature access.</p>
+
+    <div class="bm-grid">
+      <div class="bm-card highlight">
+        <div class="bm-head">
+          <span class="bm-name">Per-Seat / Subscription</span>
+          <span class="bm-badge bm-badge-g">Most Common</span>
+        </div>
+        <div class="bm-stats">
+          <div class="bm-stat"><div class="bm-stat-val">Predictable</div><div class="bm-stat-lbl">Revenue visibility</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">Medium</div><div class="bm-stat-lbl">Margin pressure</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">High</div><div class="bm-stat-lbl">Enterprise adoption</div></div>
+        </div>
+        <div class="bm-body">Fixed monthly/annual fee per user regardless of usage. Examples: GitHub Copilot ($19/mo), Cursor Pro ($20/mo), Notion AI ($10/mo), Microsoft 365 Copilot ($30/mo). Familiar to enterprise buyers (maps to existing SaaS budget lines). Risk: customers who use it heavily generate losses; customers who use it rarely generate pure margin. Heavy users cross-subsidize light users — fine until heavy users realize they're overpaying relative to consumption models.</div>
+      </div>
+      <div class="bm-card">
+        <div class="bm-head">
+          <span class="bm-name">Consumption / Token-Based</span>
+          <span class="bm-badge bm-badge-y">Growing Fast</span>
+        </div>
+        <div class="bm-stats">
+          <div class="bm-stat"><div class="bm-stat-val">Variable</div><div class="bm-stat-lbl">Revenue visibility</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">High</div><div class="bm-stat-lbl">Margin pressure</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">High</div><div class="bm-stat-lbl">Developer adoption</div></div>
+        </div>
+        <div class="bm-body">Pay per token, API call, image, or compute hour. Examples: OpenAI API ($2.50/M tokens), Anthropic API, AWS SageMaker (per instance-hour), Runway ML (per video credit). Aligns cost to value delivered. Revenue is highly correlated with actual usage/value. Challenge: revenue visibility is low (no committed ARR), customers are price-sensitive and will switch on price, gross margins compress as hardware costs fall.</div>
+      </div>
+      <div class="bm-card">
+        <div class="bm-head">
+          <span class="bm-name">Outcomes-Based Pricing</span>
+          <span class="bm-badge bm-badge-p">Emerging</span>
+        </div>
+        <div class="bm-stats">
+          <div class="bm-stat"><div class="bm-stat-val">Aligned</div><div class="bm-stat-lbl">Customer value alignment</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">Highest</div><div class="bm-stat-lbl">Potential margin</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">Low</div><div class="bm-stat-lbl">Current adoption</div></div>
+        </div>
+        <div class="bm-body">Charge per outcome achieved: per case resolved, per contract reviewed, per code PR merged. Salesforce Agentforce charges per "successful conversation resolution" (~$2/resolution). Harvey charges per matter completed. Conceptually ideal — perfectly aligns provider and customer incentives. Challenge: attribution is hard, customers dispute outcomes, revenue recognition is complex, and providers take on execution risk.</div>
+      </div>
+      <div class="bm-card">
+        <div class="bm-head">
+          <span class="bm-name">Data / Model Licensing</span>
+          <span class="bm-badge bm-badge-r">Niche but High-Margin</span>
+        </div>
+        <div class="bm-stats">
+          <div class="bm-stat"><div class="bm-stat-val">High</div><div class="bm-stat-lbl">Gross margin</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">Limited</div><div class="bm-stat-lbl">TAM</div></div>
+          <div class="bm-stat"><div class="bm-stat-val">Strong</div><div class="bm-stat-lbl">Moat (if data is rare)</div></div>
+        </div>
+        <div class="bm-body">License proprietary datasets, fine-tuned models, or model weights to other companies. Bloomberg sells Bloomberg GPT capabilities for financial AI. Scale AI licenses labeled datasets. Shutterstock/Getty license visual training data to generative AI companies. Pure licensing: near-100% gross margins. Risk: requires genuinely unique data that can't be obtained elsewhere. Large publishers (News Corp, NYT) licensing training data for $50M–$200M/deal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-Seat deep dive -->
+  <div class="sec" id="perseat">
+    <div class="sec-hd"><span class="sec-n">9.3.2</span><h2>Per-Seat Economics: The Microsoft Copilot Model</h2></div>
+
+    <div class="math">
+<span class="comment">// Microsoft 365 Copilot ($30/seat/month) unit economics</span>
+<span class="eq">Revenue per seat per year: $30 × 12 = $360</span>
+
+<span class="comment">// Cost to serve per seat (estimated):</span>
+<span class="eq">OpenAI API cost:   ~$3–5/month (varies heavily by usage)</span>
+<span class="eq">Azure compute:     ~$1–2/month (inference infrastructure)</span>
+<span class="eq">Amortized R&D:     ~$2/month</span>
+<span class="eq">Sales/support:     ~$3/month</span>
+<span class="eq">Total cost:        ~$9–12/month per active seat</span>
+
+<span class="comment">// Gross profit per seat:</span>
+<span class="eq">High usage seat:  $30 - $12 = $18/month (60% GM)</span>
+<span class="eq">Low usage seat:   $30 - $4  = $26/month (87% GM)</span>
+<span class="comment">// Key insight: per-seat model rewards Microsoft when enterprise users DON'T use Copilot heavily</span>
+
+<span class="comment">// Scale math: 345M M365 seats, 12% Copilot attach rate</span>
+<span class="eq">= 41.4M Copilot seats × $30/month = $14.9B ARR</span>
+<span class="comment">// At 20% attach rate = $24.8B ARR — largest single AI revenue opportunity</span>
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit">Why Per-Seat Works for Enterprise</div>
+        <div class="dsub">Enterprise procurement teams understand seat-based pricing — it maps directly to headcount, fits existing SaaS budget categories, and is easy to forecast. AI per-seat pricing bundles unpredictable compute costs into a fixed fee, removing the risk of surprise bills. This predictability is worth a significant premium to CFOs who fear runaway consumption costs from AI. The trade-off: heavy users eventually notice they're paying flat for unlimited value.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit">Per-Seat Pressure Points</div>
+        <div class="dsub">As AI inference costs fall 10× per year, the $30 Copilot seat that costs $10 to serve today will cost $1 to serve in 2027. This creates two dynamics: (1) margin expansion for incumbents if seat price is sticky; (2) competitive pressure from consumption-priced challengers who can offer the same capability for $3/month. Enterprise lock-in via workflow integration is the only sustainable defense.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consumption deep dive -->
+  <div class="sec" id="consumption">
+    <div class="sec-hd"><span class="sec-n">9.3.3</span><h2>Consumption Economics: The Token Economy</h2></div>
+
+    <div class="math">
+<span class="comment">// Consumption model: OpenAI API revenue model</span>
+<span class="eq">GPT-4o pricing (input / output): $2.50 / $10.00 per million tokens</span>
+<span class="eq">Average mixed usage: ~$4/M tokens blended</span>
+
+<span class="comment">// Revenue from a typical enterprise app (10M users, 500 tokens/session, 3 sessions/day):</span>
+<span class="eq">Daily tokens = 10M × 500 × 3 = 15 billion tokens/day</span>
+<span class="eq">Daily cost   = 15B × $4/1M = $60,000/day = $21.9M/year</span>
+<span class="comment">// For a startup with $50M in funding: this is unsustainable without enterprise pricing or lower models</span>
+
+<span class="comment">// The migration path: as open-source parity improves, apps migrate down-cost-stack</span>
+<span class="eq">GPT-4o ($4/M) → GPT-4o-mini ($0.15/M) → Llama-3-70B self-hosted ($0.10/M) → Quantized ($0.01/M)</span>
+<span class="comment">// Apps are price-elastic → lower prices drive higher consumption → Jevons paradox</span>
+    </div>
+
+    <div class="callout callout-gold">
+      <strong>The Consumption Model Trap:</strong> Infrastructure consumption businesses (AWS, Azure, Snowflake) have great economics at scale — but they require enormous revenue to cover fixed costs. OpenAI needs billions in revenue just to cover its GPU infrastructure and salary costs. Consumption-model AI startups with &lt;$100M ARR are almost always unprofitable. The model only works at hyperscale or with custom silicon that dramatically lowers infrastructure cost.
+    </div>
+  </div>
+
+  <!-- Outcomes -->
+  <div class="sec" id="outcomes">
+    <div class="sec-hd"><span class="sec-n">9.3.4</span><h2>Outcomes-Based: The AI Agent Pricing Frontier</h2></div>
+    <p>As AI agents become capable of completing multi-step tasks autonomously, outcomes-based pricing is becoming viable. Salesforce Agentforce ($2/resolved conversation), Harvey (per legal matter), and Sierra (per resolved support ticket) are pioneering this model.</p>
+
+    <div class="math">
+<span class="comment">// Outcomes model: Salesforce Agentforce unit economics</span>
+<span class="eq">Price per resolved conversation: $2.00</span>
+<span class="eq">Traditional human agent cost: $8–15 per conversation (BPO / in-house)</span>
+<span class="eq">Customer savings per resolution: $6–13 (60–87% cost reduction)</span>
+
+<span class="comment">// Salesforce cost to deliver resolution:</span>
+<span class="eq">Model API cost:  ~$0.10–0.30 per conversation (average 3K tokens)</span>
+<span class="eq">Infrastructure:  ~$0.05</span>
+<span class="eq">Amortized R&D:   ~$0.20</span>
+<span class="eq">Total cost:      ~$0.35–0.55 per resolution</span>
+
+<span class="eq">Gross margin:    ($2.00 - $0.55) / $2.00 = 72.5%</span>
+<span class="comment">// At scale, approaching pure software GM even with model API costs</span>
+
+<span class="comment">// Risk: "resolution" is contested — customer says unresolved, agent disagrees</span>
+<span class="comment">// Also: customers have incentive to route harder queries to human agents → adverse selection</span>
+    </div>
+
+    <div class="g2">
+      <div class="dbox">
+        <div class="dtit">Why Outcomes Pricing Will Grow</div>
+        <div class="dsub">As AI agents become more capable and reliable, the resistance to outcomes pricing will decrease. Enterprise buyers will pay a premium for guaranteed outcomes vs. capability access. Legal AI (Harvey), medical AI (diagnostics), and financial AI (research, compliance) are high-value domains where per-outcome pricing can command $50–$500 per completed task, generating extraordinary unit economics for the provider if automation rates stay high.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit">Outcomes Pricing Risks</div>
+        <div class="dsub">Three structural risks: (1) <strong>Attribution disputes:</strong> who decides if an outcome was "successfully resolved"? (2) <strong>Adverse selection:</strong> customers route easy tasks to AI agents, keeping hard tasks for humans — gradually degrading the economics. (3) <strong>Revenue recognition complexity:</strong> SaaS investors value ARR bookings, but outcomes revenue can't be recognized until delivery — creating accounting challenges for high-growth companies.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data licensing -->
+  <div class="sec" id="data-licensing">
+    <div class="sec-hd"><span class="sec-n">9.3.5</span><h2>Data Licensing: The Proprietary Data Moat</h2></div>
+
+    <div class="g3">
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Publisher Data Deals</div>
+        <div class="dsub">News Corp (~$250M), Condé Nast, Financial Times, AP, The Atlantic — media companies licensing training data to AI labs for $20–250M/deal. High-margin recurring revenue for publishers who would otherwise lose ad revenue to AI-generated content. Landmark precedent: NYT sued OpenAI in late 2023, establishing that unlicensed training data creates legal risk.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Financial Data Moats</div>
+        <div class="dsub">Bloomberg Terminal ($35B revenue/year from data) licensing Bloomberg GPT capabilities. FactSet, Refinitiv/LSEG, Morningstar — proprietary financial data that cannot be scraped from the web. AI companies pay $10–100M/year for clean, normalized financial datasets. This is pure licensing margin — near zero marginal cost to deliver a data feed.</div>
+      </div>
+      <div class="dbox">
+        <div class="dtit" style="color:var(--lime)">Visual / Code Data</div>
+        <div class="dsub">Getty/Shutterstock licensing visual training data for image generation models. GitHub (via MSFT) has the world's largest code repository — Copilot is trained on it. Scale AI produces high-quality human-labeled training data at scale. Code Llama trained partly on Stack Overflow data — now SO is demanding licensing fees.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The Data Licensing Land Grab:</strong> AI companies are racing to sign data licensing deals before legal precedent forces retroactive payments. Deals signed in 2024–2025 are likely underpriced relative to the long-term value of proprietary data. Companies sitting on unique, hard-to-replicate datasets (medical records, legal case outcomes, financial transactions) have significant untapped licensing revenue potential.
+    </div>
+  </div>
+
+  <!-- Investor lens -->
+  <div class="sec" id="investment">
+    <div class="sec-hd"><span class="sec-n">9.3.6</span><h2>Investor Lens: Business Model Quality</h2></div>
+
+    <table class="tbl">
+      <thead><tr><th>Business Model</th><th>Revenue Quality</th><th>Gross Margin</th><th>Scale Behavior</th><th>AI-Specific Risk</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="hl">Per-Seat SaaS</td>
+          <td>High — committed ARR, predictable</td>
+          <td>65–80%</td>
+          <td>Linear with seats, high incremental margin</td>
+          <td>Seat compression if AI reduces headcount</td>
+        </tr>
+        <tr>
+          <td class="hl">Consumption / API</td>
+          <td>Medium — volatile, usage-dependent</td>
+          <td>40–70% (falls with prices)</td>
+          <td>Elastic — lower prices drive more usage</td>
+          <td>Open-source substitution at 1/100th cost</td>
+        </tr>
+        <tr>
+          <td class="hl">Outcomes-Based</td>
+          <td>Medium — hard to forecast</td>
+          <td>60–75% potential</td>
+          <td>Strong — more AI capability → more outcomes → more revenue</td>
+          <td>Attribution disputes, adverse selection</td>
+        </tr>
+        <tr>
+          <td class="hl">Data Licensing</td>
+          <td>High — recurring, contractual</td>
+          <td>85–95%</td>
+          <td>Very high — marginal cost near zero</td>
+          <td>Synthetic data substitutes proprietary data long-term</td>
+        </tr>
+        <tr>
+          <td class="hl">Hardware / Silicon</td>
+          <td>High — backlog-driven</td>
+          <td>55–75%</td>
+          <td>Non-linear — CUDA moat compounds with ecosystem</td>
+          <td>Custom silicon cannibalization, algorithmic efficiency</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>The Hybrid Model Trend:</strong> The best AI companies are migrating toward hybrid models: a per-seat base fee (for budgeting predictability) + consumption overage charges (for upside capture) + outcomes bonuses (for value alignment). This mirrors how SaaS + usage hybrids (Snowflake, Datadog) created the highest NRR businesses of the 2018–2022 era. AI companies that crack the hybrid model with strong NRR (&gt;130%) will command the highest multiples.
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a href="module-9-2-competitive-dynamics.html">← 9.2 Competitive Dynamics</a>
+    <a href="module-9-4-hyperscaler-economics.html">9.4 Hyperscaler Economics →</a>
+  </div>
+</main>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

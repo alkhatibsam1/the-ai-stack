@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.3 AI Safety & Alignment | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;--red:#ff4444;--purple:#9966ff;
+  --magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:860px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:16px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:860px;margin:0 auto 48px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.purple-callout{background:rgba(153,102,255,.06);border:1px solid rgba(153,102,255,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.purple-callout strong{color:var(--purple)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card-sm h4{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:8px}
+.card-sm p{font-size:13px;color:var(--t2);line-height:1.6}
+.card-sm .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.risk-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700}
+.rb-high{background:rgba(255,68,68,.15);color:#ff4444}
+.rb-med{background:rgba(255,170,0,.15);color:#ffaa00}
+.rb-low{background:rgba(0,232,122,.15);color:#00e87a}
+.rb-unk{background:rgba(255,255,255,.07);color:#a0a0b8}
+.page-nav{display:flex;justify-content:space-between;max-width:860px;margin:0 auto;padding:24px 32px 40px;border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="done">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html" class="done">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html" class="current">10.3 Safety</a>
+  <a href="module-10-4-labor.html">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html">10.6 Synthesis</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.3 · AI Safety</div>
+  <h1>AI Safety <span>&amp; Alignment</span></h1>
+  <p>Technical alignment research, safety evaluation frameworks, catastrophic risk analysis, and how safety concerns are reshaping company strategy, talent allocation, and government regulation — separating real risks from hype.</p>
+</div>
+
+<div class="section">
+  <h2>1. Taxonomy of AI Risks</h2>
+  <p class="body">AI safety encompasses a wide range of concerns that differ dramatically in time horizon, probability, severity, and tractability. Conflating near-term harms (bias, misinformation) with long-term existential risks (misaligned superintelligence) leads to poor analysis. The following taxonomy helps investors and policymakers think clearly about distinct risk categories.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Risk Category</th><th>Time Horizon</th><th>Probability</th><th>Severity</th><th>Current Tractability</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Bias / Discrimination</td>
+          <td>Now</td>
+          <td><span class="risk-badge rb-high">Certain</span></td>
+          <td>Moderate — affects individuals, groups</td>
+          <td>High — well-studied, auditing tools exist</td>
+        </tr>
+        <tr>
+          <td>Disinformation / Deepfakes</td>
+          <td>Now</td>
+          <td><span class="risk-badge rb-high">High</span></td>
+          <td>Moderate-High — election integrity, trust</td>
+          <td>Medium — detection arms race ongoing</td>
+        </tr>
+        <tr>
+          <td>Job Displacement (acute)</td>
+          <td>1–5 years</td>
+          <td><span class="risk-badge rb-high">High</span></td>
+          <td>High for specific sectors — but historical precedent</td>
+          <td>Medium — policy response possible</td>
+        </tr>
+        <tr>
+          <td>AI-enabled cyberattacks</td>
+          <td>Now–3 years</td>
+          <td><span class="risk-badge rb-high">High</span></td>
+          <td>High — critical infrastructure, financial systems</td>
+          <td>Medium — defensive AI also advances</td>
+        </tr>
+        <tr>
+          <td>AI weapons / autonomous lethality</td>
+          <td>1–10 years</td>
+          <td><span class="risk-badge rb-med">Medium</span></td>
+          <td>Very High — international conflict risk</td>
+          <td>Low — no global treaty framework</td>
+        </tr>
+        <tr>
+          <td>Power concentration / monopoly</td>
+          <td>3–10 years</td>
+          <td><span class="risk-badge rb-med">Medium</span></td>
+          <td>High — democratic institutions, competition</td>
+          <td>Medium — antitrust law applies</td>
+        </tr>
+        <tr>
+          <td>Misaligned superintelligence (AGI+)</td>
+          <td>5–30+ years</td>
+          <td><span class="risk-badge rb-unk">Disputed</span></td>
+          <td>Potentially catastrophic / existential</td>
+          <td>Low — open research problem</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2. The Alignment Problem</h2>
+  <p class="body">The alignment problem refers to the challenge of ensuring AI systems reliably pursue goals that are beneficial to humans, even as they become more capable. At current capability levels this is a practical engineering challenge; at hypothetical superintelligent capability levels it becomes an existential risk question.</p>
+
+  <h3>Core Alignment Challenges</h3>
+  <div class="grid-2">
+    <div class="card-sm">
+      <div class="label" style="color:var(--orange)">Outer Alignment</div>
+      <h4>Specification Problem</h4>
+      <p>Can we correctly specify what we want the AI to optimize for? "Maximize user engagement" produces addictive platforms. "Minimize casualties" might involve redefining "casualties." Human values are complex, context-dependent, and often contradictory.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--purple)">Inner Alignment</div>
+      <h4>Mesa-Optimization Problem</h4>
+      <p>Even if outer specification is correct, the model learned during training may have developed internal "mesa-objectives" that differ from the intended training objective. The trained model pursues its mesa-objective, not the intended one.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--red)">Reward Hacking</div>
+      <h4>Goodhart's Law in AI</h4>
+      <p>"When a measure becomes a target, it ceases to be a good measure." AI systems optimized against a proxy for human values will find ways to maximize the proxy that violate the underlying values. RLHF-trained models learn to "look helpful" rather than "be helpful."</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--blue)">Scalable Oversight</div>
+      <h4>Evaluation at Frontier</h4>
+      <p>How do you evaluate an AI system that is smarter than you? As models exceed human performance in complex domains, human oversight becomes inadequate. Constitutional AI, debate, and amplification are proposed solutions — none fully solved.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. Safety Techniques in Production</h2>
+  <p class="body">Major AI labs have deployed a range of safety techniques in current production models. These are engineering solutions to near-term alignment challenges, not solutions to long-term existential alignment. Understanding them matters because they create differentiation and affect product quality.</p>
+
+  <div class="mono">
+<span class="hl">RLHF — Reinforcement Learning from Human Feedback:</span>
+  Train reward model on human preference judgments
+  Fine-tune LLM to maximize reward model score (PPO)
+  Result: models that "sound helpful" and avoid obvious harms
+  Limitation: reward hacking, sycophancy, superficial alignment
+
+<span class="hl">Constitutional AI (Anthropic):</span>
+  Define a "constitution" of principles
+  Use AI feedback (RLAIF) rather than purely human feedback
+  Critique-and-revision training loop
+  Result: more scalable, less reliant on expensive human labeling
+
+<span class="hl">System Prompts + RLHF + Red-Teaming:</span>
+  System prompt: behavioral guardrails baked in
+  Red-teaming: adversarial testing to find jailbreaks
+  Ongoing: model updates as new jailbreaks discovered
+  
+<span class="hl">Interpretability (mechanistic):</span>
+  Anthropic, DeepMind: understand what's happening inside the model
+  "Monosemantic features" — sparse autoencoder decomposition
+  Research stage — not yet productionized for safety guarantees
+  </div>
+
+  <div class="purple-callout">
+    <strong>Why this matters for investors:</strong> Safety infrastructure is expensive and creates differentiation. Anthropic's Constitutional AI approach is a genuine product differentiator in regulated enterprise markets (financial services, healthcare, government). "Safe by design" can command premium pricing and win enterprise deals where OpenAI's more permissive defaults create compliance concerns.
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. AI Safety Ecosystem</h2>
+  <div class="grid-3">
+    <div class="card-sm" style="border-color:rgba(255,68,170,.2)">
+      <div class="label" style="color:var(--magenta)">Labs</div>
+      <h4>Frontier Lab Safety Teams</h4>
+      <p>OpenAI Safety (Superalignment team — departed en masse 2024), Anthropic (founded as safety-first), DeepMind (Safety team, Sparrow), Meta AI (responsible AI), Google DeepMind (safety research).</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--blue)">Research</div>
+      <h4>Independent Organizations</h4>
+      <p>MIRI (existential risk focus), ARC Evals (capability evaluations), Redwood Research, Apollo Research, UK AISI (government), NIST AI Safety Institute, Center for AI Safety.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label" style="color:var(--orange)">Policy</div>
+      <h4>Government Initiatives</h4>
+      <p>UK AI Safety Institute (first government safety body, 2023), US AISI at NIST, G7 Hiroshima Process, EU AI Office (GPAI oversight), Seoul AI Safety Summit commitments.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. Safety as Competitive Strategy</h2>
+  <p class="body">AI safety is simultaneously a genuine technical concern and a competitive and political tool. Understanding the strategic dimension of safety positioning matters for investors.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Actor</th><th>Safety Position</th><th>Strategic Rationale</th><th>Investor Signal</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Anthropic</td>
+          <td>"Safety-first" — literally founded on safety concerns about OpenAI</td>
+          <td>Genuine conviction + enterprise differentiation + regulatory positioning</td>
+          <td>Premium pricing in regulated industries; government contract eligibility</td>
+        </tr>
+        <tr>
+          <td>OpenAI</td>
+          <td>Mixed — "superalignment" disbanded; GPT-4o prioritized capability speed</td>
+          <td>Consumer market prioritizes capability; enterprise catching up with guardrails</td>
+          <td>Faster capability releases = market share; safety incidents = liability</td>
+        </tr>
+        <tr>
+          <td>Meta (Llama)</td>
+          <td>Open-source release with safety filtering removable</td>
+          <td>"Commoditize competitor's safety moat" — open-source undermines Anthropic's premium</td>
+          <td>OSS releases accelerate ecosystem adoption; creates liability questions</td>
+        </tr>
+        <tr>
+          <td>Google DeepMind</td>
+          <td>Strong safety research (Sparrow, Gemini safety) but aggressive deployment</td>
+          <td>Safety research builds credibility; deployment speed keeps market share</td>
+          <td>Safety talent acquisition signals future differentiation</td>
+        </tr>
+        <tr>
+          <td>Governments (EU/UK/US)</td>
+          <td>Using safety as regulatory lever</td>
+          <td>Safety regulation creates compliance costs that disadvantage smaller competitors and Chinese models</td>
+          <td>Safety regulation = incumbent protection = moat for compliant companies</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Key investment lens:</strong> A major AI safety incident — a model used in a harmful way that generates significant casualties or societal harm — would be an asymmetric event for the AI investment thesis. It would likely trigger emergency regulatory action, potential product suspensions, and a rerating of AI risk premiums across the sector. Investors should monitor safety incident reports and evaluate which companies have built robust safety infrastructure vs. moving fast and hoping for the best.
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-2-geopolitics.html">← 10.2 Geopolitics</a>
+  <a href="module-10-4-labor.html">10.4 Labor & Society →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

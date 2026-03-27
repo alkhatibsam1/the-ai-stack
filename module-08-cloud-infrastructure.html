@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 8: AI Cloud Infrastructure — The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --card: #16161c;
+    --border: #1e1e28;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --indigo: #4477ff;
+    --indigo-dim: rgba(68,119,255,.08);
+    --indigo-border: rgba(68,119,255,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+  a{color:var(--indigo);text-decoration:none}a:hover{text-decoration:underline}
+  .top-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,15,.96);backdrop-filter:blur(8px);z-index:100}
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text);letter-spacing:-.5px}
+  .nav-logo span{color:var(--indigo)}
+  .mod-nav{display:flex;gap:6px;flex-wrap:wrap}
+  .mod-nav a{font-size:.72rem;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);letter-spacing:.3px;transition:all .2s}
+  .mod-nav a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .mod-nav a.done{color:#00e87a;border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+  .mod-nav a.current{color:var(--indigo);border-color:var(--indigo-border);background:var(--indigo-dim)}
+  .mod-nav a.dim{opacity:.35;pointer-events:none}
+  .hero{padding:72px 40px 56px;max-width:900px;margin:0 auto}
+  .mod-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(68,119,255,.1);border:1px solid rgba(68,119,255,.28);color:var(--indigo);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.4px;text-transform:uppercase}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:700;line-height:1.1;letter-spacing:-1.5px;margin-bottom:18px}
+  .hero h1 em{color:var(--indigo);font-style:normal}
+  .hero-sub{font-size:1.12rem;color:var(--muted);max-width:640px;line-height:1.75;margin-bottom:40px}
+  .kpi-strip{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:48px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;flex:1;min-width:140px}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.65rem;font-weight:700;color:var(--indigo);line-height:1}
+  .kpi-label{font-size:.75rem;color:var(--muted);margin-top:5px}
+  .diagram-wrap{background:#0a0a0d;border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:48px;overflow-x:auto}
+  h2.section{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:24px}
+  .sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;margin-bottom:56px}
+  .sub-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;transition:border-color .2s;position:relative}
+  .sub-card:hover{border-color:var(--indigo-border)}
+  .sub-card a{color:inherit;display:block;text-decoration:none}
+  .card-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--indigo);opacity:.7;margin-bottom:8px}
+  .sub-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin-bottom:8px;color:var(--text)}
+  .sub-card p{font-size:.87rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:.68rem;padding:3px 8px;border-radius:5px;background:rgba(68,119,255,.06);border:1px solid rgba(68,119,255,.15);color:var(--indigo);font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .arrow-badge{position:absolute;top:24px;right:22px;color:var(--indigo);font-size:1rem;opacity:.5;transition:opacity .2s}
+  .sub-card:hover .arrow-badge{opacity:1}
+  .prereq-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 24px;display:flex;align-items:center;gap:16px;margin-bottom:48px;flex-wrap:wrap}
+  .prereq-label{font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}
+  .prereq-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .ptag{font-size:.75rem;padding:4px 12px;border-radius:6px;background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.18);color:#00e87a;font-family:'Space Grotesk',sans-serif;font-weight:600}
+  .page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 40px;border-top:1px solid var(--border);max-width:900px;margin:0 auto}
+  .page-nav a{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;color:var(--muted);padding:10px 18px;border-radius:8px;border:1px solid var(--border);transition:all .2s}
+  .page-nav a:hover{color:var(--indigo);border-color:var(--indigo-border);background:var(--indigo-dim);text-decoration:none}
+  @media(max-width:640px){.top-nav{padding:14px 20px}.hero{padding:48px 20px 36px}.sub-grid{grid-template-columns:1fr}.page-nav{padding:24px 20px}}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI Stack</span></a>
+  <div class="mod-nav">
+    <a href="module-01-energy.html" class="done">M1</a>
+    <a href="module-02-semiconductors.html" class="done">M2</a>
+    <a href="module-03-networking.html" class="done">M3</a>
+    <a href="module-04-foundation-models.html" class="done">M4</a>
+    <a href="module-05-training-mlops.html" class="done">M5</a>
+    <a href="module-06-applications.html" class="done">M6</a>
+    <a href="module-07-enterprise-ai.html" class="done">M7</a>
+    <a href="module-08-cloud-infrastructure.html" class="current">M8</a>
+    <a href="#" class="dim">M9</a>
+    <a href="#" class="dim">M10</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="mod-badge">Module 8 · AI Cloud Infrastructure</div>
+  <h1>The Compute<br><em>Arms Race</em></h1>
+  <p class="hero-sub">The hyperscalers are spending $200B+ building the infrastructure layer that makes AI possible. GPU economics, data center architecture, sovereign AI, and why the infrastructure layer may be the most defensible long-term AI investment.</p>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-val">$200B+</div><div class="kpi-label">Hyperscaler AI capex 2025E (AWS+Azure+GCP+Meta)</div></div>
+    <div class="kpi"><div class="kpi-val">$40K</div><div class="kpi-label">H100 GPU street price (2024)</div></div>
+    <div class="kpi"><div class="kpi-val">3.5×</div><div class="kpi-label">AI workload growth rate vs. general cloud (2024)</div></div>
+    <div class="kpi"><div class="kpi-val">$1T</div><div class="kpi-label">Cumulative AI infrastructure capex forecast 2024–2028</div></div>
+    <div class="kpi"><div class="kpi-val">10GW+</div><div class="kpi-label">New AI data center power demand by 2026</div></div>
+  </div>
+
+  <div class="diagram-wrap">
+    <svg width="800" height="160" viewBox="0 0 800 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr8" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#4477ff"/>
+        </marker>
+      </defs>
+      <text x="400" y="18" text-anchor="middle" fill="#666680" font-family="Space Grotesk" font-size="11" font-weight="600" letter-spacing="1">AI INFRASTRUCTURE STACK — WHERE THE CAPEX FLOWS</text>
+
+      <!-- 5 layers horizontal -->
+      <!-- Layer 1: Power -->
+      <rect x="15" y="32" width="134" height="110" rx="8" fill="#141418" stroke="#222230" stroke-width="1"/>
+      <text x="82" y="55" text-anchor="middle" fill="#444458" font-family="Space Grotesk" font-size="9" font-weight="600" letter-spacing=".5">POWER</text>
+      <text x="82" y="72" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">Grid, UPS, cooling</text>
+      <text x="82" y="87" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">~$10M/MW to build</text>
+      <text x="82" y="105" text-anchor="middle" fill="#4477ff" font-family="JetBrains Mono" font-size="9">$30B+ capex/yr</text>
+      <text x="82" y="125" text-anchor="middle" fill="#333348" font-family="Inter" font-size="8">Utilities, Eaton, Vertiv</text>
+
+      <line x1="151" y1="87" x2="163" y2="87" stroke="#4477ff" stroke-width="1.2" marker-end="url(#arr8)"/>
+
+      <!-- Layer 2: Servers -->
+      <rect x="165" y="32" width="134" height="110" rx="8" fill="#171720" stroke="#242438" stroke-width="1"/>
+      <text x="232" y="55" text-anchor="middle" fill="#555568" font-family="Space Grotesk" font-size="9" font-weight="600" letter-spacing=".5">GPU SERVERS</text>
+      <text x="232" y="72" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">H100/H200/B200 clusters</text>
+      <text x="232" y="87" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">DGX SuperPOD racks</text>
+      <text x="232" y="105" text-anchor="middle" fill="#4477ff" font-family="JetBrains Mono" font-size="9">$80B+ capex/yr</text>
+      <text x="232" y="125" text-anchor="middle" fill="#444458" font-family="Inter" font-size="8">NVIDIA, AMD, custom ASICs</text>
+
+      <line x1="301" y1="87" x2="313" y2="87" stroke="#4477ff" stroke-width="1.2" marker-end="url(#arr8)"/>
+
+      <!-- Layer 3: Networking -->
+      <rect x="315" y="32" width="134" height="110" rx="8" fill="#171720" stroke="#242438" stroke-width="1"/>
+      <text x="382" y="55" text-anchor="middle" fill="#555568" font-family="Space Grotesk" font-size="9" font-weight="600" letter-spacing=".5">AI NETWORKING</text>
+      <text x="382" y="72" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">InfiniBand, RoCE</text>
+      <text x="382" y="87" text-anchor="middle" fill="#666680" font-family="Inter" font-size="9">400G–800G Ethernet</text>
+      <text x="382" y="105" text-anchor="middle" fill="#4477ff" font-family="JetBrains Mono" font-size="9">$20B+ capex/yr</text>
+      <text x="382" y="125" text-anchor="middle" fill="#444458" font-family="Inter" font-size="8">Arista, Cisco, Mellanox</text>
+
+      <line x1="451" y1="87" x2="463" y2="87" stroke="#4477ff" stroke-width="1.2" marker-end="url(#arr8)"/>
+
+      <!-- Layer 4: Cloud Platform -->
+      <rect x="465" y="32" width="134" height="110" rx="8" fill="rgba(68,119,255,.07)" stroke="rgba(68,119,255,.2)" stroke-width="1.5"/>
+      <text x="532" y="55" text-anchor="middle" fill="#4477ff" font-family="Space Grotesk" font-size="9" font-weight="700" letter-spacing=".5">CLOUD PLATFORM</text>
+      <text x="532" y="72" text-anchor="middle" fill="#6688ff" font-family="Inter" font-size="9">AWS/Azure/GCP</text>
+      <text x="532" y="87" text-anchor="middle" fill="#6688ff" font-family="Inter" font-size="9">Managed AI services</text>
+      <text x="532" y="105" text-anchor="middle" fill="#4477ff" font-family="JetBrains Mono" font-size="9">$260B+ combined rev</text>
+      <text x="532" y="125" text-anchor="middle" fill="#3355cc" font-family="Inter" font-size="8">AWS, Azure, GCP, OCI</text>
+
+      <line x1="601" y1="87" x2="613" y2="87" stroke="#4477ff" stroke-width="1.2" marker-end="url(#arr8)"/>
+
+      <!-- Layer 5: AI Apps -->
+      <rect x="615" y="32" width="170" height="110" rx="8" fill="#141418" stroke="#222230" stroke-width="1"/>
+      <text x="700" y="55" text-anchor="middle" fill="#444458" font-family="Space Grotesk" font-size="9" font-weight="600" letter-spacing=".5">AI APPLICATIONS</text>
+      <text x="700" y="72" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">M6: Apps · M7: Enterprise</text>
+      <text x="700" y="87" text-anchor="middle" fill="#555568" font-family="Inter" font-size="9">↑ covered previously</text>
+      <text x="700" y="105" text-anchor="middle" fill="#4477ff" font-family="JetBrains Mono" font-size="9">$200B+ TAM 2028E</text>
+      <text x="700" y="125" text-anchor="middle" fill="#333348" font-family="Inter" font-size="8">This module = layers 1–4</text>
+    </svg>
+  </div>
+
+  <div class="prereq-bar">
+    <div class="prereq-label">Prerequisites</div>
+    <div class="prereq-tags">
+      <span class="ptag">M2: Hardware & Architecture</span>
+      <span class="ptag">M3: Scaling Laws</span>
+      <span class="ptag">M5: Training & MLOps</span>
+    </div>
+  </div>
+
+  <h2 class="section">Module 8 Sub-Modules</h2>
+  <div class="sub-grid">
+
+    <div class="sub-card">
+      <a href="module-8-1-hyperscaler-race.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.1</div>
+        <h3>The Hyperscaler AI Race</h3>
+        <p>AWS, Azure, and GCP are each committing $50B+ annually to AI infrastructure. Their strategies diverge sharply: Microsoft bets on OpenAI, Google on vertical integration, AWS on ecosystem breadth. Who wins and why it matters.</p>
+        <div class="tag-row"><span class="tag">AWS Trainium</span><span class="tag">Azure AI</span><span class="tag">Google TPU</span><span class="tag">Capex Analysis</span></div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-8-2-gpu-economics.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.2</div>
+        <h3>GPU Economics & Compute Markets</h3>
+        <p>H100 to B200 to the next generation — the GPU supply chain, pricing dynamics, utilization economics, and why NVIDIA's moat extends beyond hardware to the CUDA software ecosystem.</p>
+        <div class="tag-row"><span class="tag">NVIDIA H100/B200</span><span class="tag">CUDA Moat</span><span class="tag">GPU Pricing</span><span class="tag">Utilization Math</span></div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-8-3-datacenter-architecture.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.3</div>
+        <h3>AI Data Center Architecture</h3>
+        <p>How modern AI data centers differ from traditional cloud compute: high-density GPU racks, liquid cooling, InfiniBand fabrics, power draw, site selection criteria, and the race to build "AI factories."</p>
+        <div class="tag-row"><span class="tag">Liquid Cooling</span><span class="tag">InfiniBand</span><span class="tag">Power Density</span><span class="tag">AI Factories</span></div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-8-4-cloud-services.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.4</div>
+        <h3>Cloud AI Services Landscape</h3>
+        <p>The managed AI services layer: SageMaker vs. Vertex AI vs. Azure ML, foundation model APIs (Bedrock, Model Garden), vector databases, and the emerging "AI cloud" that sits above raw compute.</p>
+        <div class="tag-row"><span class="tag">Amazon Bedrock</span><span class="tag">Vertex AI</span><span class="tag">Azure AI Foundry</span><span class="tag">Vector DBs</span></div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-8-5-sovereign-edge.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.5</div>
+        <h3>Sovereign AI & Edge Deployment</h3>
+        <p>Nations building national AI infrastructure, on-premise AI for regulated industries, and the emerging edge AI market — how Apple, NVIDIA, and Qualcomm are bringing inference to devices.</p>
+        <div class="tag-row"><span class="tag">Sovereign AI</span><span class="tag">On-Premise AI</span><span class="tag">Edge Inference</span><span class="tag">Apple Silicon</span></div>
+      </a>
+    </div>
+
+    <div class="sub-card">
+      <a href="module-8-6-infrastructure-investment.html">
+        <div class="arrow-badge">→</div>
+        <div class="card-num">8.6</div>
+        <h3>Infrastructure Investment Framework</h3>
+        <p>Valuing AI infrastructure companies — NVIDIA, hyperscalers, data center REITs, power companies, and networking. The picks-and-shovels thesis, capex cycle analysis, and where infrastructure value accrues long-term.</p>
+        <div class="tag-row"><span class="tag">NVIDIA Valuation</span><span class="tag">Data Center REITs</span><span class="tag">Power Utilities</span><span class="tag">Picks & Shovels</span></div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-07-enterprise-ai.html">← Module 7: Enterprise AI</a>
+  <a href="module-8-1-hyperscaler-race.html">Start Module 8 →</a>
+</div>
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

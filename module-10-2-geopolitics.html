@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10.2 US-China AI Competition | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--card:#16161c;--border:#1e1e28;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --green:#00e87a;--blue:#4477ff;--orange:#ff7733;--red:#ff4444;
+  --magenta:#ff44aa;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);line-height:1.6}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;
+  border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:var(--font-h);font-weight:700;font-size:16px}
+.nav-logo span{color:var(--magenta)}
+.mod-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 32px;border-bottom:1px solid var(--border)}
+.mod-nav a{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid transparent;color:var(--t3)}
+.mod-nav a.done{color:var(--green);border-color:rgba(0,232,122,.2);background:rgba(0,232,122,.05)}
+.mod-nav a.current{color:var(--magenta);border-color:rgba(255,68,170,.3);background:rgba(255,68,170,.07)}
+.hero{padding:56px 32px 40px;max-width:860px;margin:0 auto}
+.mod-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;background:rgba(255,68,170,.08);border:1px solid rgba(255,68,170,.2);
+  color:var(--magenta);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-h);font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.2;margin-bottom:14px}
+.hero h1 span{color:var(--magenta)}
+.hero p{font-size:16px;color:var(--t2);max-width:680px;line-height:1.7}
+.section{max-width:860px;margin:0 auto 48px;padding:0 32px}
+.section h2{font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin:22px 0 10px}
+p.body{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:14px}
+.callout{background:rgba(255,68,170,.06);border:1px solid rgba(255,68,170,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.callout strong{color:var(--magenta)}
+.warn-callout{background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.2);border-radius:10px;
+  padding:18px 22px;margin:20px 0;font-size:14px;color:var(--t2);line-height:1.7}
+.warn-callout strong{color:var(--red)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--t3);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,30,40,.7);color:var(--t2);vertical-align:top}
+td:first-child{color:var(--t1);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,170,.03)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:640px){.grid-2{grid-template-columns:1fr}}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card-sm h4{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:8px}
+.card-sm p{font-size:13px;color:var(--t2);line-height:1.6}
+.card-sm .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:6px}
+.mono{font-family:var(--font-m);font-size:13px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:14px 18px;margin:12px 0;line-height:1.9;color:var(--t2)}
+.mono .hl{color:var(--magenta)}
+.mono .hl2{color:var(--orange)}
+.svg-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin:16px 0;overflow-x:auto}
+.page-nav{display:flex;justify-content:space-between;max-width:860px;margin:0 auto;padding:24px 32px 40px;border-top:1px solid var(--border)}
+.page-nav a{font-size:14px;font-weight:600;color:var(--magenta);opacity:.8}
+.page-nav a:hover{opacity:1}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo" style="text-decoration:none">The <span>AI</span> Stack</a>
+  <a href="module-10-policy.html" style="font-size:13px;color:var(--t2)">← Module 10</a>
+</nav>
+<div class="mod-nav">
+  <a href="module-10-policy.html" class="done">M10 Hub</a>
+  <a href="module-10-1-regulation.html" class="done">10.1 Regulation</a>
+  <a href="module-10-2-geopolitics.html" class="current">10.2 Geopolitics</a>
+  <a href="module-10-3-safety.html">10.3 Safety</a>
+  <a href="module-10-4-labor.html">10.4 Labor</a>
+  <a href="module-10-5-scenarios.html">10.5 Scenarios</a>
+  <a href="module-10-6-synthesis.html">10.6 Synthesis</a>
+</div>
+
+<div class="hero">
+  <div class="mod-badge">Sub-Module 10.2 · Geopolitics</div>
+  <h1>US-China <span>AI Competition</span></h1>
+  <p>The semiconductor export war, parallel AI ecosystems, talent competition, and military applications — understanding the geopolitical race that is reshaping the global AI industry and creating the most significant investment risk factors in the sector.</p>
+</div>
+
+<div class="section">
+  <h2>1. The Strategic Stakes</h2>
+  <p class="body">AI leadership is now treated as a core national security objective by both the US and China. The competition is not just commercial — it encompasses military applications (autonomous weapons, intelligence analysis, cyber offense), economic productivity (labor automation, industrial efficiency), and soft power (AI standards, data governance norms, developing-world AI adoption).</p>
+  <p class="body">The US maintains a significant lead in frontier AI model capability (GPT-4 class models remain ahead of Chinese counterparts as of 2025) but China has made rapid progress and holds advantages in certain areas: massive proprietary datasets from its 1.4 billion internet users, strong government coordination capacity, and growing domestic semiconductor manufacturing ambitions.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;display:block">
+      <rect width="760" height="220" fill="#0c0c0f" rx="8"/>
+      <text x="380" y="25" fill="#f0f0f5" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="700" text-anchor="middle">AI Capability Race: Key Dimensions</text>
+
+      <!-- Headers -->
+      <text x="130" y="50" fill="#4477ff" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="700" text-anchor="middle">🇺🇸 US Lead</text>
+      <text x="380" y="50" fill="#a0a0b8" font-family="Space Grotesk,sans-serif" font-size="11" text-anchor="middle">Dimension</text>
+      <text x="630" y="50" fill="#ff44aa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="700" text-anchor="middle">🇨🇳 China Lead</text>
+
+      <!-- Rows -->
+      <!-- Frontier Models -->
+      <text x="380" y="75" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11" text-anchor="middle">Frontier Model Capability</text>
+      <rect x="50" y="63" width="200" height="18" rx="3" fill="rgba(68,119,255,0.15)"/>
+      <text x="150" y="76" fill="#4477ff" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">█████████░  Strong lead</text>
+
+      <!-- Semiconductors -->
+      <text x="380" y="105" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11" text-anchor="middle">Advanced Semiconductor Mfg</text>
+      <rect x="50" y="93" width="200" height="18" rx="3" fill="rgba(68,119,255,0.15)"/>
+      <text x="150" y="106" fill="#4477ff" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">████████░░  ~3yr tech lead</text>
+
+      <!-- AI Talent -->
+      <text x="380" y="135" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11" text-anchor="middle">AI Research Talent (papers)</text>
+      <rect x="510" y="123" width="200" height="18" rx="3" fill="rgba(255,68,170,0.15)"/>
+      <text x="610" y="136" fill="#ff44aa" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">More PhDs, more papers</text>
+
+      <!-- Data -->
+      <text x="380" y="165" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11" text-anchor="middle">Proprietary Data Volume</text>
+      <rect x="510" y="153" width="200" height="18" rx="3" fill="rgba(255,68,170,0.15)"/>
+      <text x="610" y="166" fill="#ff44aa" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">1.4B users, surveillance data</text>
+
+      <!-- Deployment -->
+      <text x="380" y="195" fill="#a0a0b8" font-family="Inter,sans-serif" font-size="11" text-anchor="middle">AI Deployment Scale (gov/infra)</text>
+      <rect x="510" y="183" width="200" height="18" rx="3" fill="rgba(255,68,170,0.15)"/>
+      <text x="610" y="196" fill="#ff44aa" font-family="JetBrains Mono,monospace" font-size="10" text-anchor="middle">Smart cities, surveillance infra</text>
+    </svg>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2. The Semiconductor Export War</h2>
+  <p class="body">The single most consequential US AI policy action is the Department of Commerce Bureau of Industry and Security (BIS) export control regime on advanced semiconductors. Beginning with the October 2022 rules and tightening through 2023–2024, these controls restrict China's access to the chips required to train frontier AI models.</p>
+
+  <h3>Control Architecture</h3>
+  <div class="mono">
+<span class="hl">BIS Control Logic (simplified):</span>
+  H100 / A100 class GPUs → Restricted to China (Tier 3 countries)
+  H800 / A800 (detuned) → Initially permitted → Later restricted Oct 2023
+  B100/B200 → Restricted at announcement
+  
+<span class="hl">Control thresholds (performance parameters):</span>  
+  Total Processing Performance (TPP) > 4,800 TOPS → Restricted
+  Performance Density > 5.92 TOPS/mm² → Restricted
+  
+<span class="hl">NVIDIA response (2022-2023):</span>
+  H800 (detuned H100): NVLink bandwidth reduced → restricted Oct 2023
+  A800 (detuned A100): memory bandwidth reduced → restricted Oct 2023
+  
+<span class="hl2">China workarounds attempted:</span>
+  • Buying through third-country intermediaries (Shell cos in SE Asia)
+  • Stockpiling before controls tightened
+  • Domestic alternatives (Huawei Ascend, Cambricon)
+  • Cloud rental from US providers (partially closed via Know-Your-Customer rules)
+  </div>
+
+  <h3>Financial Impact on NVIDIA</h3>
+  <div class="grid-2">
+    <div class="card-sm" style="border-color:rgba(255,68,68,.2)">
+      <div class="label" style="color:var(--red)">Revenue Risk</div>
+      <h4>China Was ~25% of NVDA Data Center</h4>
+      <p>Pre-controls, China represented ~20–25% of NVIDIA data center GPU revenue. Post-controls, this dropped to ~5–7%. The ~$10–15B/year revenue displacement is the primary bear case for NVIDIA on geopolitical risk.</p>
+    </div>
+    <div class="card-sm" style="border-color:rgba(0,232,122,.2)">
+      <div class="label" style="color:var(--green)">Offset Demand</div>
+      <h4>US + Allies More Than Offset</h4>
+      <p>US hyperscalers, Middle East sovereign AI programs (UAE, Saudi), and European AI buildout have more than replaced China revenue. NVIDIA's export control headwind has been overwhelmed by overall AI demand surge.</p>
+    </div>
+  </div>
+
+  <div class="warn-callout">
+    <strong>Key risk:</strong> Export controls can tighten further. The Biden administration added new country-tier restrictions in January 2025. A future administration could extend controls to cloud services, model weights, or software. Any escalation beyond hardware would dramatically expand compliance costs for US AI companies with global operations.
+  </div>
+</div>
+
+<div class="section">
+  <h2>3. China's Domestic AI Push</h2>
+  <p class="body">China's response to US chip restrictions has been a massive acceleration of domestic semiconductor and AI ecosystem investment. While China cannot yet manufacture leading-edge chips (TSMC N3/N2 equivalent), it has made significant progress in mature nodes and is investing to close the gap.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Area</th><th>Current State</th><th>Gap to US</th><th>Investment Level</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Logic Chips (SMIC)</td>
+          <td>~7nm (DUV workaround), mass-producing 14nm</td>
+          <td>~2–3 generations (5+ years at current pace)</td>
+          <td>$40B+ state subsidies committed</td>
+        </tr>
+        <tr>
+          <td>AI Accelerators (Huawei Ascend)</td>
+          <td>Ascend 910B ~80% H100 performance on some workloads</td>
+          <td>Meaningful gap in memory bandwidth, NVLink equivalent</td>
+          <td>Priority national program</td>
+        </tr>
+        <tr>
+          <td>AI Models (Baidu, Alibaba, DeepSeek)</td>
+          <td>DeepSeek R1 surprised market; Qwen-series competitive</td>
+          <td>Smaller gap than expected — rapidly closing</td>
+          <td>$15B+ private investment</td>
+        </tr>
+        <tr>
+          <td>AI Software/Frameworks</td>
+          <td>PyTorch ecosystem dependency; MindSpore (Huawei) alternative</td>
+          <td>PyTorch/CUDA ecosystem advantage for US</td>
+          <td>Active but limited adoption</td>
+        </tr>
+        <tr>
+          <td>EUV Lithography</td>
+          <td>None (ASML export banned by Netherlands/US)</td>
+          <td>Critical gap — no EUV means no sub-7nm at scale</td>
+          <td>Domestic EUV decade+ away</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The DeepSeek Moment</h3>
+  <p class="body">DeepSeek V3 and R1 (released Dec 2024–Jan 2025) shocked the market by demonstrating frontier-class AI capabilities trained on reportedly far fewer H100-equivalent chips than US counterparts, using innovative algorithms (MoE architecture, multi-head latent attention, and efficient training procedures). The release triggered a ~17% single-day drop in NVIDIA stock.</p>
+  <div class="callout">
+    <strong>Investor interpretation:</strong> DeepSeek proved that algorithmic efficiency can partially compensate for hardware constraints. This has two implications: (1) export controls are less effective than assumed if China can achieve parity through efficiency innovations; (2) the compute "moat" is weaker than NVIDIA bulls believed. However, DeepSeek's success likely reflects peak algorithmic cleverness under constraint — as models continue scaling, raw compute becomes increasingly important again.
+  </div>
+</div>
+
+<div class="section">
+  <h2>4. Talent Competition</h2>
+  <p class="body">AI is exceptionally human-capital-intensive at the frontier. A small number of researchers — perhaps 300–500 globally — can meaningfully advance state-of-the-art. The US has historically attracted the best AI talent from around the world, including from China. Export controls and immigration policy are now geopolitically charged.</p>
+
+  <div class="mono">
+<span class="hl">US advantages in talent:</span>
+• Top universities (MIT, Stanford, CMU, Berkeley, Caltech)
+• Historical magnet for global talent via H-1B, O-1 visas
+• FAANG + OpenAI/Anthropic compensation ($1M+ for top researchers)
+• English as language of science / research collaboration
+
+<span class="hl">China countermoves:</span>
+• Thousand Talents Plan (government recruitment of overseas Chinese)
+• Tsinghua, Peking Univ. AI labs now world-class
+• Domestic compensation packages approaching US levels for top talent
+• Patriotic / strategic motivation attracting talent to stay/return
+
+<span class="hl2">Risk for US:</span>
+• ~60% of US AI PhD students are foreign-born (many Chinese nationals)
+• Visa restrictions post-2017 reduced talent pipeline
+• Chinese-American researchers face increased scrutiny (chilling effect)
+• If visa policy tightens, US universities lose feeder pipeline
+  </div>
+</div>
+
+<div class="section">
+  <h2>5. Military AI & The Escalation Risk</h2>
+  <p class="body">Both superpowers are actively developing AI for military applications: autonomous weapons systems, intelligence analysis, logistics optimization, cyber offense, and battlefield decision support. This creates an escalation risk that exists outside normal commercial risk frameworks.</p>
+
+  <div class="grid-2">
+    <div class="card-sm">
+      <div class="label">US Military AI</div>
+      <h4>DARPA, DoD, Project Maven</h4>
+      <p>JAIC (Joint AI Center) → CDAO (Chief Digital & AI Office). Project Maven uses AI for drone footage analysis. Replicator initiative: AI-enabled autonomous drone swarms. $1.8B+ DoD AI investment in FY2024.</p>
+    </div>
+    <div class="card-sm">
+      <div class="label">China Military AI</div>
+      <h4>PLA "Intelligentized Warfare"</h4>
+      <p>"Military-civil fusion" doctrine: civilian AI companies required to support PLA. "Intelligentized warfare" doctrine prioritizes AI in command, intelligence, and autonomous systems. China publicly commits to "lethal autonomous weapons" development.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Investor relevance:</strong> Military AI spending is a separate, growing market. Defense contractors (L3Harris, Palantir, Anduril) and infrastructure companies (AWS GovCloud, Azure Government) are major beneficiaries. However, military AI also creates binary escalation risks — a serious AI-enabled military incident could trigger sanctions, export control escalation, or market disruption that overwhelms commercial investment theses.
+  </div>
+</div>
+
+<div class="section">
+  <h2>6. Bifurcation Scenarios & Portfolio Implications</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Scenario</th><th>Probability (2026–2030)</th><th>Drivers</th><th>Investment Impact</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Managed Decoupling (Base)</td>
+          <td>~50%</td>
+          <td>Controls tighten gradually; China builds alternative ecosystem; commercial trade continues in non-controlled areas</td>
+          <td>NVDA loses China permanently (~5% revenue); TSMC geopolitical risk premium; US hyperscalers excluded from China cloud</td>
+        </tr>
+        <tr>
+          <td>Control Escalation</td>
+          <td>~25%</td>
+          <td>US extends controls to cloud services, model weights, software; allies join (Netherlands EUV)</td>
+          <td>Severe disruption to global AI supply chain; TSMC Taiwan risk premium spikes; US companies lose SE Asia markets</td>
+        </tr>
+        <tr>
+          <td>China Capability Parity</td>
+          <td>~15%</td>
+          <td>Domestic chips close gap; DeepSeek-style efficiency innovations continue; alternative hardware ecosystem matures</td>
+          <td>NVDA pricing power erodes globally; two competing AI stacks (Western/Chinese) with interoperability issues</td>
+        </tr>
+        <tr>
+          <td>Taiwan Contingency</td>
+          <td>~10%</td>
+          <td>Military action in Taiwan Strait; TSMC disrupted or captured</td>
+          <td>Catastrophic: TSMC produces ~90% of world's advanced chips; global semiconductor supply collapses for 2–5 years</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn-callout">
+    <strong>TSMC concentration risk:</strong> The Taiwan contingency scenario — however low probability — represents the most severe tail risk in the entire AI investment thesis. TSMC's advanced fabs in Taiwan are not just important; they are effectively irreplaceable on a 5-year horizon. Investors with large AI exposures should evaluate this tail risk explicitly, even if assigned low probability, due to its catastrophic severity.
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="module-10-1-regulation.html">← 10.1 Regulation</a>
+  <a href="module-10-3-safety.html">10.3 AI Safety →</a>
+</div>
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

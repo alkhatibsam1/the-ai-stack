@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.6 Renewables & 24/7 Clean Energy | The AI Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c0f;--surface:#13131a;--card:#16161f;--border:#1e1e2e;
+  --blue:#0066ff;--cyan:#00ffff;--green:#00e87a;--gold:#f5c842;--red:#ff4466;--orange:#ff8c42;
+  --t1:#f0f0f5;--t2:#a0a0b8;--t3:#606078;
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font-b);font-size:16px;line-height:1.7;}
+a{color:var(--blue);text-decoration:none;}
+a:hover{color:var(--cyan);}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:56px;}
+.nav-brand{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1);}
+.nav-brand span{color:var(--blue);}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{font-size:13px;color:var(--t3);padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--t1);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--t1);background:rgba(0,102,255,.15);}
+.bc{padding:16px 40px;font-size:13px;color:var(--t3);border-bottom:1px solid var(--border);}
+.bc a{color:var(--t3);}
+.bc a:hover{color:var(--t1);}
+.bc span{margin:0 8px;}
+.hero{padding:60px 40px 48px;max-width:1100px;margin:0 auto;}
+.hero-tag{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:14px;}
+.hero h1{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1.15;margin-bottom:18px;}
+.hero h1 em{font-style:normal;color:var(--green);}
+.hero-sub{font-size:17px;color:var(--t2);max-width:700px;line-height:1.65;margin-bottom:36px;}
+.kpi-row{display:flex;gap:16px;flex-wrap:wrap;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 22px;min-width:140px;}
+.kpi-val{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--green);}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.2px;margin-top:3px;}
+.content-wrap{max-width:1100px;margin:0 auto;padding:0 40px 80px;}
+.section{margin-bottom:72px;}
+.section-hd{display:flex;align-items:center;gap:12px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.section-num{font-family:var(--font-m);font-size:12px;color:var(--green);background:rgba(0,232,122,.08);border:1px solid rgba(0,232,122,.18);padding:4px 10px;border-radius:6px;}
+.section-hd h2{font-family:var(--font-h);font-size:26px;font-weight:700;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:28px;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.info-card h3{font-family:var(--font-h);font-size:16px;font-weight:700;margin-bottom:10px;color:var(--t1);}
+.info-card p{font-size:14px;color:var(--t2);line-height:1.65;}
+.info-card.green-card{border-color:rgba(0,232,122,.25);background:linear-gradient(135deg,var(--card),rgba(0,232,122,.03));}
+.info-card.blue-card{border-color:rgba(0,102,255,.25);background:linear-gradient(135deg,var(--card),rgba(0,102,255,.03));}
+.info-card.gold-card{border-color:rgba(245,200,66,.25);background:linear-gradient(135deg,var(--card),rgba(245,200,66,.03));}
+.info-card.red-card{border-color:rgba(255,68,102,.25);background:linear-gradient(135deg,var(--card),rgba(255,68,102,.03));}
+.callout{background:rgba(0,232,122,.06);border:1px solid rgba(0,232,122,.2);border-left:3px solid var(--green);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--t2);line-height:1.65;}
+.callout strong{color:var(--green);}
+.callout.blue{background:rgba(0,102,255,.06);border-color:rgba(0,102,255,.2);border-left-color:var(--blue);}
+.callout.blue strong{color:var(--cyan);}
+.callout.gold{background:rgba(245,200,66,.06);border-color:rgba(245,200,66,.2);border-left-color:var(--gold);}
+.callout.gold strong{color:var(--gold);}
+.callout.red{background:rgba(255,68,102,.06);border-color:rgba(255,68,102,.2);border-left-color:var(--red);}
+.callout.red strong{color:var(--red);}
+.math-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin:20px 0;font-family:var(--font-m);font-size:13px;line-height:1.9;color:var(--cyan);}
+.math-block .comment{color:var(--t3);}
+.math-block .val{color:var(--gold);}
+.math-block .result{color:var(--green);font-weight:500;}
+.tbl-wrap{overflow-x:auto;margin:20px 0;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{background:rgba(0,232,122,.08);color:var(--green);font-family:var(--font-h);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:11px 16px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 16px;border-bottom:1px solid rgba(30,30,46,.8);color:var(--t2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;}
+.tag-green{background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.2);}
+.tag-gold{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.tag-blue{background:rgba(0,102,255,.1);color:#6699ff;border:1px solid rgba(0,102,255,.2);}
+.tag-red{background:rgba(255,68,102,.1);color:#ff8899;border:1px solid rgba(255,68,102,.2);}
+.tag-gray{background:rgba(255,255,255,.06);color:var(--t3);border:1px solid var(--border);}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin:24px 0;}
+.diagram h4{font-family:var(--font-h);font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+.takeaways{background:linear-gradient(135deg,rgba(0,232,122,.06),rgba(0,102,255,.04));border:1px solid rgba(0,232,122,.2);border-radius:14px;padding:32px;margin-top:16px;}
+.takeaways h3{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--green);margin-bottom:20px;}
+.tk-item{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.tk-icon{font-size:16px;flex-shrink:0;margin-top:2px;}
+.tk-text{font-size:14px;color:var(--t2);line-height:1.6;}
+.tk-text strong{color:var(--t1);}
+.pn-bar{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;}
+.pn-link{display:flex;flex-direction:column;gap:4px;padding:14px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .2s;}
+.pn-link:hover{border-color:var(--green);}
+.pn-dir{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;}
+.pn-title{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t1);}
+footer{background:var(--surface);border-top:1px solid var(--border);padding:28px 40px;text-align:center;font-size:13px;color:var(--t3);}
+p{margin-bottom:14px;color:var(--t2);}
+h3{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);margin:24px 0 12px;}
+ul,ol{padding-left:22px;margin-bottom:16px;}
+li{margin-bottom:6px;color:var(--t2);font-size:15px;line-height:1.65;}
+li strong{color:var(--t1);}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0c0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Stack">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>The AI Stack</span> — Module 1</div>
+  <div class="nav-links">
+    <a href="module-01-energy.html">Overview</a>
+    <a href="module-1-5-nuclear.html">← 1.5</a>
+    <a href="#s1" class="active">24/7 CFE</a>
+    <a href="#s2">Solar/Wind</a>
+    <a href="#s3">PPAs</a>
+    <a href="#s4">Storage</a>
+    <a href="#s5">Geo/Hydro</a>
+    <a href="#s6">Investing</a>
+    <a href="module-1-7-hyperscalers.html">1.7 →</a>
+  </div>
+</nav>
+
+<div class="bc">
+  <a href="module-01-energy.html">Module 1: Energy Infrastructure</a>
+  <span>›</span>
+  Sub-Module 1.6: Renewables & 24/7 Clean Energy
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Sub-Module 1.6 · Energy Infrastructure</div>
+  <h1>Renewables & <em>24/7 Clean Energy</em></h1>
+  <p class="hero-sub">Why annual net-zero accounting is giving way to hourly carbon matching — and what that means for solar, wind, storage, geothermal, and the entire clean energy procurement market.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">$2–4/MWh</div><div class="kpi-lbl">Solar LCOE (best sites)</div></div>
+    <div class="kpi"><div class="kpi-val">15–40%</div><div class="kpi-lbl">Wind/Solar Capacity Factor</div></div>
+    <div class="kpi"><div class="kpi-val">64%</div><div class="kpi-lbl">Google Hourly CFE (2023)</div></div>
+    <div class="kpi"><div class="kpi-val">$150–250/MWh</div><div class="kpi-lbl">4-hr Li-ion Storage LCOS</div></div>
+    <div class="kpi"><div class="kpi-val">$0.50–3/W</div><div class="kpi-lbl">Geothermal Drilling Cost</div></div>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+<!-- SECTION 1: 24/7 CFE -->
+<div class="section" id="s1">
+  <div class="section-hd">
+    <span class="section-num">1.6.1</span>
+    <h2>From Annual Net-Zero to 24/7 CFE</h2>
+  </div>
+
+  <p>The evolution of corporate clean energy accounting is one of the most consequential — and least understood — developments in the energy sector. It directly determines which clean energy technologies can command premium pricing from hyperscalers, and which face commoditization.</p>
+
+  <h3>The Three Eras of Corporate Clean Energy</h3>
+  <div class="three-col">
+    <div class="info-card">
+      <h3>Era 1: REC-Based (2000s–2015)</h3>
+      <p><strong>Mechanism:</strong> Buy Renewable Energy Certificates (RECs) — unbundled from actual power. 1 REC = 1 MWh of renewable generation somewhere, sometime. Pay $1–5/MWh.</p>
+      <p style="margin-top:8px;color:var(--red);font-size:13px;">⚠ Problem: Power consumed may be from coal at 2am; RECs may represent wind from Wyoming. No temporal or geographic match.</p>
+    </div>
+    <div class="info-card">
+      <h3>Era 2: Annual PPA (2015–2022)</h3>
+      <p><strong>Mechanism:</strong> Sign long-term PPA with solar/wind farm. Annual MWh output of farm ≥ annual MWh consumed by facilities. Buy bundled EACs (Energy Attribute Certificates).</p>
+      <p style="margin-top:8px;color:var(--gold);font-size:13px;">⚠ Partial: Still no hourly match. 100MW solar in Texas doesn't power a Northern Virginia data center at night. Additionality claim weak if existing projects.</p>
+    </div>
+    <div class="info-card green-card">
+      <h3>Era 3: 24/7 CFE (2022–present)</h3>
+      <p><strong>Mechanism:</strong> Match every MWh of consumption with clean generation in the same grid region, in the same hour. Google's target: 100% hourly match globally by 2030.</p>
+      <p style="margin-top:8px;color:var(--green);font-size:13px;">✓ True accounting: Requires nuclear, geothermal, storage + solar/wind to fill every hour. Dramatically raises the bar and the cost.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h4>Figure 1.6.1 — The 24/7 CFE Matching Problem: What Fills the Gaps?</h4>
+    <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="320" fill="#13131a" rx="8"/>
+      <!-- Hour axis -->
+      <line x1="50" y1="260" x2="880" y2="260" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="50" y1="30" x2="50" y2="260" stroke="#1e1e2e" stroke-width="1"/>
+      <!-- Hour labels -->
+      <text x="50" y="278" fill="#606078" font-size="9" text-anchor="middle">12am</text>
+      <text x="188" y="278" fill="#606078" font-size="9" text-anchor="middle">6am</text>
+      <text x="327" y="278" fill="#606078" font-size="9" text-anchor="middle">12pm</text>
+      <text x="465" y="278" fill="#606078" font-size="9" text-anchor="middle">6pm</text>
+      <text x="604" y="278" fill="#606078" font-size="9" text-anchor="middle">12am</text>
+      <text x="742" y="278" fill="#606078" font-size="9" text-anchor="middle">6am</text>
+      <text x="880" y="278" fill="#606078" font-size="9" text-anchor="middle">12pm</text>
+      <text x="26" y="48" fill="#606078" font-size="9" text-anchor="middle">100%</text>
+      <text x="26" y="155" fill="#606078" font-size="9" text-anchor="middle">50%</text>
+      <line x1="50" y1="45" x2="880" y2="45" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="50" y1="152" x2="880" y2="152" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- AI data center load (flat) -->
+      <rect x="50" y="45" width="830" height="215" fill="rgba(255,255,255,.02)" stroke="none"/>
+      <line x1="50" y1="45" x2="880" y2="45" stroke="#00ffff" stroke-width="2.5"/>
+      <text x="700" y="38" fill="#00ffff" font-size="11" font-weight="700">AI Data Center Load (flat 24/7)</text>
+      <!-- Nuclear (constant) -->
+      <rect x="50" y="160" width="830" height="100" fill="rgba(245,200,66,.18)" rx="2"/>
+      <text x="460" y="218" fill="#f5c842" font-size="11" text-anchor="middle" font-weight="700">Nuclear / Geothermal / Hydro (Baseload)</text>
+      <!-- Solar (daytime bump) -->
+      <path d="M50,260 C100,260 130,260 150,200 C180,140 220,80 280,65 C320,50 360,48 400,48 C440,48 480,50 520,65 C560,80 600,140 640,200 C670,240 700,258 730,260 L730,160 L50,160 Z" fill="rgba(255,140,66,.25)" stroke="rgba(255,140,66,.6)" stroke-width="1.5"/>
+      <text x="390" y="100" fill="#ff8c42" font-size="11" text-anchor="middle" font-weight="700">Solar (daytime only)</text>
+      <!-- Wind (variable) -->
+      <path d="M50,140 C80,160 110,130 140,145 C170,160 190,125 220,140 C250,155 280,165 310,145 C340,125 360,140 390,130 C420,120 440,155 470,145 C500,135 530,150 560,140 C580,135 600,145 620,138 C640,131 660,148 680,138 C700,128 720,145 740,135 C760,125 790,140 820,130 C850,120 870,138 880,130 L880,160 L50,160Z" fill="rgba(0,102,255,.2)" stroke="rgba(0,102,255,.5)" stroke-width="1.5"/>
+      <text x="200" y="123" fill="#6699ff" font-size="11" text-anchor="middle" font-weight="700">Wind (variable)</text>
+      <!-- Gap areas (unfilled) -->
+      <path d="M50,45 L50,140 C80,160 110,130 140,145 C170,160 190,125 220,140 C250,155 280,165 310,145 C340,125 360,140 390,130 C420,120 440,155 470,145 C500,135 530,150 560,140 C580,135 600,145 620,138 C640,131 660,148 680,138 C700,128 720,145 740,135 C760,125 790,140 820,130 C850,120 870,138 880,130 L880,45Z" fill="rgba(255,68,102,.08)" stroke="none"/>
+      <text x="820" y="90" fill="#ff4466" font-size="10" text-anchor="middle">Gap!</text>
+      <text x="820" y="102" fill="#ff4466" font-size="10" text-anchor="middle">Storage or</text>
+      <text x="820" y="114" fill="#ff4466" font-size="10" text-anchor="middle">Nuclear needed</text>
+      <!-- Legend -->
+      <rect x="60" y="290" width="12" height="8" fill="rgba(245,200,66,.5)"/>
+      <text x="76" y="298" fill="#f5c842" font-size="9">Nuclear/Geo</text>
+      <rect x="170" y="290" width="12" height="8" fill="rgba(255,140,66,.4)"/>
+      <text x="186" y="298" fill="#ff8c42" font-size="9">Solar</text>
+      <rect x="240" y="290" width="12" height="8" fill="rgba(0,102,255,.4)"/>
+      <text x="256" y="298" fill="#6699ff" font-size="9">Wind</text>
+      <rect x="310" y="290" width="12" height="8" fill="rgba(255,68,102,.2)" stroke="#ff4466" stroke-width="1"/>
+      <text x="326" y="298" fill="#ff4466" font-size="9">24/7 gap (needs storage/nuclear)</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <strong>Google's 64% Problem:</strong> In 2023, Google reported that 64% of its global electricity was matched with carbon-free energy on an hourly basis. The remaining 36% — consumed at night, in winter, or in regions without adequate clean supply — represents its "24/7 gap." Closing that gap is the core driver of nuclear and storage PPAs, geothermal exploration, and long-duration storage R&D. Each percentage point costs progressively more to close.
+  </div>
+
+  <div class="math-block">
+    <span class="comment">// 24/7 CFE cost curve (conceptual)</span><br>
+    0–50% hourly clean match: <span class="val">$20–40/MWh</span> (bulk solar/wind PPAs)<br>
+    50–80% match:             <span class="val">$40–80/MWh</span> (add storage, nuclear PPAs)<br>
+    80–95% match:             <span class="val">$80–150/MWh</span> (nuclear + long-duration storage)<br>
+    95–100% match:            <span class="val">$150–300/MWh</span> (last-mile: LDES, firm geothermal)<br><br>
+    <span class="comment">// Google's 2030 commitment: 100% hourly match globally</span><br>
+    <span class="comment">// Estimated incremental cost vs. annual matching: 3–5× premium for final 20%</span><br>
+    <span class="result">Implication: 24/7 CFE structurally increases clean energy procurement costs by 50–200%</span><br>
+    <span class="comment">// This is bearable for hyperscalers; will be painful for smaller operators</span>
+  </div>
+</div>
+
+<!-- SECTION 2: SOLAR & WIND -->
+<div class="section" id="s2">
+  <div class="section-hd">
+    <span class="section-num">1.6.2</span>
+    <h2>Solar & Wind: The LCOE Miracle and Its Limits</h2>
+  </div>
+
+  <p>Solar photovoltaic and wind power have undergone one of the most dramatic cost reductions in energy history — utility-scale solar LCOE has fallen ~90% since 2010. This is the good news. The bad news for AI data centers: the cheapest clean energy is also the most variable.</p>
+
+  <div class="two-col">
+    <div class="info-card green-card">
+      <h3>☀️ Solar PV: The Cost Miracle</h3>
+      <p>Utility-scale solar LCOE in 2024: $20–40/MWh (US average); as low as $10–15/MWh in Middle East, Chile, India. Cost driver: silicon panel manufacturing learning curve — ~25% cost reduction for every doubling of cumulative capacity. Polysilicon price collapsed from $400/kg (2008) to $5–7/kg (2024).</p>
+      <p style="margin-top:8px;"><strong>Data center problem:</strong> 26% capacity factor means 74% of hours need other sources. Cannot power a 24/7 AI cluster without massive storage overbuild.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>🌬️ Wind: Onshore vs. Offshore</h3>
+      <p><strong>Onshore wind LCOE:</strong> $25–50/MWh (US). 30–40% capacity factor. Better than solar for night and winter generation — complementary rather than competing.</p>
+      <p style="margin-top:8px;"><strong>Offshore wind:</strong> $80–130/MWh (US), 40–60% capacity factor, but facing severe cost inflation (Orsted, BP write-downs), supply chain issues, Jones Act constraints for US. Highly promising long-term; currently economically challenged.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h4>Figure 1.6.2 — Global Solar LCOE Learning Curve (2010–2024) and Future Trajectory</h4>
+    <svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="280" fill="#13131a" rx="8"/>
+      <!-- Axes -->
+      <line x1="70" y1="20" x2="70" y2="230" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="70" y1="230" x2="860" y2="230" stroke="#1e1e2e" stroke-width="1"/>
+      <!-- Y gridlines -->
+      <line x1="70" y1="50" x2="860" y2="50" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="70" y1="90" x2="860" y2="90" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="70" y1="130" x2="860" y2="130" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="70" y1="170" x2="860" y2="170" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- Y labels -->
+      <text x="60" y="54" fill="#606078" font-size="9" text-anchor="end">$400</text>
+      <text x="60" y="94" fill="#606078" font-size="9" text-anchor="end">$300</text>
+      <text x="60" y="134" fill="#606078" font-size="9" text-anchor="end">$200</text>
+      <text x="60" y="174" fill="#606078" font-size="9" text-anchor="end">$100</text>
+      <text x="60" y="234" fill="#606078" font-size="9" text-anchor="end">$0</text>
+      <!-- X labels: years -->
+      <text x="90" y="248" fill="#606078" font-size="9" text-anchor="middle">2010</text>
+      <text x="168" y="248" fill="#606078" font-size="9" text-anchor="middle">2012</text>
+      <text x="246" y="248" fill="#606078" font-size="9" text-anchor="middle">2014</text>
+      <text x="324" y="248" fill="#606078" font-size="9" text-anchor="middle">2016</text>
+      <text x="402" y="248" fill="#606078" font-size="9" text-anchor="middle">2018</text>
+      <text x="480" y="248" fill="#606078" font-size="9" text-anchor="middle">2020</text>
+      <text x="558" y="248" fill="#606078" font-size="9" text-anchor="middle">2022</text>
+      <text x="636" y="248" fill="#606078" font-size="9" text-anchor="middle">2024</text>
+      <text x="714" y="248" fill="#606078" font-size="9" text-anchor="middle">2026E</text>
+      <text x="793" y="248" fill="#606078" font-size="9" text-anchor="middle">2028E</text>
+      <!-- Solar LCOE data points and curve -->
+      <!-- 2010: ~$380, 2012: ~$250, 2014: ~$170, 2016: ~$95, 2018: ~$70, 2020: ~$42, 2022: ~$35, 2024: ~$28, 2026E: ~$22, 2028E: ~$18 -->
+      <polyline points="90,55 168,87 246,117 324,157 402,172 480,192 558,198 636,205 714,212 793,218"
+        fill="none" stroke="#ff8c42" stroke-width="2.5"/>
+      <!-- Data dots -->
+      <circle cx="90" cy="55" r="4" fill="#ff8c42"/>
+      <circle cx="168" cy="87" r="4" fill="#ff8c42"/>
+      <circle cx="246" cy="117" r="4" fill="#ff8c42"/>
+      <circle cx="324" cy="157" r="4" fill="#ff8c42"/>
+      <circle cx="402" cy="172" r="4" fill="#ff8c42"/>
+      <circle cx="480" cy="192" r="4" fill="#ff8c42"/>
+      <circle cx="558" cy="198" r="4" fill="#ff8c42"/>
+      <circle cx="636" cy="205" r="4" fill="#ff8c42"/>
+      <!-- Estimated points dashed -->
+      <circle cx="714" cy="212" r="4" fill="none" stroke="#ff8c42" stroke-width="2" stroke-dasharray="2,2"/>
+      <circle cx="793" cy="218" r="4" fill="none" stroke="#ff8c42" stroke-width="2" stroke-dasharray="2,2"/>
+      <!-- Value annotations -->
+      <text x="90" y="48" fill="#ff8c42" font-size="9" text-anchor="middle">$378</text>
+      <text x="480" y="185" fill="#ff8c42" font-size="9" text-anchor="middle">$57</text>
+      <text x="636" y="198" fill="#ff8c42" font-size="9" text-anchor="middle">$29</text>
+      <!-- 90% reduction annotation -->
+      <line x1="90" y1="55" x2="636" y2="55" stroke="#ff8c42" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="636" y1="55" x2="636" y2="205" stroke="#ff8c42" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="363" y="46" fill="#ff8c42" font-size="10" text-anchor="middle" font-weight="700">−92% over 14 years</text>
+      <!-- Wind LCOE (less dramatic but lower floor) -->
+      <polyline points="90,110 168,118 246,125 324,140 402,152 480,162 558,168 636,172 714,175 793,178"
+        fill="none" stroke="#6699ff" stroke-width="2" stroke-dasharray="4,2"/>
+      <text x="793" y="170" fill="#6699ff" font-size="9">Wind</text>
+      <text x="793" y="210" fill="#ff8c42" font-size="9">Solar</text>
+      <!-- Y axis label -->
+      <text x="18" y="130" fill="#606078" font-size="10" text-anchor="middle" transform="rotate(-90,18,130)">LCOE ($/MWh, real 2024)</text>
+    </svg>
+  </div>
+
+  <div class="callout gold">
+    <strong>The Curtailment Problem:</strong> As solar penetration rises in grids like California and Texas, daytime oversupply causes prices to go negative — operators pay to dump power. In 2023, California curtailed >2 million MWh of solar. Building more solar into an already-saturated daytime market earns little; the value is in off-peak hours where solar can't compete. This structural issue limits the marginal value of additional solar procurement for data centers doing 24/7 matching.
+  </div>
+</div>
+
+<!-- SECTION 3: PPA STRUCTURES -->
+<div class="section" id="s3">
+  <div class="section-hd">
+    <span class="section-num">1.6.3</span>
+    <h2>Renewable PPA Structures & Economics</h2>
+  </div>
+
+  <p>Power Purchase Agreements are the primary mechanism by which tech companies procure clean energy. Understanding PPA structures is essential for evaluating corporate sustainability claims, energy cost structures, and counterparty risks in hyperscaler financials.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>PPA Type</th><th>Structure</th><th>Price Risk to Buyer</th><th>Additionality</th><th>Used By</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Physical PPA (Behind-the-Meter)</strong></td>
+          <td>Direct wire from generator to facility; no grid transit</td>
+          <td>Low (fixed price)</td>
+          <td><span class="tag tag-green">High</span> (dedicated)</td>
+          <td>Amazon/Talen (contested); campus co-location</td>
+        </tr>
+        <tr>
+          <td><strong>Physical PPA (Sleeved)</strong></td>
+          <td>Generator → grid; utility "sleeves" to buyer's meter. Utility bears grid risk.</td>
+          <td>Low–medium</td>
+          <td><span class="tag tag-green">High</span> (new build)</td>
+          <td>Common for large industrial buyers</td>
+        </tr>
+        <tr>
+          <td><strong>Virtual PPA (VPPA / Contract for Differences)</strong></td>
+          <td>Purely financial contract. Buyer pays fixed "strike price"; receives floating market price + EACs. Net payment = (Strike − Market).</td>
+          <td><span class="tag tag-red">High</span> (mark-to-market exposure)</td>
+          <td><span class="tag tag-gold">Medium</span> (new build, not colocated)</td>
+          <td>Google, Microsoft, Amazon (most common)</td>
+        </tr>
+        <tr>
+          <td><strong>Green Tariff / Utility Program</strong></td>
+          <td>Utility offers premium rate for bundled clean energy from its portfolio</td>
+          <td>Low (rate-regulated)</td>
+          <td><span class="tag tag-gold">Variable</span> (depends on utility)</td>
+          <td>Smaller buyers, regulated states</td>
+        </tr>
+        <tr>
+          <td><strong>Retail REC Purchase</strong></td>
+          <td>Buy unbundled RECs on spot market. No physical power tie.</td>
+          <td>Very low ($1–5/MWh)</td>
+          <td><span class="tag tag-red">Low</span> (no additionality)</td>
+          <td>Legacy; increasingly scrutinized by ESG raters</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>VPPA Economics: The Hidden Risk</h3>
+  <p>Virtual PPAs are the dominant structure for large tech companies, but they carry a financial risk that becomes material when energy markets move against the buyer:</p>
+
+  <div class="math-block">
+    <span class="comment">// VPPA Cash Flow Model</span><br>
+    Strike price agreed: <span class="val">$35/MWh</span><br>
+    Project output:      <span class="val">500,000 MWh/year</span><br><br>
+    <span class="comment">// Scenario A: Market price falls to $20/MWh (e.g., solar oversupply)</span><br>
+    Settlement = (Market − Strike) × Volume<br>
+    Settlement = (<span class="val">$20 − $35</span>) × 500,000 = <span class="result">−$7.5M/year payment BY buyer</span><br>
+    Buyer receives EACs: <span class="val">500,000 MWh</span> for sustainability accounting<br>
+    Effective cost to buyer: $7.5M + actual power purchase cost<br><br>
+    <span class="comment">// Scenario B: Market price rises to $60/MWh (e.g., gas crisis)</span><br>
+    Settlement = (<span class="val">$60 − $35</span>) × 500,000 = <span class="result">+$12.5M/year RECEIVED by buyer</span><br>
+    Buyer buys power at $60 on market; VPPA offsets: net cost = $35/MWh ✓<br><br>
+    <span class="comment">// Risk: 2022 European energy crisis caused massive VPPA losses for some buyers</span><br>
+    <span class="comment">// 2023 Texas energy price collapse caused VPPA gains — hyperscalers received payments</span>
+  </div>
+
+  <div class="callout blue">
+    <strong>The 2021–2022 VPPA Shock:</strong> When European natural gas prices spiked to $300+/MWh equivalent in 2022, companies with VPPAs struck at $40–60/MWh received massive windfall payments from generators. Conversely, in markets where renewable energy prices collapsed, tech companies found themselves making large payments out. Meta, Google, and others now disclose VPPA mark-to-market exposure in their financial filings — a new source of earnings volatility tied directly to renewable procurement strategy.
+  </div>
+
+  <h3>PPA Term and Additionality Considerations</h3>
+  <div class="two-col">
+    <div class="info-card">
+      <h3>Additionality: The Real Test</h3>
+      <p>For a clean energy claim to be credible, it should be <em>additional</em> — the renewable project wouldn't exist without the corporate PPA. A PPA with a project that would have been built anyway provides no real-world decarbonization benefit.</p>
+      <p style="margin-top:8px;">Microsoft, Google, Amazon now require that PPAs fund genuinely new capacity, not existing projects. This raises costs but strengthens sustainability claims vs. ESG scrutiny.</p>
+    </div>
+    <div class="info-card">
+      <h3>Locational Matching</h3>
+      <p>For 24/7 CFE, geography matters enormously. A solar PPA in Arizona doesn't help match consumption in Virginia at midnight. Hourly matching requires clean resources <em>in the same grid region</em> as consumption.</p>
+      <p style="margin-top:8px;">This forces hyperscalers to procure diverse clean portfolios (solar + wind + nuclear + storage) within each of the grid regions where they operate data centers — dramatically raising the complexity and cost of procurement.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: STORAGE -->
+<div class="section" id="s4">
+  <div class="section-hd">
+    <span class="section-num">1.6.4</span>
+    <h2>Energy Storage: The Bridge Technology</h2>
+  </div>
+
+  <p>Storage is the key enabler of 24/7 CFE from intermittent renewables. By charging when solar/wind is cheap and abundant, and discharging during peak demand or cloudy/calm periods, storage converts intermittent resources into dispatchable clean power. The economics of storage are improving rapidly — but the physics of long-duration storage remain deeply challenging.</p>
+
+  <div class="two-col">
+    <div class="info-card green-card">
+      <h3>🔋 Li-ion: The Dominant Short-Duration Technology</h3>
+      <p>Lithium-ion batteries (primarily LFP — lithium iron phosphate — for stationary storage) have seen 97% cost reduction since 2010. Current installed cost: $150–250/kWh. Round-trip efficiency: 85–92%.</p>
+      <p style="margin-top:8px;"><strong>Limitation:</strong> 2–4 hours of discharge duration at rated power. After 4 hours, you need far more expensive battery stacks. Cost scales linearly with duration — 8-hour Li-ion ≈ 2× 4-hour Li-ion cost. Economic for solar shifting; inadequate for multi-day backup.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>⚡ Long-Duration Energy Storage (LDES)</h3>
+      <p>LDES technologies target 10–100+ hours of storage at lower cost than Li-ion: iron-air batteries (Form Energy), flow batteries (vanadium redox), pumped hydro, compressed air, thermal storage. Target LCOS: &lt;$20/kWh for 100-hour storage.</p>
+      <p style="margin-top:8px;"><strong>Status:</strong> Most LDES technologies are pre-commercial or early commercial. Form Energy's iron-air battery is the most-watched, with utility pilots underway, but 2028+ for meaningful scale.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h4>Figure 1.6.3 — Storage Technology Landscape: Duration vs. Cost (2024)</h4>
+    <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="900" height="320" fill="#13131a" rx="8"/>
+      <!-- Axes -->
+      <line x1="80" y1="20" x2="80" y2="260" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="80" y1="260" x2="860" y2="260" stroke="#1e1e2e" stroke-width="1"/>
+      <!-- X axis: discharge duration (log scale: 0.1h, 1h, 4h, 10h, 100h) -->
+      <text x="80" y="278" fill="#606078" font-size="9" text-anchor="middle">0.25h</text>
+      <text x="220" y="278" fill="#606078" font-size="9" text-anchor="middle">1h</text>
+      <text x="380" y="278" fill="#606078" font-size="9" text-anchor="middle">4h</text>
+      <text x="540" y="278" fill="#606078" font-size="9" text-anchor="middle">10h</text>
+      <text x="700" y="278" fill="#606078" font-size="9" text-anchor="middle">40h</text>
+      <text x="840" y="278" fill="#606078" font-size="9" text-anchor="middle">100h+</text>
+      <text x="460" y="298" fill="#606078" font-size="10" text-anchor="middle">Discharge Duration →</text>
+      <!-- Y axis: LCOS $/kWh -->
+      <text x="70" y="55" fill="#606078" font-size="9" text-anchor="end">$500</text>
+      <text x="70" y="105" fill="#606078" font-size="9" text-anchor="end">$300</text>
+      <text x="70" y="155" fill="#606078" font-size="9" text-anchor="end">$150</text>
+      <text x="70" y="205" fill="#606078" font-size="9" text-anchor="end">$60</text>
+      <text x="70" y="255" fill="#606078" font-size="9" text-anchor="end">$20</text>
+      <text x="20" y="145" fill="#606078" font-size="10" text-anchor="middle" transform="rotate(-90,20,145)">LCOS ($/kWh)</text>
+      <line x1="80" y1="55" x2="860" y2="55" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="80" y1="105" x2="860" y2="105" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="80" y1="155" x2="860" y2="155" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="80" y1="205" x2="860" y2="205" stroke="#1e1e2e" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- Technologies as bubbles -->
+      <!-- Flywheel/Supercap: 0.1–0.5h, $400–600 -->
+      <circle cx="105" cy="42" r="22" fill="rgba(160,160,184,.15)" stroke="#a0a0b8" stroke-width="1.5"/>
+      <text x="105" y="39" fill="#a0a0b8" font-size="9" text-anchor="middle">Super-</text>
+      <text x="105" y="51" fill="#a0a0b8" font-size="9" text-anchor="middle">capacitor</text>
+      <!-- Li-ion 2h: ~$350 -->
+      <circle cx="300" cy="72" r="32" fill="rgba(0,232,122,.15)" stroke="#00e87a" stroke-width="2"/>
+      <text x="300" y="67" fill="#00e87a" font-size="10" font-weight="700" text-anchor="middle">Li-ion</text>
+      <text x="300" y="80" fill="#00e87a" font-size="9" text-anchor="middle">2–4h</text>
+      <text x="300" y="92" fill="#00e87a" font-size="9" text-anchor="middle">$200–350</text>
+      <!-- Li-ion 4h: ~$280 -->
+      <circle cx="390" cy="95" r="28" fill="rgba(0,232,122,.1)" stroke="#00e87a" stroke-width="1.5"/>
+      <text x="390" y="90" fill="#00e87a" font-size="9" text-anchor="middle">Li-ion</text>
+      <text x="390" y="102" fill="#00e87a" font-size="9" text-anchor="middle">4h $180</text>
+      <!-- Pumped hydro: 8–24h, $50-80 -->
+      <circle cx="620" cy="195" r="36" fill="rgba(0,102,255,.15)" stroke="#0066ff" stroke-width="2"/>
+      <text x="620" y="190" fill="#6699ff" font-size="10" font-weight="700" text-anchor="middle">Pumped</text>
+      <text x="620" y="202" fill="#6699ff" font-size="10" text-anchor="middle">Hydro</text>
+      <text x="620" y="214" fill="#6699ff" font-size="9" text-anchor="middle">$50–80</text>
+      <!-- Flow battery: 4–12h, $200–300 -->
+      <circle cx="490" cy="110" r="28" fill="rgba(245,200,66,.1)" stroke="#f5c842" stroke-width="1.5"/>
+      <text x="490" y="105" fill="#f5c842" font-size="9" text-anchor="middle">Vanadium</text>
+      <text x="490" y="117" fill="#f5c842" font-size="9" text-anchor="middle">Flow $250</text>
+      <!-- Iron-air: 100h, $20-25 -->
+      <circle cx="820" cy="240" r="30" fill="rgba(255,68,102,.12)" stroke="#ff4466" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="820" y="235" fill="#ff8899" font-size="9" text-anchor="middle">Iron-Air</text>
+      <text x="820" y="247" fill="#ff8899" font-size="9" text-anchor="middle">100h $20*</text>
+      <!-- Thermal: 4–12h, $15-30 -->
+      <circle cx="530" cy="235" r="25" fill="rgba(255,140,66,.1)" stroke="#ff8c42" stroke-width="1.5"/>
+      <text x="530" y="232" fill="#ff8c42" font-size="9" text-anchor="middle">Thermal</text>
+      <text x="530" y="244" fill="#ff8c42" font-size="9" text-anchor="middle">$15–30</text>
+      <!-- CAES: 4–24h, $100-150 -->
+      <circle cx="680" cy="150" r="22" fill="rgba(160,160,184,.1)" stroke="#a0a0b8" stroke-width="1"/>
+      <text x="680" y="147" fill="#a0a0b8" font-size="8" text-anchor="middle">CAES</text>
+      <text x="680" y="158" fill="#a0a0b8" font-size="8" text-anchor="middle">$100–150</text>
+      <!-- AI gap zone -->
+      <rect x="540" y="20" width="310" height="60" fill="rgba(255,68,102,.04)" stroke="rgba(255,68,102,.2)" stroke-width="1" rx="4" stroke-dasharray="4,3"/>
+      <text x="695" y="38" fill="#ff8899" font-size="10" text-anchor="middle" font-weight="700">The "AI 24/7 Gap Zone"</text>
+      <text x="695" y="52" fill="#606078" font-size="9" text-anchor="middle">10–100h storage needed; commercial tech</text>
+      <text x="695" y="64" fill="#606078" font-size="9" text-anchor="middle">not yet at cost target (*target, not achieved)</text>
+    </svg>
+  </div>
+
+  <div class="math-block">
+    <span class="comment">// Storage LCOS (Levelized Cost of Storage) simplified</span><br>
+    LCOS = (Capex + Opex + Financing) / (Lifetime energy throughput)<br><br>
+    <span class="comment">// Li-ion 4-hour battery example</span><br>
+    Capex:           <span class="val">$250/kWh × 100 MWh</span> = $25M<br>
+    Round-trip eff:  <span class="val">88%</span> → for each 1 MWh discharged, charge 1.14 MWh<br>
+    Cycles/year:     <span class="val">300</span> (1 cycle/day, ~5 days/week duty cycle)<br>
+    MWh/year:        <span class="val">100 MWh × 300</span> = 30,000 MWh discharged<br>
+    15-year life:    <span class="val">450,000 MWh</span> total<br>
+    LCOS ≈           <span class="result">$25M / 450,000 MWh ≈ $56/MWh</span> (+ financing/opex adds ~$30–50)<br>
+    <span class="comment">// Total all-in LCOS: ~$100–150/MWh for 4-hour Li-ion at current costs</span>
+  </div>
+</div>
+
+<!-- SECTION 5: GEOTHERMAL & HYDRO -->
+<div class="section" id="s5">
+  <div class="section-hd">
+    <span class="section-num">1.6.5</span>
+    <h2>Geothermal & Hydro: The Underappreciated Firm Clean Pair</h2>
+  </div>
+
+  <p>For 24/7 CFE, geothermal and hydropower are uniquely valuable — they produce dispatchable clean power at high capacity factors with no fuel cost. Their limitations are geographic: hydro requires rivers, geothermal requires heat. A new generation of "enhanced geothermal systems" (EGS) promises to unlock geothermal anywhere on Earth with sufficient drilling depth.</p>
+
+  <div class="two-col">
+    <div class="info-card green-card">
+      <h3>🌋 Conventional Geothermal</h3>
+      <p><strong>How it works:</strong> Drill into naturally occurring hydrothermal reservoirs (hot water/steam), bring heat to surface, generate steam for turbines. 90%+ capacity factor, 30+ year asset life.</p>
+      <p style="margin-top:8px;"><strong>LCOE:</strong> $30–60/MWh where resources are good (Iceland, Kenya, Philippines, US Great Basin, western US). Highly location-dependent — only 6–8% of US land area has suitable conventional resources.</p>
+      <p style="margin-top:8px;"><strong>AI relevance:</strong> Google signed first-of-kind EGS PPA with Fervo Energy (Nevada) for geothermal to power its US data centers. Fervo uses horizontal drilling (from oil & gas) to improve reservoir contact.</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>⚡ Enhanced Geothermal Systems (EGS)</h3>
+      <p><strong>Promise:</strong> Drill anywhere deep enough (3–10 km), fracture hot rock, inject water, extract steam. Geothermal essentially everywhere. Target LCOE: $40–100/MWh.</p>
+      <p style="margin-top:8px;"><strong>DOE milestone (2024):</strong> Fervo Energy's Project Red in Utah demonstrated sustained commercial EGS production — 3.5 MW from engineered horizontal well pair. First successful commercial-scale EGS in the US.</p>
+      <p style="margin-top:8px;"><strong>Investors:</strong> Google, Breakthrough Energy Ventures, MIT. The oil & gas sector's horizontal drilling expertise is being repurposed.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Why Hyperscalers Love Geothermal:</strong> Geothermal is the only firm, dispatchable, low-cost clean resource that can be sited near data centers (with EGS). It doesn't require grid transmission from distant resources. A 50 MW geothermal well pad next to a data center campus solves the 24/7 CFE problem in those hours more elegantly than nuclear PPAs that route power across grid regions. Google's Fervo PPA (Nevada → California data centers) is the template for this strategy.
+  </div>
+
+  <h3>Hydropower: Large Resource, Limited New Supply</h3>
+  <p>Hydropower generates ~6% of US electricity and 16% globally at capacity factors of 40–60%. It is highly dispatchable — operators can modulate output within minutes. However:</p>
+  <ul>
+    <li>Most optimal US hydro sites are developed. New large-scale hydro requires environmental reviews taking 5–15 years and faces significant opposition.</li>
+    <li>Climate change is reducing snowpack and river flows in the American West — reducing reliability of existing hydro (Pacific Northwest particularly affected).</li>
+    <li>Run-of-river (small hydro, &lt;30 MW) remains viable for small-scale firm clean power.</li>
+    <li><strong>Pumped hydro storage</strong> (separate from generation hydro) remains the dominant long-duration storage technology globally — 95% of installed grid storage is pumped hydro. But new sites face same siting challenges as conventional hydro.</li>
+  </ul>
+</div>
+
+<!-- SECTION 6: INVESTING -->
+<div class="section" id="s6">
+  <div class="section-hd">
+    <span class="section-num">1.6.6</span>
+    <h2>Investor Framework: The 24/7 CFE Premium</h2>
+  </div>
+
+  <p>The shift from annual net-zero to 24/7 CFE creates a bifurcated market: commoditized daytime solar/wind competing for similar hours, and premium firm clean power (nuclear, geothermal, storage) commanding 2–5× price premiums for round-the-clock coverage. Investors need to identify which part of the value chain captures that premium.</p>
+
+  <div class="three-col">
+    <div class="info-card green-card">
+      <h3>🟢 Renewable Developers</h3>
+      <p><strong>NextEra Energy (NEE), Brookfield Renewable (BEP), Orion Energy (OESX):</strong> Largest US renewables developers with long-term contracted cash flows. NEE alone manages ~35 GW of renewables with 15–20% earnings growth target driven by AI PPA demand. PPAs with hyperscalers at $40–80/MWh provide decades of contracted revenue.</p>
+    </div>
+    <div class="info-card gold-card">
+      <h3>🟡 Storage Manufacturers</h3>
+      <p><strong>Fluence (FLNC), Stem (STEM), Tesla Energy:</strong> Li-ion BESS deployers. Fluence (Siemens/AES JV) is the largest independent utility-scale storage integrator. IRA Storage ITC adds $40–60/kWh subsidy for US-made batteries, dramatically improving project economics. Key question: Chinese supply chain risk (CATL, BYD cells).</p>
+    </div>
+    <div class="info-card blue-card">
+      <h3>🔵 Geothermal Pure-Plays</h3>
+      <p><strong>Ormat Technologies (ORA):</strong> Only publicly traded geothermal pure-play. Owns and operates conventional and EGS geothermal plants. Benefits from both IRA clean energy PTCs and growing hyperscaler demand for firm clean power. Also sells power plant equipment. Small-cap with niche exposure to the 24/7 CFE premium market.</p>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <strong>The IRA Clean Energy Investment Tax Credit (ITC):</strong> The Inflation Reduction Act (2022) created a technology-neutral clean electricity ITC/PTC framework for projects that commence construction after 2024. Solar, wind, geothermal, batteries, and nuclear all qualify. The ITC provides 30% base credit (up to 50% with domestic content and energy community bonuses). This reduces the levelized cost of new clean energy by ~25–35%, making the economics of 24/7 CFE portfolios significantly more attractive and crowding in private investment. Any repeal of IRA credits is the primary regulatory risk for the entire clean energy sector.
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Technology</th><th>24/7 CFE Value</th><th>Current LCOE</th><th>IRA Benefit</th><th>Key Investment Vehicles</th></tr></thead>
+      <tbody>
+        <tr><td>Utility-scale solar</td><td><span class="tag tag-gold">Low–Medium</span> (daytime only)</td><td>$20–45/MWh</td><td>30–50% ITC</td><td>NEE, ENPH, FSLR, solar ETF (TAN)</td></tr>
+        <tr><td>Onshore wind</td><td><span class="tag tag-gold">Medium</span> (complementary)</td><td>$25–55/MWh</td><td>2.75 ¢/kWh PTC</td><td>NEE, BEP, wind ETF (FAN)</td></tr>
+        <tr><td>Offshore wind</td><td><span class="tag tag-gold">Medium-High</span> (higher CF)</td><td>$80–130/MWh</td><td>30% ITC + bonus</td><td>Orsted (ORSTED.CO), GE Vernova (GEV)</td></tr>
+        <tr><td>Li-ion storage (4h)</td><td><span class="tag tag-green">High</span> (solar shifting)</td><td>$100–160/MWh</td><td>30% ITC standalone</td><td>Fluence (FLNC), Tesla Energy</td></tr>
+        <tr><td>Long-duration storage</td><td><span class="tag tag-green">Very High</span></td><td>Pre-commercial</td><td>30% ITC</td><td>Form Energy (private), FLNC, EOS</td></tr>
+        <tr><td>Geothermal (EGS)</td><td><span class="tag tag-green">Very High</span> (firm)</td><td>$40–100/MWh</td><td>30% ITC / PTC</td><td>Ormat (ORA), Fervo (private)</td></tr>
+        <tr><td>Existing nuclear</td><td><span class="tag tag-green">Very High</span> (firm)</td><td>$12–20/MWh existing</td><td>$15/MWh PTC</td><td>Constellation (CEG), Vistra (VST)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="takeaways">
+    <h3>🌱 Key Takeaways: Renewables & 24/7 Clean Energy</h3>
+    <div class="tk-item">
+      <span class="tk-icon">📐</span>
+      <div class="tk-text"><strong>24/7 CFE is not just annual net-zero.</strong> The shift to hourly carbon matching fundamentally changes the economics of clean energy procurement. Technologies that provide firm, dispatchable power around the clock command structural premiums that daytime solar and wind cannot capture.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">☀️</span>
+      <div class="tk-text"><strong>Solar's LCOE miracle has limits at scale.</strong> Daytime solar saturation in California and Texas is already causing curtailment and negative prices. Incremental solar PPAs face declining marginal value for 24/7 matching — the "last mile" problem of overnight and cloudy hours requires a fundamentally different technology mix.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">⚠️</span>
+      <div class="tk-text"><strong>VPPAs carry hidden financial risk.</strong> Virtual PPAs, the dominant hyperscaler procurement structure, create mark-to-market exposure to energy market price swings. The 2022 European gas crisis and 2023 US solar curtailment cycles both caused material VPPA P&L swings — increasingly disclosed in financial filings.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🔋</span>
+      <div class="tk-text"><strong>Li-ion solves 4 hours; the world needs 100.</strong> Battery storage is transforming grid economics at the 2–4 hour scale, but the "multi-day weather event" problem (3 consecutive days of cloudy, calm weather) requires long-duration storage that doesn't yet exist commercially at acceptable cost. This is the hardest open problem in the clean energy transition.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🌋</span>
+      <div class="tk-text"><strong>Geothermal is the quiet sleeper.</strong> Enhanced geothermal systems, using oil & gas horizontal drilling techniques to access heat anywhere, could become a transformative firm clean energy technology. Google's Fervo PPA is an early signal. Ormat Technologies is the only public pure-play; watch for Fervo IPO and DOE loan guarantees as catalysts.</div>
+    </div>
+    <div class="tk-item">
+      <span class="tk-icon">🏛️</span>
+      <div class="tk-text"><strong>The IRA is the dominant policy variable.</strong> The Inflation Reduction Act's technology-neutral clean energy tax credits are the single most important financial driver for US renewable investment. Any repeal or modification represents the primary regulatory risk for the entire sector and would materially impact hyperscaler energy cost structures.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content-wrap -->
+
+<div style="max-width:1100px;margin:0 auto;">
+  <div class="pn-bar">
+    <a href="module-1-5-nuclear.html" class="pn-link">
+      <span class="pn-dir">← Previous</span>
+      <span class="pn-title">1.5 The Nuclear Renaissance</span>
+    </a>
+    <a href="module-01-energy.html" class="pn-link" style="align-items:center;">
+      <span class="pn-dir">↑ Hub</span>
+      <span class="pn-title">Module 1 Overview</span>
+    </a>
+    <a href="module-1-7-hyperscalers.html" class="pn-link" style="align-items:flex-end;">
+      <span class="pn-dir">Next →</span>
+      <span class="pn-title">1.7 The Hyperscaler Land Grab</span>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <strong style="color:var(--t2);">The AI Stack</strong> — University-depth curriculum on AI infrastructure &amp; investing<br>
+  <span style="margin-top:6px;display:block;"><a href="module-01-energy.html">Module 1: Energy Infrastructure</a> · Sub-Module 1.6 of 7</span>
+</footer>
+
+
+<!-- FORMAT SWITCHER -->
+<div id="fmt-bar" style="
+  background:#13131a;
+  border-top:1px solid #1e1e28;
+  padding:28px 32px 36px;
+  margin-top:32px;
+">
+  <div style="max-width:860px;margin:0 auto">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:#606078;margin-bottom:16px">
+      📱 Read &amp; Learn Anywhere
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+      <!-- MOBILE-FRIENDLY -->
+      <button onclick="enableMobile()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#4477ff';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        📱 Mobile View
+      </button>
+
+      <!-- PRINT / PDF -->
+      <button onclick="window.print()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#00e87a';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🖨️ Print / Save PDF
+      </button>
+
+      <!-- LISTEN / AUDIO -->
+      <button onclick="startAudio()" id="audio-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ff44aa';this.style.color='#f0f0f5'"
+        onmouseout="if(!window._audioPlaying){this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'}">
+        🎧 Listen (Audio)
+      </button>
+
+      <!-- FOCUS MODE -->
+      <button onclick="enableFocus()" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#aaff44';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🎯 Focus Mode
+      </button>
+
+      <!-- TEXT SIZE -->
+      <button onclick="cycleText()" id="text-btn" style="
+        display:flex;align-items:center;gap:8px;
+        background:#16161c;border:1px solid #1e1e28;
+        color:#a0a0b8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+        padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .2s"
+        onmouseover="this.style.borderColor='#ffaa00';this.style.color='#f0f0f5'"
+        onmouseout="this.style.borderColor='#1e1e28';this.style.color='#a0a0b8'">
+        🔤 Text Size
+      </button>
+
+    </div>
+    <p id="fmt-status" style="font-size:12px;color:#606078;margin-top:12px;min-height:18px"></p>
+  </div>
+</div>
+
+<!-- PRINT STYLES -->
+<style>
+@media print {
+  nav, .mod-nav, #fmt-bar, .page-nav { display:none !important; }
+  body { background:#fff !important; color:#111 !important; font-size:12pt; }
+  .hero { background:#fff !important; border:none !important; padding:20px 0 !important; }
+  .section { padding:0 !important; }
+  h1,h2,h3,h4 { color:#111 !important; }
+  .card-sm, .callout, .mono, table { border:1px solid #ddd !important; background:#f9f9f9 !important; }
+  td, th { color:#111 !important; border-color:#ddd !important; }
+  a { color:#111 !important; }
+}
+
+/* MOBILE VIEW */
+body.mobile-mode {
+  font-size:17px !important;
+  line-height:1.85 !important;
+}
+body.mobile-mode .section,
+body.mobile-mode .hero {
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+body.mobile-mode .grid-2,
+body.mobile-mode .grid-3,
+body.mobile-mode .cards {
+  grid-template-columns:1fr !important;
+}
+body.mobile-mode nav {
+  padding:0 16px !important;
+}
+body.mobile-mode table {
+  font-size:13px !important;
+}
+body.mobile-mode .mono {
+  font-size:12px !important;
+}
+
+/* FOCUS MODE */
+body.focus-mode nav,
+body.focus-mode .mod-nav,
+body.focus-mode #fmt-bar { opacity:.15; transition:opacity .3s; }
+body.focus-mode nav:hover,
+body.focus-mode .mod-nav:hover,
+body.focus-mode #fmt-bar:hover { opacity:1; }
+body.focus-mode .section,
+body.focus-mode .hero { max-width:680px !important; }
+
+/* TEXT SIZES */
+body.text-lg { font-size:18px !important; line-height:1.85 !important; }
+body.text-xl { font-size:21px !important; line-height:1.9 !important; }
+</style>
+
+<!-- FORMAT SCRIPTS -->
+<script>
+// Mobile view toggle
+function enableMobile() {
+  document.body.classList.toggle('mobile-mode');
+  var on = document.body.classList.contains('mobile-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '📱 Mobile view on — columns stacked, text enlarged.'
+    : '📱 Mobile view off.';
+}
+
+// Focus mode
+function enableFocus() {
+  document.body.classList.toggle('focus-mode');
+  var on = document.body.classList.contains('focus-mode');
+  document.getElementById('fmt-status').textContent = on
+    ? '🎯 Focus mode on — nav hidden, content centered. Hover nav to reveal.'
+    : '🎯 Focus mode off.';
+}
+
+// Text size cycling
+var _textStep = 0;
+function cycleText() {
+  document.body.classList.remove('text-lg','text-xl');
+  _textStep = (_textStep + 1) % 3;
+  var labels = ['Default','Large','Extra Large'];
+  if (_textStep === 1) document.body.classList.add('text-lg');
+  if (_textStep === 2) document.body.classList.add('text-xl');
+  document.getElementById('text-btn').textContent = '🔤 ' + labels[_textStep];
+  document.getElementById('fmt-status').textContent = '🔤 Text size: ' + labels[_textStep];
+}
+
+// Audio — reads all visible paragraph and heading text via Web Speech API
+window._audioPlaying = false;
+window._utterance = null;
+function startAudio() {
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('fmt-status').textContent = '🎧 Sorry — your browser does not support text-to-speech.';
+    return;
+  }
+  if (window._audioPlaying) {
+    speechSynthesis.cancel();
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('audio-btn').style.borderColor = '#1e1e28';
+    document.getElementById('fmt-status').textContent = '🎧 Audio stopped.';
+    return;
+  }
+  // Collect readable text from headings and paragraphs
+  var nodes = document.querySelectorAll('h1,h2,h3,p,li,.mono,.callout');
+  var text = Array.from(nodes)
+    .filter(function(n){ return !n.closest('nav') && !n.closest('.mod-nav') && !n.closest('#fmt-bar'); })
+    .map(function(n){ return n.innerText.trim(); })
+    .filter(function(t){ return t.length > 10; })
+    .join('. ');
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92;
+  u.pitch = 1.0;
+  u.lang = 'en-US';
+  // Pick a good voice if available
+  var voices = speechSynthesis.getVoices();
+  var pref = voices.find(function(v){ return v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Karen'); });
+  if (pref) u.voice = pref;
+  u.onend = function() {
+    window._audioPlaying = false;
+    document.getElementById('audio-btn').textContent = '🎧 Listen (Audio)';
+    document.getElementById('fmt-status').textContent = '🎧 Audio complete.';
+  };
+  window._utterance = u;
+  window._audioPlaying = true;
+  document.getElementById('audio-btn').textContent = '⏹ Stop Audio';
+  document.getElementById('audio-btn').style.borderColor = '#ff44aa';
+  document.getElementById('fmt-status').textContent = '🎧 Reading aloud... tap Stop Audio to pause.';
+  speechSynthesis.speak(u);
+}
+</script>
+
+  <script>
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
