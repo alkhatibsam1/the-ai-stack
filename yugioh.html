@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duel Arena — Classic Yu-Gi-Oh! Online</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161d28;
+    --panel2: #1d2735;
+    --line: #2b3a4e;
+    --text: #e6edf3;
+    --dim: #8b9bb0;
+    --gold: #d4a843;
+    --red: #e0564b;
+    --green: #3fb27f;
+    --blue: #4a8fd4;
+    --mon: linear-gradient(160deg, #d9b25c, #9a7420);
+    --moneff: linear-gradient(160deg, #d98e4c, #a05a1c);
+    --spell: linear-gradient(160deg, #2aa183, #156350);
+    --trap: linear-gradient(160deg, #b54a8a, #6e2552);
+    --back: repeating-linear-gradient(135deg, #5b3a21 0 6px, #4a2e18 6px 12px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #1b2a3d 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  button {
+    font-family: inherit; cursor: pointer; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); border-radius: 8px;
+    padding: 8px 14px; font-size: 14px; transition: all .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--gold); color: #1a1407; border-color: var(--gold); font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: #e8c068; color: #1a1407; }
+  button.danger { border-color: #7a3a34; color: #e89890; }
+  input[type=text] {
+    background: #0b121c; border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-size: 15px; width: 100%;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ---------- lobby ---------- */
+  #screen-lobby .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+  .logo { text-align: center; margin-bottom: 8px; }
+  .logo h1 {
+    font-size: clamp(30px, 6vw, 46px); letter-spacing: 3px;
+    background: linear-gradient(180deg, #f3d98a, #b8862c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-transform: uppercase; font-weight: 900;
+  }
+  .logo p { color: var(--dim); margin-top: 6px; font-size: 15px; }
+  .lobby-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
+  .lobby-card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin-bottom: 14px; }
+  .deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .deck-opt {
+    border: 2px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer;
+    background: var(--panel2); transition: all .15s; display: flex; gap: 12px; align-items: center;
+  }
+  .deck-opt:hover { border-color: #56708e; }
+  .deck-opt.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .deck-opt .mini-card { flex-shrink: 0; }
+  .deck-opt b { display: block; font-size: 15px; }
+  .deck-opt span { font-size: 12px; color: var(--dim); line-height: 1.4; display: block; margin-top: 4px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; min-width: 160px; }
+  .note { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.5; }
+
+  /* ---------- waiting ---------- */
+  #screen-wait { display: none; text-align: center; padding-top: 16vh; }
+  #screen-wait.active { display: block; }
+  .room-code { font-size: 54px; letter-spacing: 12px; font-weight: 900; color: var(--gold); margin: 18px 0 6px; }
+  .pulse { color: var(--dim); animation: pulse 1.6s infinite; margin-top: 24px; }
+  @keyframes pulse { 0%,100% { opacity: .4 } 50% { opacity: 1 } }
+
+  /* ---------- duel layout ---------- */
+  #screen-duel { padding: 8px; }
+  .duel-grid { display: grid; grid-template-columns: 200px 1fr 240px; gap: 10px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 1100px) { .duel-grid { grid-template-columns: 1fr; } #inspector, #log-panel { display: none; } .side-toggles { display: flex !important; } }
+  .side-toggles { display: none; position: fixed; right: 8px; top: 8px; z-index: 60; gap: 6px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+
+  /* inspector */
+  #inspector { position: sticky; top: 8px; align-self: start; min-height: 380px; }
+  #inspector h3 { font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .insp-card { width: 160px; margin: 0 auto 10px; }
+  #insp-text { font-size: 12.5px; color: var(--dim); line-height: 1.55; }
+  #insp-text b { color: var(--text); }
+
+  /* log */
+  #log-panel { position: sticky; top: 8px; align-self: start; max-height: calc(100vh - 20px); display: flex; flex-direction: column; }
+  #log-panel h3 { font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  #log { overflow-y: auto; font-size: 12px; line-height: 1.55; color: var(--dim); flex: 1; }
+  #log div { padding: 3px 0; border-bottom: 1px dotted #223046; }
+  #log div:last-child { color: var(--text); }
+
+  /* board */
+  #board { display: flex; flex-direction: column; gap: 6px; }
+  .player-bar {
+    display: flex; align-items: center; gap: 14px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; flex-wrap: wrap;
+  }
+  .player-bar.me { border-color: #2c4a6e; }
+  .player-bar .pname { font-weight: 700; font-size: 15px; }
+  .player-bar .badge { font-size: 11px; color: var(--dim); background: var(--panel2); padding: 2px 8px; border-radius: 10px; }
+  .lp-wrap { flex: 1; min-width: 140px; }
+  .lp-num { font-weight: 800; font-size: 16px; color: var(--gold); }
+  .lp-bar { height: 7px; background: #0b121c; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+  .lp-fill { height: 100%; background: linear-gradient(90deg, #3fb27f, #b9d44a); transition: width .6s; border-radius: 4px; }
+  .lp-fill.low { background: linear-gradient(90deg, #d4574a, #d49a4a); }
+
+  .opp-hand { display: flex; justify-content: center; gap: 4px; min-height: 38px; }
+  .opp-hand .hb { width: 26px; height: 38px; border-radius: 4px; background: var(--back); border: 1px solid #6e4a28; }
+
+  .field {
+    background: linear-gradient(180deg, #14202e, #101926);
+    border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px;
+  }
+  .zone-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 4px auto; max-width: 760px; }
+  .zone {
+    aspect-ratio: 3/4.1; border: 1.5px dashed #2b3c52; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; position: relative;
+    min-width: 0;
+  }
+  .zone.st-zone { border-color: #27445c; }
+  .zone.side-pile { border-style: solid; border-color: #223046; background: #0e1622; flex-direction: column; gap: 2px; font-size: 10px; color: var(--dim); cursor: pointer; }
+  .zone.side-pile b { font-size: 15px; color: var(--text); }
+  .zone.targetable { border: 2px solid var(--red); cursor: pointer; box-shadow: 0 0 12px rgba(224,86,75,.35); animation: tgt 1s infinite; }
+  .zone.selectable { border: 2px solid var(--gold); cursor: pointer; box-shadow: 0 0 12px rgba(212,168,67,.35); }
+  .zone.chosen { border: 2px solid var(--green); box-shadow: 0 0 12px rgba(63,178,127,.5); }
+  @keyframes tgt { 0%,100% { box-shadow: 0 0 6px rgba(224,86,75,.25) } 50% { box-shadow: 0 0 16px rgba(224,86,75,.6) } }
+
+  .mid-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 6px 0; flex-wrap: wrap; min-height: 46px;
+  }
+  .phase-pill {
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
+    padding: 5px 14px; border-radius: 20px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim);
+  }
+  .phase-pill.mine { color: var(--gold); border-color: var(--gold); }
+
+  /* cards */
+  .card {
+    width: 100%; height: 100%; border-radius: 7px; position: relative; overflow: hidden;
+    border: 1px solid rgba(0,0,0,.5); box-shadow: 0 2px 5px rgba(0,0,0,.45);
+    display: flex; flex-direction: column; font-size: 9px; user-select: none;
+  }
+  .card.mon { background: var(--mon); color: #221703; }
+  .card.moneff { background: var(--moneff); color: #2a1503; }
+  .card.spell { background: var(--spell); color: #04241c; }
+  .card.trap { background: var(--trap); color: #2a0a1e; }
+  .card.facedown { background: var(--back); border-color: #6e4a28; }
+  .card.facedown::after {
+    content: ''; position: absolute; inset: 16%; border: 2px solid rgba(220,180,110,.5);
+    border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(0,0,0,.25);
+  }
+  .card .cname {
+    font-weight: 700; padding: 3px 4px 1px; line-height: 1.1; font-size: 9px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card .cstars { padding: 0 4px; font-size: 8px; letter-spacing: -1px; color: #7a4a00; white-space: nowrap; overflow: hidden; }
+  .card .cart {
+    flex: 1; margin: 2px 4px; border-radius: 4px; background: rgba(0,0,0,.18);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; min-height: 0;
+  }
+  .card .cstats { padding: 1px 4px 3px; font-weight: 800; font-size: 9px; display: flex; justify-content: space-between; }
+  .card .ctype-tag { position: absolute; top: 2px; right: 3px; font-size: 7px; font-weight: 800; opacity: .75; }
+  .zone .card.def { transform: rotate(90deg) scale(.8); }
+  .zone .card { position: absolute; inset: 2px; width: auto; height: auto; }
+  .card .equip-badge {
+    position: absolute; bottom: 16px; right: 2px; background: #156350; color: #c9f2e4;
+    font-size: 8px; font-weight: 800; border-radius: 6px; padding: 1px 4px; border: 1px solid #2aa183;
+  }
+  .card .ctrl-badge {
+    position: absolute; top: 14px; left: 2px; background: #6e2552; color: #f2c9e0;
+    font-size: 8px; font-weight: 800; border-radius: 6px; padding: 1px 4px;
+  }
+  .card.used { filter: grayscale(.5) brightness(.75); }
+
+  /* hand */
+  #hand-area { margin-top: 4px; }
+  #hand { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 8px 4px; min-height: 130px; }
+  #hand .hcard { width: 88px; height: 122px; flex-shrink: 0; cursor: pointer; transition: transform .12s; position: relative; }
+  #hand .hcard:hover { transform: translateY(-8px) scale(1.04); z-index: 5; }
+  #hand .hcard.sel-discard { outline: 3px solid var(--red); border-radius: 8px; transform: translateY(-8px); }
+  #hand .hcard .card { font-size: 10px; }
+  #hand .hcard .card .cname { font-size: 10px; }
+
+  /* prompt bar */
+  #prompt-bar {
+    display: none; background: #2a2030; border: 1px solid #7a5a9a; border-radius: 10px;
+    padding: 10px 14px; margin: 6px auto; max-width: 760px; text-align: center; font-size: 14px;
+  }
+  #prompt-bar.show { display: block; }
+  #prompt-bar .pb-buttons { margin-top: 8px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  /* toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #3a2530; border: 1px solid #a05a5a; color: #f2d0c9; padding: 10px 18px;
+    border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 100;
+  }
+  #toast.show { opacity: 1; }
+
+  /* context menu */
+  #ctx-menu {
+    position: fixed; z-index: 90; background: var(--panel2); border: 1px solid var(--gold);
+    border-radius: 10px; overflow: hidden; display: none; min-width: 150px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+  }
+  #ctx-menu button { display: block; width: 100%; border: none; border-radius: 0; text-align: left; padding: 10px 14px; background: none; }
+  #ctx-menu button:hover { background: #2b3a4e; color: var(--gold); }
+
+  /* modals */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5,8,12,.82); z-index: 80;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 22px; max-width: 560px; width: 100%; max-height: 86vh; overflow-y: auto; }
+  .modal h3 { color: var(--gold); margin-bottom: 12px; font-size: 17px; }
+  .modal .cards-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+  .modal .pick-card { width: 96px; height: 132px; cursor: pointer; border-radius: 8px; }
+  .modal .pick-card:hover { outline: 3px solid var(--gold); }
+  .modal .mbuttons { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .gameover-title { font-size: 34px; font-weight: 900; text-align: center; margin-bottom: 6px; }
+  .gameover-title.win { color: var(--gold); }
+  .gameover-title.lose { color: var(--red); }
+
+  .grave-section h4 { font-size: 13px; color: var(--dim); margin: 10px 0 6px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOBBY ════════════════ -->
+<div id="screen-lobby" class="screen active">
+  <div class="wrap">
+    <div class="logo">
+      <h1>⚔ Duel Arena ⚔</h1>
+      <p>Classic Yu-Gi-Oh!-style trading card duels — play a friend online, no account needed.</p>
+    </div>
+
+    <div class="lobby-card">
+      <h2>1 · Your Name</h2>
+      <input type="text" id="inp-name" maxlength="16" placeholder="Duelist name" value="">
+    </div>
+
+    <div class="lobby-card">
+      <h2>2 · Choose Your Deck</h2>
+      <div class="deck-grid" id="deck-grid"></div>
+    </div>
+
+    <div class="lobby-card">
+      <h2>3 · Duel</h2>
+      <div class="row">
+        <button class="primary" id="btn-create" style="padding:14px">🌐 Create Online Duel</button>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inp-code" maxlength="5" placeholder="CODE" style="text-transform:uppercase; letter-spacing:3px; text-align:center; flex:1;">
+          <button id="btn-join" style="white-space:nowrap">Join</button>
+        </div>
+        <button id="btn-bot" style="padding:14px">🤖 Practice vs. Bot</button>
+      </div>
+      <p class="note">
+        Online duels connect the two players directly, browser-to-browser (WebRTC, free public signaling) —
+        create a duel, then send the 5-letter code (or the copied link) to your opponent.
+        Rules: classic-era subset — 8000 LP, tribute summons, battle positions, flip effects, and iconic spells &amp; traps.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ WAITING ROOM ════════════════ -->
+<div id="screen-wait" class="screen">
+  <h2 style="color:var(--dim); letter-spacing:2px; text-transform:uppercase; font-size:15px;">Room Code</h2>
+  <div class="room-code" id="wait-code">·····</div>
+  <div class="row" style="justify-content:center; max-width:340px; margin:0 auto;">
+    <button id="btn-copy-link">📋 Copy invite link</button>
+    <button id="btn-cancel-wait" class="danger">Cancel</button>
+  </div>
+  <div class="pulse" id="wait-msg">Waiting for an opponent to join…</div>
+</div>
+
+<!-- ════════════════ DUEL ════════════════ -->
+<div id="screen-duel" class="screen">
+  <div class="side-toggles">
+    <button id="btn-show-log">📜 Log</button>
+  </div>
+  <div class="duel-grid">
+    <div id="inspector" class="panel">
+      <h3>Card Detail</h3>
+      <div id="insp-body"><p style="color:var(--dim);font-size:13px;">Hover or tap a card to inspect it.</p></div>
+    </div>
+
+    <div id="board">
+      <div class="player-bar" id="opp-bar"></div>
+      <div class="opp-hand" id="opp-hand"></div>
+      <div class="field">
+        <div class="zone-row" id="row-opp-st"></div>
+        <div class="zone-row" id="row-opp-mon"></div>
+        <div class="mid-bar" id="mid-bar"></div>
+        <div class="zone-row" id="row-my-mon"></div>
+        <div class="zone-row" id="row-my-st"></div>
+      </div>
+      <div id="prompt-bar"></div>
+      <div id="hand-area">
+        <div class="player-bar me" id="my-bar"></div>
+        <div id="hand"></div>
+      </div>
+    </div>
+
+    <div id="log-panel" class="panel">
+      <h3>Duel Log</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- context menu -->
+<div id="ctx-menu"></div>
+
+<!-- trap response / generic modal -->
+<div class="overlay" id="modal-prompt"><div class="modal" id="modal-prompt-body"></div></div>
+<!-- graveyard viewer / reborn picker -->
+<div class="overlay" id="modal-grave"><div class="modal" id="modal-grave-body"></div></div>
+<!-- game over -->
+<div class="overlay" id="modal-over"><div class="modal" id="modal-over-body"></div></div>
+<!-- log modal for mobile -->
+<div class="overlay" id="modal-log"><div class="modal"><h3>Duel Log</h3><div id="log-mobile" style="font-size:12.5px;line-height:1.6;color:var(--dim);"></div><div class="mbuttons"><button onclick="document.getElementById('modal-log').classList.remove('show')">Close</button></div></div></div>
+
+<div id="toast"></div>
+
+<script src="yugioh-engine.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const CARDS = YGO.CARDS;
+
+// ─────────────────────────────────────────── app state
+let net = { mode: null, peer: null, conn: null, code: null }; // mode: 'host' | 'guest' | 'bot'
+let state = null;       // game state (authoritative on host / bot)
+let myIdx = 0;
+let names = ['You', 'Opponent'];
+let myDeckKey = 'dragon';
+let uiSel = null;       // UI selection state machine
+let botTimer = null;
+
+const PEER_PREFIX = 'ygo-aistack-duel-';
+const CODE_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+// ─────────────────────────────────────────── helpers
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#' + id).classList.add('active');
+}
+function artGlyph(card) {
+  if (card.type === 'spell') return '✦';
+  if (card.type === 'trap') return '☠';
+  const byRace = { Dragon: '🐉', Spellcaster: '🔮', Warrior: '⚔️', Fiend: '👹', 'Beast-Warrior': '🐗', Fish: '🐟', 'Winged Beast': '🦅', Rock: '🗿', Insect: '🐛', Beast: '🐾' };
+  return byRace[card.race] || '✪';
+}
+
+// build a card DOM element
+function cardEl(cardId, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  if (opts.faceDown) { el.classList.add('facedown'); return el; }
+  const c = CARDS[cardId];
+  if (c.type === 'monster') el.classList.add(c.effect ? 'moneff' : 'mon');
+  else el.classList.add(c.type);
+  let inner = `<div class="cname">${c.name}</div>`;
+  if (c.type === 'monster') inner += `<div class="cstars">${'★'.repeat(c.level)}</div>`;
+  else inner += `<div class="cstars" style="color:inherit;opacity:.7">${c.type === 'spell' ? 'SPELL' : 'TRAP'}</div>`;
+  inner += `<div class="cart">${artGlyph(c)}</div>`;
+  if (c.type === 'monster') inner += `<div class="cstats"><span>ATK ${opts.atk !== undefined ? opts.atk : c.atk}</span><span>DEF ${opts.def !== undefined ? opts.def : c.def}</span></div>`;
+  el.innerHTML = inner;
+  return el;
+}
+
+function inspect(cardId, extra) {
+  const c = CARDS[cardId];
+  const body = $('#insp-body');
+  const wrap = document.createElement('div');
+  const big = cardEl(cardId, {});
+  big.classList.add('insp-card');
+  big.style.height = '215px';
+  big.style.fontSize = '12px';
+  big.querySelector('.cname').style.fontSize = '12px';
+  big.querySelector('.cart').style.fontSize = '44px';
+  wrap.appendChild(big);
+  const txt = document.createElement('div');
+  txt.id = 'insp-text';
+  let meta = '';
+  if (c.type === 'monster') meta = `<b>${c.name}</b><br>Level ${c.level} · ${c.attribute} · ${c.race}<br>ATK ${c.atk} / DEF ${c.def}${extra ? '<br>' + extra : ''}<br><br>`;
+  else meta = `<b>${c.name}</b><br>${c.type === 'spell' ? 'Spell' : 'Trap'} Card<br><br>`;
+  txt.innerHTML = meta + c.text;
+  wrap.appendChild(txt);
+  body.innerHTML = '';
+  body.appendChild(wrap);
+}
+
+// ─────────────────────────────────────────── lobby
+(function buildLobby() {
+  const grid = $('#deck-grid');
+  for (const [key, d] of Object.entries(YGO.DECKS)) {
+    const opt = document.createElement('div');
+    opt.className = 'deck-opt' + (key === myDeckKey ? ' sel' : '');
+    const mini = cardEl(d.cover, {});
+    mini.classList.add('mini-card');
+    mini.style.width = '58px'; mini.style.height = '80px';
+    opt.appendChild(mini);
+    const info = document.createElement('div');
+    info.innerHTML = `<b>${d.name}</b><span>${d.blurb}</span>`;
+    opt.appendChild(info);
+    opt.onclick = () => {
+      myDeckKey = key;
+      grid.querySelectorAll('.deck-opt').forEach(o => o.classList.remove('sel'));
+      opt.classList.add('sel');
+    };
+    grid.appendChild(opt);
+  }
+  const saved = localStorage.getItem('ygo-name');
+  if (saved) $('#inp-name').value = saved;
+  const params = new URLSearchParams(location.search);
+  if (params.get('join')) {
+    $('#inp-code').value = params.get('join').toUpperCase();
+  }
+})();
+
+function myName() {
+  const n = $('#inp-name').value.trim() || 'Duelist';
+  localStorage.setItem('ygo-name', n);
+  return n;
+}
+function genCode() {
+  let c = '';
+  for (let i = 0; i < 5; i++) c += CODE_ALPHA[Math.floor(Math.random() * CODE_ALPHA.length)];
+  return c;
+}
+
+$('#btn-create').onclick = () => {
+  if (typeof Peer === 'undefined') return toast('Could not load the networking library — check your connection.');
+  const code = genCode();
+  net = { mode: 'host', code, peer: new Peer(PEER_PREFIX + code), conn: null };
+  $('#wait-code').textContent = code;
+  $('#wait-msg').textContent = 'Waiting for an opponent to join…';
+  showScreen('screen-wait');
+  net.peer.on('open', () => {});
+  net.peer.on('error', e => {
+    if (e.type === 'unavailable-id') { $('#btn-cancel-wait').click(); $('#btn-create').click(); }
+    else { toast('Network error: ' + e.type); showScreen('screen-lobby'); }
+  });
+  net.peer.on('connection', conn => {
+    if (net.conn) { conn.close(); return; }
+    net.conn = conn;
+    conn.on('data', d => onHostData(d));
+    conn.on('close', () => onPeerGone());
+    conn.on('error', () => onPeerGone());
+  });
+};
+
+$('#btn-cancel-wait').onclick = () => {
+  if (net.peer) net.peer.destroy();
+  net = { mode: null };
+  showScreen('screen-lobby');
+};
+
+$('#btn-copy-link').onclick = () => {
+  const url = location.origin + location.pathname + '?join=' + net.code;
+  navigator.clipboard.writeText(url).then(() => toast('Invite link copied!'), () => toast('Code: ' + net.code));
+};
+
+$('#btn-join').onclick = () => {
+  if (typeof Peer === 'undefined') return toast('Could not load the networking library — check your connection.');
+  const code = $('#inp-code').value.trim().toUpperCase();
+  if (code.length !== 5) return toast('Enter the 5-letter room code.');
+  net = { mode: 'guest', code, peer: new Peer(), conn: null };
+  $('#wait-code').textContent = code;
+  $('#wait-msg').textContent = 'Connecting to host…';
+  showScreen('screen-wait');
+  net.peer.on('error', e => { toast('Could not connect: ' + e.type); showScreen('screen-lobby'); });
+  net.peer.on('open', () => {
+    const conn = net.peer.connect(PEER_PREFIX + code, { reliable: true });
+    net.conn = conn;
+    conn.on('open', () => conn.send({ t: 'join', name: myName(), deck: myDeckKey }));
+    conn.on('data', d => onGuestData(d));
+    conn.on('close', () => onPeerGone());
+    conn.on('error', () => onPeerGone());
+  });
+};
+
+$('#btn-bot').onclick = () => {
+  net = { mode: 'bot' };
+  myIdx = 0;
+  const botDecks = Object.keys(YGO.DECKS);
+  const botDeck = botDecks[Math.floor(Math.random() * botDecks.length)];
+  state = YGO.newGame([myName(), 'Duel Bot'], [myDeckKey, botDeck], Math.floor(Math.random() * 2));
+  showScreen('screen-duel');
+  render();
+  scheduleBot();
+};
+
+// ─────────────────────────────────────────── networking
+function onHostData(d) {
+  if (d.t === 'join') {
+    myIdx = 0;
+    state = YGO.newGame([myName(), d.name || 'Opponent'], [myDeckKey, YGO.DECKS[d.deck] ? d.deck : 'dragon'], Math.floor(Math.random() * 2));
+    net.conn.send({ t: 'init', youAre: 1, state });
+    showScreen('screen-duel');
+    render();
+  } else if (d.t === 'action') {
+    const r = YGO.apply(state, 1, d.action);
+    if (!r.ok) net.conn.send({ t: 'err', msg: r.error });
+    net.conn.send({ t: 'state', state });
+    render();
+  } else if (d.t === 'rematch') {
+    startRematch();
+  }
+}
+function onGuestData(d) {
+  if (d.t === 'init') {
+    myIdx = d.youAre;
+    state = d.state;
+    showScreen('screen-duel');
+    render();
+  } else if (d.t === 'state') {
+    state = d.state;
+    uiSel = null;
+    render();
+  } else if (d.t === 'err') {
+    toast(d.msg);
+  }
+}
+function onPeerGone() {
+  if (!state || state.winner !== null) return;
+  toast('Opponent disconnected.');
+  if (state) {
+    state.winner = myIdx;
+    state.winReason = 'opponent disconnected';
+    render();
+  }
+}
+
+// dispatch an action as me
+function send(action) {
+  uiSel = null;
+  hideCtx();
+  if (net.mode === 'guest') {
+    net.conn.send({ t: 'action', action });
+    return;
+  }
+  const r = YGO.apply(state, myIdx, action);
+  if (!r.ok) { toast(r.error); render(); return; }
+  if (net.mode === 'host' && net.conn) net.conn.send({ t: 'state', state });
+  render();
+  if (net.mode === 'bot') scheduleBot();
+}
+
+function startRematch() {
+  const p0 = state.players[0], p1 = state.players[1];
+  state = YGO.newGame([p0.name, p1.name], [p0.deckKey, p1.deckKey], Math.floor(Math.random() * 2));
+  $('#modal-over').classList.remove('show');
+  if (net.mode === 'host' && net.conn) net.conn.send({ t: 'state', state });
+  render();
+  if (net.mode === 'bot') scheduleBot();
+}
+
+// ─────────────────────────────────────────── rendering
+function render() {
+  if (!state) return;
+  const me = state.players[myIdx], op = state.players[1 - myIdx];
+  const myTurn = state.active === myIdx && !state.pending;
+  const pendMine = state.pending && state.pending.player === myIdx;
+
+  renderBar($('#opp-bar'), op, 1 - myIdx, false);
+  renderBar($('#my-bar'), me, myIdx, true);
+
+  // opp hand backs
+  const oh = $('#opp-hand');
+  oh.innerHTML = '';
+  for (let i = 0; i < op.hand.length; i++) { const b = document.createElement('div'); b.className = 'hb'; oh.appendChild(b); }
+
+  renderRow($('#row-opp-st'), op, 1 - myIdx, 'st', true);
+  renderRow($('#row-opp-mon'), op, 1 - myIdx, 'mon', true);
+  renderRow($('#row-my-mon'), me, myIdx, 'mon', false);
+  renderRow($('#row-my-st'), me, myIdx, 'st', false);
+  renderMid(myTurn);
+  renderHand(me, myTurn);
+  renderPromptBar();
+  renderPromptModal();
+
+  const logEl = $('#log');
+  logEl.innerHTML = state.log.slice(-60).map(l => `<div>${l}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+  $('#log-mobile').innerHTML = state.log.slice(-40).map(l => `<div>${l}</div>`).join('');
+
+  if (state.winner !== null) renderGameOver();
+}
+
+function renderBar(el, pl, idx, isMe) {
+  const turnNow = state.active === idx && state.winner === null;
+  const lpPct = Math.max(0, Math.min(100, pl.lp / 8000 * 100));
+  el.innerHTML = `
+    <span class="pname">${turnNow ? '▶ ' : ''}${pl.name}${isMe ? ' (you)' : ''}</span>
+    <span class="badge">${YGO.DECKS[pl.deckKey].name}</span>
+    ${pl.swordsLock > 0 ? `<span class="badge" style="color:#e8c068">⚔🔒 Swords ×${pl.swordsLock}</span>` : ''}
+    <div class="lp-wrap">
+      <span class="lp-num">${pl.lp} LP</span>
+      <div class="lp-bar"><div class="lp-fill ${lpPct < 30 ? 'low' : ''}" style="width:${lpPct}%"></div></div>
+    </div>`;
+}
+
+function renderRow(rowEl, pl, pIdx, kind, isOpp) {
+  rowEl.innerHTML = '';
+  const isMine = pIdx === myIdx;
+  // 7 columns: grave | 5 zones | deck (mirrored for opponent)
+  const piles = [
+    makePile('GY', pl.grave.length, () => openGraveViewer(pIdx)),
+    makePile('DECK', pl.deck.length, null),
+  ];
+  if (kind === 'mon') { piles[0].style.visibility = 'hidden'; piles[1].style.visibility = 'hidden'; }
+  rowEl.appendChild(isOpp ? piles[1] : piles[0]);
+
+  for (let z = 0; z < 5; z++) {
+    const zi = isOpp ? 4 - z : z; // mirror opponent zones so the board lines up
+    const zone = document.createElement('div');
+    zone.className = 'zone' + (kind === 'st' ? ' st-zone' : '');
+    zone.dataset.p = pIdx; zone.dataset.z = zi; zone.dataset.kind = kind;
+    const obj = kind === 'mon' ? pl.monsters[zi] : pl.spellTraps[zi];
+    if (obj) {
+      let el;
+      if (kind === 'mon') {
+        const visible = obj.faceUp || isMine;
+        el = cardEl(obj.cardId, { faceDown: !visible, atk: YGO.getAtk(obj), def: YGO.getDef(obj) });
+        if (obj.position === 'DEF') el.classList.add('def');
+        if (!obj.faceUp && isMine) el.style.opacity = '.8';
+        if (obj.hasAttacked && state.phase === 'battle' && pIdx === state.active) el.classList.add('used');
+        if (obj.equips.length) {
+          const eb = document.createElement('div'); eb.className = 'equip-badge';
+          eb.textContent = '+EQ×' + obj.equips.length; el.appendChild(eb);
+        }
+        if (obj.stolenFrom !== null) {
+          const cb = document.createElement('div'); cb.className = 'ctrl-badge'; cb.textContent = '♥'; el.appendChild(cb);
+        }
+        if (obj.faceUp || isMine) {
+          const cid = obj.cardId;
+          el.addEventListener('mouseenter', () => inspect(cid, `Position: ${obj.position === 'ATK' ? 'Attack' : 'Defense'}${obj.faceUp ? '' : ' (face-down)'}`));
+        }
+      } else {
+        const visible = obj.faceUp || isMine;
+        el = cardEl(obj.cardId, { faceDown: !visible });
+        if (!obj.faceUp && isMine) el.style.opacity = '.85';
+        if (visible) { const cid = obj.cardId; el.addEventListener('mouseenter', () => inspect(cid)); }
+      }
+      zone.appendChild(el);
+    }
+    applyZoneInteraction(zone, pIdx, zi, kind, obj);
+    rowEl.appendChild(zone);
+  }
+  rowEl.appendChild(isOpp ? piles[0] : piles[1]);
+}
+
+function makePile(label, count, onClick) {
+  const d = document.createElement('div');
+  d.className = 'zone side-pile';
+  d.innerHTML = `<b>${count}</b>${label}`;
+  if (onClick && count > 0) d.onclick = onClick;
+  return d;
+}
+
+// decide highlighting + click behavior for a zone given the UI state machine
+function applyZoneInteraction(zone, pIdx, zi, kind, obj) {
+  const isMine = pIdx === myIdx;
+  const myTurn = state.active === myIdx && !state.pending && state.winner === null;
+  const pend = state.pending;
+
+  // pending flip-effect target selection
+  if (pend && pend.player === myIdx && pend.kind === 'flip_target' && kind === 'mon' && obj) {
+    const ok = pend.data.eligible.some(e => e.p === pIdx && e.zone === zi);
+    if (ok) {
+      zone.classList.add('targetable');
+      zone.onclick = () => send({ type: 'resolve_flip_target', tp: pIdx, tzone: zi });
+    }
+    return;
+  }
+  if (pend) return;
+
+  if (uiSel && uiSel.mode === 'tribute' && isMine && kind === 'mon' && obj) {
+    const chosen = uiSel.chosen.includes(zi);
+    zone.classList.add(chosen ? 'chosen' : 'selectable');
+    zone.onclick = () => {
+      if (chosen) uiSel.chosen = uiSel.chosen.filter(c => c !== zi);
+      else uiSel.chosen.push(zi);
+      if (uiSel.chosen.length === uiSel.need) {
+        send({ type: uiSel.set ? 'set_monster' : 'summon', handIdx: uiSel.handIdx, tributes: uiSel.chosen });
+      } else render();
+    };
+    return;
+  }
+
+  if (uiSel && uiSel.mode === 'attack' && !isMine && kind === 'mon' && obj) {
+    zone.classList.add('targetable');
+    zone.onclick = () => send({ type: 'declare_attack', zone: uiSel.zone, target: zi });
+    return;
+  }
+
+  if (uiSel && uiSel.mode === 'spellTarget' && kind === 'mon' && obj) {
+    let ok = false;
+    if (uiSel.effect === 'change_of_heart') ok = !isMine;
+    else if (uiSel.effect === 'equip') ok = isMine && obj.faceUp && (uiSel.cardId !== 'book_of_secret_arts' || CARDS[obj.cardId].race === 'Spellcaster');
+    else if (uiSel.effect === 'tribute_doomed') ok = true;
+    if (ok) {
+      zone.classList.add('targetable');
+      zone.onclick = () => {
+        const a = { type: 'activate_spell', ...uiSel.src };
+        if (uiSel.effect === 'change_of_heart') a.target = { zone: zi };
+        else if (uiSel.effect === 'equip') a.target = { zone: zi };
+        else if (uiSel.effect === 'tribute_doomed') { a.target = { tp: pIdx, tzone: zi }; a.discardIdx = uiSel.discardIdx; }
+        send(a);
+      };
+    }
+    return;
+  }
+
+  // default: my cards get context menus on my turn
+  if (!myTurn || !isMine || !obj) return;
+  if (kind === 'mon') {
+    zone.style.cursor = 'pointer';
+    zone.onclick = ev => openMonsterMenu(ev, zi, obj);
+  } else {
+    if (CARDS[obj.cardId].type === 'spell' && !obj.faceUp && (state.phase === 'main1' || state.phase === 'main2')) {
+      zone.style.cursor = 'pointer';
+      zone.onclick = ev => openCtx(ev, [{ label: '✨ Activate', fn: () => activateSpell({ from: 'zone', zone: zi }, obj.cardId) }]);
+    }
+  }
+}
+
+function renderMid(myTurn) {
+  const mid = $('#mid-bar');
+  mid.innerHTML = '';
+  const pill = document.createElement('span');
+  pill.className = 'phase-pill' + (state.active === myIdx ? ' mine' : '');
+  const phaseNames = { main1: 'Main Phase 1', battle: 'Battle Phase', main2: 'Main Phase 2' };
+  pill.textContent = `Turn ${state.turn} · ${state.players[state.active].name} · ${phaseNames[state.phase]}`;
+  mid.appendChild(pill);
+
+  if (state.winner !== null) return;
+  if (uiSel && uiSel.mode === 'attack') {
+    const op = state.players[1 - myIdx];
+    if (!op.monsters.some(Boolean)) {
+      const b = document.createElement('button');
+      b.className = 'primary';
+      b.textContent = '⚡ Attack Directly';
+      b.onclick = () => send({ type: 'declare_attack', zone: uiSel.zone, target: null });
+      mid.appendChild(b);
+    }
+    const c = document.createElement('button');
+    c.textContent = 'Cancel';
+    c.onclick = () => { uiSel = null; render(); };
+    mid.appendChild(c);
+    return;
+  }
+  if (uiSel && (uiSel.mode === 'tribute' || uiSel.mode === 'spellTarget' || uiSel.mode === 'discardPick')) {
+    const lbl = document.createElement('span');
+    lbl.className = 'phase-pill';
+    lbl.style.color = 'var(--gold)';
+    lbl.textContent = uiSel.mode === 'tribute' ? `Select ${uiSel.need} tribute(s)` :
+                      uiSel.mode === 'discardPick' ? 'Choose a card in hand to discard' : 'Choose a target';
+    mid.appendChild(lbl);
+    const c = document.createElement('button');
+    c.textContent = 'Cancel';
+    c.onclick = () => { uiSel = null; render(); };
+    mid.appendChild(c);
+    return;
+  }
+  if (!myTurn) return;
+  if (state.phase === 'main1' && state.turn > 1) {
+    const b = document.createElement('button');
+    b.textContent = '⚔ Battle Phase';
+    b.onclick = () => send({ type: 'enter_battle' });
+    mid.appendChild(b);
+  }
+  if (state.phase === 'battle') {
+    const b = document.createElement('button');
+    b.textContent = 'Main Phase 2';
+    b.onclick = () => send({ type: 'enter_main2' });
+    mid.appendChild(b);
+  }
+  const e = document.createElement('button');
+  e.className = 'primary';
+  e.textContent = 'End Turn';
+  e.onclick = () => send({ type: 'end_turn' });
+  mid.appendChild(e);
+  const surr = document.createElement('button');
+  surr.className = 'danger';
+  surr.textContent = '🏳';
+  surr.title = 'Surrender';
+  surr.onclick = () => { if (confirm('Surrender the duel?')) send({ type: 'surrender' }); };
+  mid.appendChild(surr);
+}
+
+function renderHand(me, myTurn) {
+  const handEl = $('#hand');
+  handEl.innerHTML = '';
+  const pend = state.pending;
+  const discardMode = pend && pend.player === myIdx && pend.kind === 'discard';
+
+  me.hand.forEach((cid, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'hcard';
+    wrap.appendChild(cardEl(cid, {}));
+    wrap.addEventListener('mouseenter', () => inspect(cid));
+    if (discardMode) {
+      if (uiSel && uiSel.mode === 'discardSel' && uiSel.chosen.includes(i)) wrap.classList.add('sel-discard');
+      wrap.onclick = () => {
+        if (!uiSel || uiSel.mode !== 'discardSel') uiSel = { mode: 'discardSel', chosen: [] };
+        if (uiSel.chosen.includes(i)) uiSel.chosen = uiSel.chosen.filter(x => x !== i);
+        else uiSel.chosen.push(i);
+        const need = Math.min(pend.data.count, me.hand.length);
+        if (uiSel.chosen.length === need) send({ type: 'resolve_discard', handIdxs: uiSel.chosen });
+        else render();
+      };
+    } else if (uiSel && uiSel.mode === 'discardPick') {
+      if (uiSel.handIdx === undefined || i !== uiSel.handIdx) {
+        wrap.classList.add('sel-discard');
+        wrap.style.outline = '3px solid var(--gold)';
+        wrap.onclick = () => {
+          uiSel = { mode: 'spellTarget', effect: 'tribute_doomed', src: uiSel.src, discardIdx: i, cardId: 'tribute_doomed' };
+          render();
+        };
+      }
+    } else if (myTurn && (state.phase === 'main1' || state.phase === 'main2')) {
+      wrap.onclick = ev => openHandMenu(ev, i, cid);
+    }
+    handEl.appendChild(wrap);
+  });
+}
+
+// ─────────────────────────────────────────── menus
+function openCtx(ev, items) {
+  ev.stopPropagation();
+  const m = $('#ctx-menu');
+  m.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.textContent = it.label;
+    b.onclick = e => { e.stopPropagation(); hideCtx(); it.fn(); };
+    m.appendChild(b);
+  });
+  m.style.display = 'block';
+  const x = Math.min(ev.clientX, window.innerWidth - 180);
+  const y = Math.min(ev.clientY, window.innerHeight - items.length * 44 - 16);
+  m.style.left = x + 'px';
+  m.style.top = y + 'px';
+}
+function hideCtx() { $('#ctx-menu').style.display = 'none'; }
+document.addEventListener('click', hideCtx);
+
+function openHandMenu(ev, handIdx, cid) {
+  const c = CARDS[cid];
+  const items = [];
+  const me = state.players[myIdx];
+  if (c.type === 'monster') {
+    const need = YGO.tributesNeeded(c.level);
+    const have = me.monsters.filter(Boolean).length;
+    if (!me.normalSummoned) {
+      if (need === 0) {
+        items.push({ label: '⚔ Summon (ATK)', fn: () => send({ type: 'summon', handIdx, tributes: [] }) });
+        items.push({ label: '🛡 Set (face-down DEF)', fn: () => send({ type: 'set_monster', handIdx, tributes: [] }) });
+      } else if (have >= need) {
+        items.push({ label: `⚔ Tribute Summon (${need})`, fn: () => { uiSel = { mode: 'tribute', handIdx, need, chosen: [], set: false }; render(); } });
+        items.push({ label: `🛡 Tribute Set (${need})`, fn: () => { uiSel = { mode: 'tribute', handIdx, need, chosen: [], set: true }; render(); } });
+      } else {
+        items.push({ label: `Needs ${need} tribute(s)`, fn: () => {} });
+      }
+    } else {
+      items.push({ label: 'Already summoned this turn', fn: () => {} });
+    }
+  } else if (c.type === 'spell') {
+    items.push({ label: '✨ Activate', fn: () => activateSpell({ handIdx }, cid) });
+    items.push({ label: '⬇ Set', fn: () => send({ type: 'set_st', handIdx }) });
+  } else {
+    items.push({ label: '⬇ Set (face-down)', fn: () => send({ type: 'set_st', handIdx }) });
+  }
+  openCtx(ev, items);
+}
+
+function activateSpell(src, cid) {
+  const eff = CARDS[cid].effect;
+  if (eff === 'monster_reborn') return openRebornPicker(src);
+  if (eff === 'change_of_heart' || eff === 'equip') {
+    uiSel = { mode: 'spellTarget', effect: eff, src, cardId: cid };
+    render();
+    return;
+  }
+  if (eff === 'tribute_doomed') {
+    const me = state.players[myIdx];
+    const minHand = src.from === 'zone' ? 1 : 2; // need a card to discard besides the spell itself
+    if (me.hand.length < minHand) return toast('You need a card to discard.');
+    uiSel = { mode: 'discardPick', src, handIdx: src.handIdx };
+    render();
+    return;
+  }
+  send({ type: 'activate_spell', ...src });
+}
+
+function openMonsterMenu(ev, zi, m) {
+  const items = [];
+  if (state.phase === 'battle') {
+    if (m.faceUp && m.position === 'ATK' && !m.hasAttacked) {
+      if (state.players[myIdx].swordsLock > 0) items.push({ label: '⚔🔒 Swords prevents attacks', fn: () => {} });
+      else items.push({ label: '⚡ Attack', fn: () => { uiSel = { mode: 'attack', zone: zi }; render(); } });
+    }
+  } else {
+    if (!m.faceUp) items.push({ label: '⤴ Flip Summon', fn: () => send({ type: 'flip_summon', zone: zi }) });
+    else items.push({ label: m.position === 'ATK' ? '🛡 To Defense' : '⚔ To Attack', fn: () => send({ type: 'change_position', zone: zi }) });
+  }
+  if (!items.length) return;
+  openCtx(ev, items);
+}
+
+// ─────────────────────────────────────────── prompts
+function renderPromptBar() {
+  const bar = $('#prompt-bar');
+  const pend = state.pending;
+  bar.classList.remove('show');
+  if (!pend) return;
+  if (pend.player !== myIdx) {
+    bar.innerHTML = '⏳ Waiting for opponent to respond…';
+    bar.classList.add('show');
+    return;
+  }
+  if (pend.kind === 'discard') {
+    const need = Math.min(pend.data.count, state.players[myIdx].hand.length);
+    const chosen = uiSel && uiSel.mode === 'discardSel' ? uiSel.chosen.length : 0;
+    bar.innerHTML = `🗑 <b>Graceful Charity:</b> select ${need} card(s) in your hand to discard (${chosen}/${need})`;
+    bar.classList.add('show');
+  } else if (pend.kind === 'flip_target') {
+    bar.innerHTML = `✨ <b>${pend.data.name}:</b> choose a monster on the field (highlighted in red)`;
+    bar.classList.add('show');
+  }
+}
+
+function renderPromptModal() {
+  const ov = $('#modal-prompt');
+  const pend = state.pending;
+  if (!pend || pend.player !== myIdx || (pend.kind !== 'battle_response' && pend.kind !== 'summon_response')) {
+    ov.classList.remove('show');
+    return;
+  }
+  const me = state.players[myIdx];
+  const op = state.players[1 - myIdx];
+  const body = $('#modal-prompt-body');
+  body.innerHTML = '';
+  const h = document.createElement('h3');
+  let desc = '';
+  if (pend.kind === 'battle_response') {
+    const a = op.monsters[pend.data.atkZone];
+    const an = a ? CARDS[a.cardId].name + ` (${YGO.getAtk(a)} ATK)` : 'A monster';
+    const tgt = pend.data.targetZone === null ? 'you directly' :
+      (me.monsters[pend.data.targetZone] && me.monsters[pend.data.targetZone].faceUp
+        ? CARDS[me.monsters[pend.data.targetZone].cardId].name : 'your face-down monster');
+    h.textContent = '⚡ Attack incoming!';
+    desc = `${an} is attacking ${tgt}. Activate a trap?`;
+  } else {
+    const sm = op.monsters[pend.data.zone];
+    h.textContent = '👹 Opponent summoned a monster';
+    desc = `${sm ? CARDS[sm.cardId].name + ` (${CARDS[sm.cardId].atk} ATK)` : 'A monster'} was summoned. Activate a trap?`;
+  }
+  body.appendChild(h);
+  const p = document.createElement('p');
+  p.style.cssText = 'color:var(--dim);font-size:14px;margin-bottom:6px';
+  p.textContent = desc;
+  body.appendChild(p);
+  const rowEl = document.createElement('div');
+  rowEl.className = 'cards-row';
+  pend.data.traps.forEach(zi => {
+    const st = me.spellTraps[zi];
+    if (!st) return;
+    const c = cardEl(st.cardId, {});
+    c.className += ' pick-card';
+    c.style.width = '96px'; c.style.height = '132px';
+    c.title = CARDS[st.cardId].text;
+    c.addEventListener('mouseenter', () => inspect(st.cardId));
+    c.onclick = () => send({ type: pend.kind === 'battle_response' ? 'respond_battle' : 'respond_summon', use: zi });
+    rowEl.appendChild(c);
+  });
+  body.appendChild(rowEl);
+  const btns = document.createElement('div');
+  btns.className = 'mbuttons';
+  const no = document.createElement('button');
+  no.textContent = "Don't respond";
+  no.onclick = () => send({ type: pend.kind === 'battle_response' ? 'respond_battle' : 'respond_summon', use: null });
+  btns.appendChild(no);
+  body.appendChild(btns);
+  ov.classList.add('show');
+}
+
+// graveyard viewer + Monster Reborn picker
+function openGraveViewer(pIdx, rebornSrc) {
+  const ov = $('#modal-grave');
+  const body = $('#modal-grave-body');
+  body.innerHTML = '';
+  const h = document.createElement('h3');
+  h.textContent = rebornSrc ? '✨ Monster Reborn — choose a monster' : `${state.players[pIdx].name}'s Graveyard`;
+  body.appendChild(h);
+
+  const renderPile = (gp) => {
+    const sec = document.createElement('div');
+    sec.className = 'grave-section';
+    if (rebornSrc) {
+      const h4 = document.createElement('h4');
+      h4.textContent = `${state.players[gp].name}'s graveyard`;
+      sec.appendChild(h4);
+    }
+    const rowEl = document.createElement('div');
+    rowEl.className = 'cards-row';
+    const grave = state.players[gp].grave;
+    if (!grave.length) {
+      rowEl.innerHTML = '<p style="color:var(--dim);font-size:13px;">(empty)</p>';
+    }
+    grave.forEach((cid, gi) => {
+      const isMon = CARDS[cid].type === 'monster';
+      if (rebornSrc && !isMon) return;
+      const c = cardEl(cid, {});
+      c.className += ' pick-card';
+      c.style.width = '80px'; c.style.height = '110px';
+      c.addEventListener('mouseenter', () => inspect(cid));
+      if (rebornSrc) {
+        c.onclick = () => {
+          ov.classList.remove('show');
+          send({ type: 'activate_spell', ...rebornSrc, target: { gp, gi } });
+        };
+      }
+      rowEl.appendChild(c);
+    });
+    sec.appendChild(rowEl);
+    body.appendChild(sec);
+  };
+  if (rebornSrc) { renderPile(myIdx); renderPile(1 - myIdx); }
+  else renderPile(pIdx);
+
+  const btns = document.createElement('div');
+  btns.className = 'mbuttons';
+  const close = document.createElement('button');
+  close.textContent = rebornSrc ? 'Cancel' : 'Close';
+  close.onclick = () => ov.classList.remove('show');
+  btns.appendChild(close);
+  body.appendChild(btns);
+  ov.classList.add('show');
+}
+function openRebornPicker(src) {
+  const any = state.players.some(pl => pl.grave.some(c => CARDS[c].type === 'monster'));
+  if (!any) return toast('No monsters in either graveyard.');
+  if (!state.players[myIdx].monsters.includes(null)) return toast('No free monster zone.');
+  openGraveViewer(myIdx, src);
+}
+
+function renderGameOver() {
+  const ov = $('#modal-over');
+  const body = $('#modal-over-body');
+  const won = state.winner === myIdx;
+  body.innerHTML = `
+    <div class="gameover-title ${won ? 'win' : 'lose'}">${won ? '🏆 VICTORY!' : '💀 DEFEAT'}</div>
+    <p style="text-align:center;color:var(--dim);margin-bottom:6px;">${state.players[state.winner].name} wins — ${state.winReason}.</p>
+    <div class="mbuttons">
+      <button class="primary" id="btn-rematch">⚔ Rematch</button>
+      <button id="btn-exit">Exit to Lobby</button>
+    </div>`;
+  $('#btn-rematch').onclick = () => {
+    if (net.mode === 'guest') { net.conn.send({ t: 'rematch' }); toast('Rematch requested…'); }
+    else startRematch();
+  };
+  $('#btn-exit').onclick = () => {
+    if (net.peer) try { net.peer.destroy(); } catch (e) {}
+    state = null;
+    net = { mode: null };
+    $('#modal-over').classList.remove('show');
+    showScreen('screen-lobby');
+  };
+  ov.classList.add('show');
+}
+
+$('#btn-show-log').onclick = () => $('#modal-log').classList.add('show');
+
+// ─────────────────────────────────────────── practice bot (plays player 1)
+function scheduleBot() {
+  if (net.mode !== 'bot' || !state || state.winner !== null) return;
+  const botToAct = (state.pending && state.pending.player === 1) || (!state.pending && state.active === 1);
+  if (!botToAct) return;
+  clearTimeout(botTimer);
+  botTimer = setTimeout(botStep, 850);
+}
+
+function botStep() {
+  if (net.mode !== 'bot' || !state || state.winner !== null) return;
+  const a = botDecide();
+  if (!a) return;
+  const r = YGO.apply(state, 1, a);
+  if (!r.ok) {
+    // shouldn't happen; bail out of the turn safely
+    if (state.pending && state.pending.player === 1) return;
+    YGO.apply(state, 1, { type: 'end_turn' });
+  }
+  render();
+  scheduleBot();
+}
+
+function botDecide() {
+  const s = state, me = s.players[1], op = s.players[0];
+  const myMon = me.monsters.map((m, z) => m ? { m, z } : null).filter(Boolean);
+  const opMon = op.monsters.map((m, z) => m ? { m, z } : null).filter(Boolean);
+  const opFaceUp = opMon.filter(o => o.m.faceUp);
+  const opMaxAtk = opFaceUp.length ? Math.max(...opFaceUp.map(o => YGO.getAtk(o.m))) : 0;
+
+  // ----- pending prompts
+  if (s.pending && s.pending.player === 1) {
+    const pd = s.pending;
+    if (pd.kind === 'battle_response') {
+      const att = op.monsters[pd.data.atkZone];
+      const atkVal = att ? YGO.getAtk(att) : 0;
+      const opAtkCount = op.monsters.filter(m => m && m.faceUp && m.position === 'ATK').length;
+      const traps = pd.data.traps.map(z => ({ z, eff: CARDS[me.spellTraps[z].cardId].effect }));
+      const pick = eff => { const t = traps.find(t2 => t2.eff === eff); return t ? { type: 'respond_battle', use: t.z } : null; };
+      if (opAtkCount >= 2 || atkVal >= 2300) { const a = pick('mirror_force'); if (a) return a; }
+      if (atkVal >= 1800) { const a = pick('magic_cylinder'); if (a) return a; }
+      if (pd.data.targetZone !== null) {
+        const tgt = me.monsters[pd.data.targetZone];
+        if (tgt && tgt.faceUp) {
+          const mine = tgt.position === 'ATK' ? YGO.getAtk(tgt) : YGO.getDef(tgt);
+          if (atkVal > mine && (tgt.position === 'ATK' ? mine + 500 >= atkVal : false)) { const a = pick('reinforcements'); if (a) return a; }
+        }
+      }
+      const incoming = pd.data.targetZone === null ? atkVal : 0;
+      if (incoming >= me.lp || incoming >= 1800) { const a = pick('waboku'); if (a) return a; }
+      if (atkVal >= 2500) { const a = pick('mirror_force') || pick('waboku'); if (a) return a; }
+      return { type: 'respond_battle', use: null };
+    }
+    if (pd.kind === 'summon_response') {
+      const sm = op.monsters[pd.data.zone];
+      if (sm && CARDS[sm.cardId].atk >= 1400) return { type: 'respond_summon', use: pd.data.traps[0] };
+      return { type: 'respond_summon', use: null };
+    }
+    if (pd.kind === 'discard') {
+      const need = Math.min(pd.data.count, me.hand.length);
+      const value = cid => { const c = CARDS[cid]; return c.type === 'monster' ? c.atk : c.type === 'spell' ? 1600 : 1400; };
+      const idxs = me.hand.map((c, i) => ({ i, v: value(c) })).sort((a, b) => a.v - b.v).slice(0, need).map(o => o.i);
+      return { type: 'resolve_discard', handIdxs: idxs };
+    }
+    if (pd.kind === 'flip_target') {
+      const alive = pd.data.eligible.filter(e => s.players[e.p].monsters[e.zone]);
+      if (!alive.length) return null;
+      const oppTargets = alive.filter(e => e.p === 0);
+      const pool = oppTargets.length ? oppTargets : alive;
+      pool.sort((a, b) => YGO.getAtk(s.players[b.p].monsters[b.zone]) - YGO.getAtk(s.players[a.p].monsters[a.zone]));
+      return { type: 'resolve_flip_target', tp: pool[0].p, tzone: pool[0].zone };
+    }
+  }
+  if (s.active !== 1) return null;
+
+  // ----- main phases
+  if (s.phase === 'main1' || s.phase === 'main2') {
+    // board wipes
+    for (let i = 0; i < me.hand.length; i++) {
+      const eff = CARDS[me.hand[i]].effect;
+      if (eff === 'raigeki' && opMon.length >= 2) return { type: 'activate_spell', handIdx: i };
+      if (eff === 'dark_hole' && opMon.length >= 2 && opMon.length > myMon.length) return { type: 'activate_spell', handIdx: i };
+      if (eff === 'pot_of_greed' || eff === 'graceful_charity') return { type: 'activate_spell', handIdx: i };
+      if (eff === 'ookazi' || eff === 'dian_keto') return { type: 'activate_spell', handIdx: i };
+      if (eff === 'fissure' && opFaceUp.length && opMaxAtk >= 1400) return { type: 'activate_spell', handIdx: i };
+      if (eff === 'swords' && me.swordsLock === 0 && opMaxAtk >= 2000 && opMon.length > myMon.length) return { type: 'activate_spell', handIdx: i };
+      if (eff === 'monster_reborn' && me.monsters.includes(null)) {
+        let best = null;
+        [0, 1].forEach(gp => s.players[gp].grave.forEach((cid, gi) => {
+          if (CARDS[cid].type === 'monster' && CARDS[cid].atk >= 1800 && (!best || CARDS[cid].atk > CARDS[best.cid].atk)) best = { gp, gi, cid };
+        }));
+        if (best) return { type: 'activate_spell', handIdx: i, target: { gp: best.gp, gi: best.gi } };
+      }
+      if (eff === 'change_of_heart' && opFaceUp.length && opMaxAtk >= 2000 && me.monsters.includes(null)) {
+        const t = opFaceUp.sort((a, b) => YGO.getAtk(b.m) - YGO.getAtk(a.m))[0];
+        return { type: 'activate_spell', handIdx: i, target: { zone: t.z } };
+      }
+      if (eff === 'tribute_doomed' && opMaxAtk >= 2200 && me.hand.length >= 2) {
+        const t = opFaceUp.sort((a, b) => YGO.getAtk(b.m) - YGO.getAtk(a.m))[0];
+        const di = me.hand.findIndex((c, j) => j !== i);
+        if (t && di >= 0) return { type: 'activate_spell', handIdx: i, discardIdx: di, target: { tp: 0, tzone: t.z } };
+      }
+      if (eff === 'equip') {
+        const tgt = myMon.filter(o => o.m.faceUp && o.m.position === 'ATK' &&
+          (me.hand[i] !== 'book_of_secret_arts' || CARDS[o.m.cardId].race === 'Spellcaster'))
+          .sort((a, b) => YGO.getAtk(b.m) - YGO.getAtk(a.m))[0];
+        if (tgt) return { type: 'activate_spell', handIdx: i, target: { zone: tgt.z } };
+      }
+    }
+
+    // flip own flip-effect monsters when useful
+    if (opMon.length) {
+      for (const { m, z } of myMon) {
+        if (!m.faceUp && CARDS[m.cardId].effect && m.summonedTurn < s.turn && m.posChangedTurn !== s.turn && !m.hasAttacked) {
+          return { type: 'flip_summon', zone: z };
+        }
+      }
+    }
+
+    // summon
+    if (!me.normalSummoned) {
+      const cands = me.hand.map((c, i) => ({ c: CARDS[c], i })).filter(o => o.c.type === 'monster');
+      const lowCands = cands.filter(o => o.c.level <= 4);
+      const hiCands = cands.filter(o => YGO.tributesNeeded(o.c.level) <= myMon.length && o.c.level >= 5)
+        .sort((a, b) => b.c.atk - a.c.atk);
+      if (hiCands.length && hiCands[0].c.atk > Math.max(opMaxAtk, 1900)) {
+        const need = YGO.tributesNeeded(hiCands[0].c.level);
+        const tribs = myMon.slice().sort((a, b) => YGO.getAtk(a.m) - YGO.getAtk(b.m)).slice(0, need).map(o => o.z);
+        if (tribs.every(z => me.monsters[z]) && tribs.length === need && hiCands[0].c.atk > Math.max(...tribs.map(z => YGO.getAtk(me.monsters[z])), 0)) {
+          return { type: 'summon', handIdx: hiCands[0].i, tributes: tribs };
+        }
+      }
+      if (lowCands.length && me.monsters.includes(null)) {
+        const flips = lowCands.filter(o => o.c.effect);
+        if (flips.length && myMon.length < 3) return { type: 'set_monster', handIdx: flips[0].i, tributes: [] };
+        const best = lowCands.sort((a, b) => b.c.atk - a.c.atk)[0];
+        if (best.c.atk >= opMaxAtk || best.c.atk >= 1700) return { type: 'summon', handIdx: best.i, tributes: [] };
+        const bestDef = lowCands.sort((a, b) => b.c.def - a.c.def)[0];
+        if (bestDef.c.def >= 1400) return { type: 'set_monster', handIdx: bestDef.i, tributes: [] };
+        return { type: 'summon', handIdx: best.i, tributes: [] };
+      }
+    }
+
+    // set one trap if free zone
+    if (me.spellTraps.includes(null)) {
+      const setCount = me.spellTraps.filter(Boolean).length;
+      if (setCount < 3) {
+        const ti = me.hand.findIndex(c => CARDS[c].type === 'trap');
+        if (ti >= 0) return { type: 'set_st', handIdx: ti };
+      }
+    }
+
+    if (s.phase === 'main1' && s.turn > 1 && me.swordsLock === 0 &&
+        myMon.some(o => o.m.faceUp && o.m.position === 'ATK' && !o.m.hasAttacked)) {
+      return { type: 'enter_battle' };
+    }
+    return { type: 'end_turn' };
+  }
+
+  // ----- battle phase
+  if (s.phase === 'battle') {
+    const ready = myMon.filter(o => o.m.faceUp && o.m.position === 'ATK' && !o.m.hasAttacked);
+    for (const o of ready) {
+      const myAtk = YGO.getAtk(o.m);
+      if (!opMon.length) return { type: 'declare_attack', zone: o.z, target: null };
+      // best beatable face-up target (prefer killing the strongest we can beat)
+      const beatable = opMon.filter(t => {
+        if (!t.m.faceUp) return false;
+        const v = t.m.position === 'ATK' ? YGO.getAtk(t.m) : YGO.getDef(t.m);
+        return t.m.position === 'ATK' ? myAtk > v : myAtk > v;
+      }).sort((a, b) => YGO.getAtk(b.m) - YGO.getAtk(a.m));
+      if (beatable.length) return { type: 'declare_attack', zone: o.z, target: beatable[0].z };
+      const faceDowns = opMon.filter(t => !t.m.faceUp);
+      if (faceDowns.length && myAtk >= 1900) return { type: 'declare_attack', zone: o.z, target: faceDowns[0].z };
+    }
+    return { type: 'end_turn' };
+  }
+  return { type: 'end_turn' };
+}
+
+// keyboard escape clears selection
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && uiSel) { uiSel = null; hideCtx(); render(); }
+});
+
+// debug/automation handle (used by headless tests)
+window.ygodbg = { get state() { return state; }, send: a => send(a), botStep: () => botStep() };
+</script>
+</body>
+</html>
